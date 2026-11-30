@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 using ScheduleCentral.Services;
 using System;
+using System.Linq;
 
 namespace ScheduleCentral.Controllers
 {
@@ -12,8 +13,14 @@ namespace ScheduleCentral.Controllers
             "Admin", "ProgramOfficer", "Instructor", "Department", "TopManagement", "Student"
         };
 
+        [HttpGet("Demo/Guide")]
+        public IActionResult Guide()
+        {
+            return View();
+        }
+
         [HttpGet("Demo")]
-        public IActionResult Index(string role)
+        public IActionResult Index(string role, string? returnUrl = null)
         {
             if (string.IsNullOrWhiteSpace(role) || !ValidDemoRoles.Contains(role))
             {
@@ -22,7 +29,7 @@ namespace ScheduleCentral.Controllers
             }
 
             var canonicalRole = ValidDemoRoles.First(r => r.Equals(role, StringComparison.OrdinalIgnoreCase));
-            
+
             // Set the session role and clear seed status to trigger fresh database initialization
             HttpContext.Session.SetString("DemoRole", canonicalRole);
             HttpContext.Session.Remove("DemoDbSeeded");
@@ -31,11 +38,15 @@ namespace ScheduleCentral.Controllers
             DemoDbContextConnectionCache.ClearConnection(HttpContext.Session.Id);
 
             TempData["Success"] = $"Demo mode initiated successfully. Welcome, {canonicalRole}!";
+            if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return LocalRedirect(returnUrl);
+            }
             return RedirectToAction("Index", "Home");
         }
 
         [HttpGet("Demo/SwitchRole")]
-        public IActionResult SwitchRole(string role)
+        public IActionResult SwitchRole(string role, string? returnUrl = null)
         {
             if (string.IsNullOrWhiteSpace(role) || !ValidDemoRoles.Contains(role))
             {
@@ -44,9 +55,20 @@ namespace ScheduleCentral.Controllers
             }
 
             var canonicalRole = ValidDemoRoles.First(r => r.Equals(role, StringComparison.OrdinalIgnoreCase));
+            var existingRole = HttpContext.Session.GetString("DemoRole");
+            if (string.IsNullOrEmpty(existingRole))
+            {
+                HttpContext.Session.Remove("DemoDbSeeded");
+                DemoDbContextConnectionCache.ClearConnection(HttpContext.Session.Id);
+            }
+
             HttpContext.Session.SetString("DemoRole", canonicalRole);
 
             TempData["Success"] = $"Switched demo role context to {canonicalRole}.";
+            if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return LocalRedirect(returnUrl);
+            }
             return RedirectToAction("Index", "Home");
         }
 
@@ -54,8 +76,6 @@ namespace ScheduleCentral.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Reset()
         {
-            var activeRole = HttpContext.Session.GetString("DemoRole");
-            
             HttpContext.Session.Remove("DemoDbSeeded");
             DemoDbContextConnectionCache.ClearConnection(HttpContext.Session.Id);
 

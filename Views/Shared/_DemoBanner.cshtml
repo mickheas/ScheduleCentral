@@ -19,7 +19,7 @@
             left: 0;
             right: 0;
             height: 40px;
-            background: linear-gradient(90deg, #d97706 0%, #b45309 100%);
+            background: linear-gradient(90deg, #529eebff 0%, #9ec5feff 100%);
             color: #ffffff;
             z-index: 1060;
             display: flex;
@@ -42,12 +42,14 @@
 
     <div class="demo-warning-banner">
         <div class="d-flex align-items-center gap-2">
-            <span class="spinner-grow spinner-grow-sm text-light" style="width: 0.75rem; height: 0.75rem;" role="status"></span>
-            <strong>Demo Mode:</strong>
+               <strong>Demo Mode:</strong>
             <span>You are previewing as <strong class="text-warning">@roleInfo.RoleName</strong>. Session data is fully isolated from production database.</span>
         </div>
         <div class="d-flex gap-2 align-items-center">
-            
+            <a href="/Demo/Guide" class="btn btn-xs btn-outline-light py-0.5 px-2 font-semibold text-decoration-none" style="font-size: 0.75rem;">
+                <i class="bi bi-compass me-1"></i> Demo Guide
+            </a>
+
             <!-- Quick Role Switcher -->
             <div class="dropdown me-2">
                 <button class="btn btn-xs btn-outline-light dropdown-toggle font-semibold py-0.5 px-2" type="button" id="demoRoleSwitcher" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 0.75rem;">

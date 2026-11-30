@@ -1,0 +1,176 @@
+@model ScheduleCentral.Models.ViewModels.FeatureDetailViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .feature-hero {
+        background: @Model.AccentGradient;
+        color: #ffffff;
+        border-radius: 1rem;
+        padding: 3rem 2rem;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    .feature-card-hover {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feature-card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0.75rem 1.5rem rgba(15, 23, 42, 0.1) !important;
+    }
+
+    .step-badge {
+        width: 32px;
+        height: 32px;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+</style>
+
+<div class="container py-3">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+        </ol>
+    </nav>
+
+    <div class="feature-hero mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge bg-white text-dark fw-semibold px-3 py-2 rounded-pill mb-3">
+                    <i class="bi @Model.Icon me-1"></i> @Model.BadgeText
+                </span>
+                <h1 class="display-5 fw-bold mb-3">@Model.Title</h1>
+                <p class="lead mb-4 opacity-90">@Model.Subtitle</p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    @if (!string.IsNullOrWhiteSpace(Model.PrimaryCtaUrl) && !string.IsNullOrWhiteSpace(Model.PrimaryCtaLabel))
+                    {
+                        <a href="@Model.PrimaryCtaUrl" class="btn btn-light fw-bold text-primary px-4 shadow-sm">
+                            <i class="bi bi-arrow-right-circle me-1"></i> @Model.PrimaryCtaLabel
+                        </a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.DemoRole))
+                    {
+                        <a href="/Demo?role=@Model.DemoRole" class="btn btn-outline-light fw-semibold px-4">
+                            <i class="bi bi-play-circle-fill me-1"></i> Try Demo (@Model.DemoRoleLabel)
+                        </a>
+                    }
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-light px-3">
+                        <i class="bi bi-house me-1"></i> Back to Home
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center d-none d-lg-block">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-white bg-opacity-10" style="width: 160px; height: 160px;">
+                    <i class="bi @Model.Icon" style="font-size: 4.5rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3">
+                        <i class="bi bi-info-circle text-primary me-2"></i>What This Means in CSMS
+                    </h2>
+                    <p class="text-muted mb-4" style="line-height: 1.7;">@Model.Overview</p>
+
+                    <h3 class="h6 fw-bold text-uppercase text-muted mb-3">Key Capabilities</h3>
+                    <div class="row g-3">
+                        @foreach (var item in Model.Highlights)
+                        {
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-3 border bg-light-subtle h-100">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <i class="bi @item.Icon text-primary fs-5 mt-1"></i>
+                                        <div>
+                                            <div class="fw-semibold mb-1">@item.Title</div>
+                                            <div class="small text-muted">@item.Description</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3">
+                        <i class="bi bi-diagram-3 text-success me-2"></i>How It Works
+                    </h2>
+                    <div class="d-flex flex-column gap-3">
+                        @for (int i = 0; i < Model.WorkflowSteps.Count; i++)
+                        {
+                            <div class="d-flex align-items-start gap-3">
+                                <span class="step-badge bg-primary-subtle text-primary">@(i + 1)</span>
+                                <div class="pt-1 text-muted small" style="line-height: 1.55;">@Model.WorkflowSteps[i]</div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (string.Equals(Model.Slug, "role-based-access", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <hr class="my-4" />
+                        <h3 class="h6 fw-bold text-uppercase text-muted mb-2">Quick Role Demos</h3>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="/Demo?role=Admin" class="btn btn-sm btn-outline-danger">Admin</a>
+                            <a href="/Demo?role=ProgramOfficer" class="btn btn-sm btn-outline-primary">Program Officer</a>
+                            <a href="/Demo?role=Department" class="btn btn-sm btn-outline-success">Department Head</a>
+                            <a href="/Demo?role=Instructor" class="btn btn-sm btn-outline-info">Instructor</a>
+                            <a href="/Demo?role=TopManagement" class="btn btn-sm btn-outline-warning">Top Management</a>
+                            <a href="/Demo?role=Student" class="btn btn-sm btn-outline-secondary">Student</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <h2 class="h5 fw-bold mb-3">Explore Other Capabilities</h2>
+        <div class="row g-3 row-cols-1 row-cols-md-3">
+            @foreach (var other in Model.OtherFeatures)
+            {
+                <div class="col">
+                    <a asp-controller="Home" asp-action="Feature" asp-route-slug="@other.Slug" class="card h-100 border-0 shadow-sm feature-card-hover text-decoration-none">
+                        <div class="card-body p-3 d-flex align-items-start gap-3">
+                            <i class="bi @other.Icon @other.AccentClass fs-3"></i>
+                            <div>
+                                <div class="fw-bold text-body mb-1">@other.Title</div>
+                                <div class="small text-muted">@other.ShortSummary</div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 bg-dark text-white">
+        <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="fw-bold fs-5"><i class="bi bi-github me-2"></i>ScheduleCentral Open Source</div>
+                <div class="small text-white-50">Inspect the CSP scheduling engine, models, and ASP.NET Core source code on GitHub.</div>
+            </div>
+            <a href="https://github.com/mickheas/schedulecentral/" target="_blank" rel="noopener noreferrer" class="btn btn-light fw-semibold">
+                <i class="bi bi-github me-1"></i> github.com/mickheas/schedulecentral
+            </a>
+        </div>
+    </div>
+</div>
+

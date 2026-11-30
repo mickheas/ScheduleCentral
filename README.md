@@ -2,7 +2,7 @@
 
 ## Overview
 
-**ScheduleCentral** is a centralized class scheduling and timetable management system designed for higher education institutions. It focuses on conflict-free scheduling, structured academic data management, and clear role separation across administrative and academic stakeholders.
+**ScheduleCentral** is a centralized class scheduling and timetable management system designed for higher education institutions to solve an NP hard class scheduling problem. It focuses on conflict-free scheduling, structured academic data management, and clear role separation across administrative and academic stakeholders.
 
 The system automates schedule generation, enforces institutional constraints, and provides clean schedule visualization for different academic sections. It is built to scale across departments while maintaining data consistency and scheduling accuracy.
 

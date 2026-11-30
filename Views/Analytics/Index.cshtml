@@ -5,15 +5,32 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Analytics";
 
-    // Base colors
     var clrIndigo = "#6366f1";
     var clrEmerald = "#10b981";
     var clrAmber = "#f59e0b";
     var clrCyan = "#06b6d4";
+
+    var role = Model.PrimaryRole ?? "User";
+    var isAdmin = string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase);
+    var isTopMgmt = string.Equals(role, "TopManagement", StringComparison.OrdinalIgnoreCase);
+    var isPO = string.Equals(role, "ProgramOfficer", StringComparison.OrdinalIgnoreCase);
+    var isDept = string.Equals(role, "Department", StringComparison.OrdinalIgnoreCase);
+    var isInstructor = string.Equals(role, "Instructor", StringComparison.OrdinalIgnoreCase);
+    var isStudent = string.Equals(role, "Student", StringComparison.OrdinalIgnoreCase);
+
+    string analyticsHeading = role switch
+    {
+        "Admin" => "System Administration Analytics",
+        "TopManagement" => "Executive & Institutional Analytics",
+        "ProgramOfficer" => "Scheduling Operations Analytics",
+        "Department" => "Department Analytics",
+        "Instructor" => "Instructor Teaching Analytics",
+        "Student" => "Academic Schedule Overview",
+        _ => "Analytics Dashboard"
+    };
 }
 
 <style>
-    /* Custom utility to make cards float nicely */
     .hover-float {
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
@@ -33,12 +50,12 @@
 
     <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
         <div>
-            <h1 class="h4 mb-1 fw-bold" style="color:@clrIndigo;">Analytics Dashboard</h1>
+            <h1 class="h4 mb-1 fw-bold" style="color:@clrIndigo;">@analyticsHeading</h1>
             <div class="text-muted small">
                 Term: <strong>@Model.AcademicYear</strong> · Sem <strong>@Model.Semester</strong>
                 @if (!string.IsNullOrWhiteSpace(Model.ScopeDepartment))
                 {
-                    <span> · Scope: <strong>@Model.ScopeDepartment</strong></span>
+                    <span> · Department: <strong>@Model.ScopeDepartment</strong></span>
                 }
             </div>
         </div>
@@ -94,143 +111,631 @@
         </div>
     </div>
 
+    <!-- ROLE-TAILORED KPI CARDS -->
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
-                <div class="card-body p-3">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="rounded-circle p-2 me-2" style="background-color: rgba(79, 70, 229, 0.1);">
-                            <i class="bi bi-building" style="color: @clrIndigo"></i>
+        @if (isStudent)
+        {
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(99, 102, 241, 0.1);">
+                                <i class="bi bi-diagram-3" style="color: @clrIndigo"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Published Sections</div>
                         </div>
-                        <div class="small text-muted fw-bold">Utilization</div>
+                        <div class="h3 fw-bold mb-0">@Model.PublishedSectionsCount</div>
+                        <div class="small text-muted">Timetables available</div>
                     </div>
-                    <div class="h3 fw-bold mb-0">@Model.RoomUtilizationPercent.ToString("0.0")%</div>
-                    <div class="small text-muted">@Model.RoomsUsed Rooms</div>
                 </div>
             </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
-                <div class="card-body p-3">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="rounded-circle p-2 me-2" style="background-color: rgba(16, 185, 129, 0.1);">
-                            <i class="bi bi-lightning" style="color: @clrEmerald"></i>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(16, 185, 129, 0.1);">
+                                <i class="bi bi-calendar-week" style="color: @clrEmerald"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Scheduled Classes</div>
                         </div>
-                        <div class="small text-muted fw-bold">Efficiency</div>
+                        <div class="h3 fw-bold mb-0">@Model.TotalMeetings</div>
+                        <div class="small text-muted">Weekly sessions</div>
                     </div>
-                    <div class="h3 fw-bold mb-0">@Model.ChangesPerMeeting.ToString("0.00")</div>
-                    <div class="small text-muted">Changes/Mtg</div>
                 </div>
             </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
-                <div class="card-body p-3">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="rounded-circle p-2 me-2" style="background-color: rgba(245, 158, 11, 0.1);">
-                            <i class="bi bi-x-circle" style="color: @clrAmber"></i>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(245, 158, 11, 0.1);">
+                                <i class="bi bi-building" style="color: @clrAmber"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Departments</div>
                         </div>
-                        <div class="small text-muted fw-bold">Rejections</div>
+                        <div class="h3 fw-bold mb-0">@Model.DepartmentsCount</div>
+                        <div class="small text-muted">Academic programs</div>
                     </div>
-                    <div class="h3 fw-bold mb-0">@Model.RejectionRatePercent.ToString("0.0")%</div>
-                    <div class="small text-muted">Rate</div>
                 </div>
             </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
-                <div class="card-body p-3">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="rounded-circle p-2 me-2" style="background-color: rgba(6, 182, 212, 0.1);">
-                            <i class="bi bi-calendar-check" style="color: @clrCyan"></i>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(6, 182, 212, 0.1);">
+                                <i class="bi bi-door-open" style="color: @clrCyan"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Campus Rooms</div>
                         </div>
-                        <div class="small text-muted fw-bold">Meetings</div>
+                        <div class="h3 fw-bold mb-0">@Model.RoomsUsed</div>
+                        <div class="small text-muted">Active classrooms &amp; labs</div>
                     </div>
-                    <div class="h3 fw-bold mb-0">@Model.TotalMeetings</div>
-                    <div class="small text-muted">Total</div>
                 </div>
             </div>
-        </div>
+        }
+        else if (isInstructor)
+        {
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(99, 102, 241, 0.1);">
+                                <i class="bi bi-calendar3" style="color: @clrIndigo"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">My Classes</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.MyMeetings</div>
+                        <div class="small text-muted">Weekly scheduled sessions</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(16, 185, 129, 0.1);">
+                                <i class="bi bi-clock-history" style="color: @clrEmerald"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Scheduled Slots</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.MyScheduledSlots</div>
+                        <div class="small text-muted">Of @Model.MyAvailableHours available hrs</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(245, 158, 11, 0.1);">
+                                <i class="bi bi-speedometer2" style="color: @clrAmber"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Load Utilization</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.MyLoadUtilizationPercent.ToString("0.0")%</div>
+                        <div class="small text-muted">Teaching capacity used</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(6, 182, 212, 0.1);">
+                                <i class="bi bi-arrow-left-right" style="color: @clrCyan"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Swap Requests</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.MySwapRequestsCount</div>
+                        <div class="small text-muted">Requests involving you</div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (isDept)
+        {
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(99, 102, 241, 0.1);">
+                                <i class="bi bi-journal-bookmark" style="color: @clrIndigo"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Dept Offerings</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.TotalOfferings</div>
+                        <div class="small text-muted">@Model.ApprovedOfferings approved · @Model.DepartmentTotalCourses courses</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(16, 185, 129, 0.1);">
+                                <i class="bi bi-people" style="color: @clrEmerald"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Dept Faculty</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.DepartmentTotalInstructors</div>
+                        <div class="small text-muted">@Model.InstructorsUsed actively scheduled</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(245, 158, 11, 0.1);">
+                                <i class="bi bi-x-circle" style="color: @clrAmber"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Rejection Rate</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.RejectionRatePercent.ToString("0.0")%</div>
+                        <div class="small text-muted">Of reviewed offerings</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(6, 182, 212, 0.1);">
+                                <i class="bi bi-calendar-check" style="color: @clrCyan"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Dept Meetings</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.TotalMeetings</div>
+                        <div class="small text-muted">Across @Model.RoomsUsed rooms</div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (isAdmin)
+        {
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(99, 102, 241, 0.1);">
+                                <i class="bi bi-people-fill" style="color: @clrIndigo"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Registered Users</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.TotalUsers</div>
+                        <div class="small text-muted">Across @Model.DepartmentsCount departments</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(245, 158, 11, 0.1);">
+                                <i class="bi bi-person-exclamation" style="color: @clrAmber"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Pending Approvals</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.PendingUserApprovals</div>
+                        <div class="small text-muted">Accounts awaiting activation</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(16, 185, 129, 0.1);">
+                                <i class="bi bi-building" style="color: @clrEmerald"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Room Utilization</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.RoomUtilizationPercent.ToString("0.0")%</div>
+                        <div class="small text-muted">@Model.RoomsUsed active rooms</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(6, 182, 212, 0.1);">
+                                <i class="bi bi-activity" style="color: @clrCyan"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">System Changes</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.ScheduleChanges</div>
+                        <div class="small text-muted">Audited schedule edits</div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (isTopMgmt)
+        {
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(99, 102, 241, 0.1);">
+                                <i class="bi bi-building-check" style="color: @clrIndigo"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Campus Utilization</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.RoomUtilizationPercent.ToString("0.0")%</div>
+                        <div class="small text-muted">@Model.RoomsUsed rooms · @Model.ApprovedPublicationsCount pubs</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(16, 185, 129, 0.1);">
+                                <i class="bi bi-clipboard-check" style="color: @clrEmerald"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Sign-Off Queue</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.PendingScheduleApprovals</div>
+                        <div class="small text-muted">Pending schedule approvals</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(245, 158, 11, 0.1);">
+                                <i class="bi bi-x-circle" style="color: @clrAmber"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Offering Rejections</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.RejectionRatePercent.ToString("0.0")%</div>
+                        <div class="small text-muted">Across @Model.TotalOfferings offerings</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(6, 182, 212, 0.1);">
+                                <i class="bi bi-shield-check" style="color: @clrCyan"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Schedule Stability</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.ChangesPerMeeting.ToString("0.00")</div>
+                        <div class="small text-muted">Audit changes / meeting</div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            /* Program Officer */
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(99, 102, 241, 0.1);">
+                                <i class="bi bi-building" style="color: @clrIndigo"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Room Utilization</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.RoomUtilizationPercent.ToString("0.0")%</div>
+                        <div class="small text-muted">@Model.RoomsUsed active rooms</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(16, 185, 129, 0.1);">
+                                <i class="bi bi-check2-circle" style="color: @clrEmerald"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Approved Offerings</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.ApprovedOfferings / @Model.TotalOfferings</div>
+                        <div class="small text-muted">@Model.SubmittedOfferings awaiting review</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(245, 158, 11, 0.1);">
+                                <i class="bi bi-arrow-left-right" style="color: @clrAmber"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Swap Requests</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.PendingSwapRequests</div>
+                        <div class="small text-muted">@Model.TotalSwapRequests total submitted</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 h-100 hover-float">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2" style="background-color: rgba(6, 182, 212, 0.1);">
+                                <i class="bi bi-lightning" style="color: @clrCyan"></i>
+                            </div>
+                            <div class="small text-muted fw-bold">Changes / Meeting</div>
+                        </div>
+                        <div class="h3 fw-bold mb-0">@Model.ChangesPerMeeting.ToString("0.00")</div>
+                        <div class="small text-muted">@Model.TotalMeetings scheduled meetings</div>
+                    </div>
+                </div>
+            </div>
+        }
     </div>
 
+    <!-- ROLE-TAILORED CHARTS -->
     <div class="row g-3">
-        <div class="col-md-6 col-lg-4">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-3">
-                    <div class="card-header-clean d-flex justify-content-between">
-                        <span class="fw-bold small text-uppercase text-muted">Offerings Status</span>
-                    </div>
-                    <div class="position-relative" style="height: 180px; width: 100%;">
-                        <canvas id="offeringsChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6 col-lg-4">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-3">
-                    <div class="card-header-clean d-flex justify-content-between">
-                        <span class="fw-bold small text-uppercase text-muted">Top Rooms</span>
-                    </div>
-                    <div class="position-relative" style="height: 180px; width: 100%;">
-                        <canvas id="roomsChart"></canvas>
+        @if (isStudent)
+        {
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Weekly Campus Schedule Density</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot1"></canvas>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-
-
-        <div class="col-md-6 col-lg-4">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-3">
-                    <div class="card-header-clean d-flex justify-content-between">
-                        <span class="fw-bold small text-uppercase text-muted">Trend (14 Days)</span>
-                    </div>
-                    <div class="position-relative" style="height: 180px; width: 100%;">
-                        <canvas id="changesChart"></canvas>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Classes by Department</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot2"></canvas>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="col-md-6 col-lg-4">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-3">
-                    <div class="card-header-clean d-flex justify-content-between">
-                         @if (string.Equals(Model.PrimaryRole, "Instructor", StringComparison.OrdinalIgnoreCase))
-                         {
-                            <span class="fw-bold small text-uppercase text-muted">My Weekly Load</span>
-                         }
-                         else
-                         {
-                            <span class="fw-bold small text-uppercase text-muted">By Department</span>
-                         }
-                    </div>
-                    <div class="position-relative" style="height: 180px; width: 100%;">
-                         <canvas id="distributionChart"></canvas>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Room Types Used</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot3"></canvas>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Program Mode Split (Regular vs Extension)</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot4"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (isInstructor)
+        {
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">My Weekly Teaching Load</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot1"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">My Courses Distribution</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot2"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">My Assigned Rooms</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot3"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">My Schedule Changes (14 Days)</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot4"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (isDept)
+        {
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Department Offerings Status</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot1"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Department Instructor Workload (Hours)</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot2"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Department Weekly Schedule</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot3"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Rooms Used by Department</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot4"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (isAdmin)
+        {
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Users by Role</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot1"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Offerings Status</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot2"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Top Utilized Rooms</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot3"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Schedule Activity Trend (14 Days)</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot4"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            /* TopManagement & ProgramOfficer */
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Offerings Status</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot1"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Scheduled Volume by Department</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot2"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">Top Utilized Campus Rooms</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot3"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-3">
+                        <div class="card-header-clean d-flex justify-content-between">
+                            <span class="fw-bold small text-uppercase text-muted">@(isTopMgmt ? "Audit & Change Trend (14 Days)" : "Schedule Changes Trend (14 Days)")</span>
+                        </div>
+                        <div class="position-relative" style="height: 220px; width: 100%;">
+                            <canvas id="chartSlot4"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
     </div>
 </div>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        // Data Setup
-        const offeringsLabels = @Html.Raw(Model.OfferingsStatusLabelsJson);
-        const offeringsData = @Html.Raw(Model.OfferingsStatusDataJson);
-        const roomsLabels = @Html.Raw(Model.TopRoomsLabelsJson);
-        const roomsData = @Html.Raw(Model.TopRoomsDataJson);
-        const changesLabels = @Html.Raw(Model.ChangesOverTimeLabelsJson);
-        const changesData = @Html.Raw(Model.ChangesOverTimeDataJson);
-        const isInstructor = '@Model.PrimaryRole'.toLowerCase() === 'instructor';
-        const distLabels = isInstructor ? @Html.Raw(Model.MeetingsByDayLabelsJson) : @Html.Raw(Model.MeetingsByDepartmentLabelsJson);
-        const distData = isInstructor ? @Html.Raw(Model.MeetingsByDayDataJson) : @Html.Raw(Model.MeetingsByDepartmentDataJson);
+        const primaryRole = '@role'.toLowerCase();
 
-        // Global Defaults for "Beautiful" Look
         Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
         Chart.defaults.font.size = 11;
         Chart.defaults.color = '#64748b';
@@ -238,7 +743,6 @@
         Chart.defaults.plugins.tooltip.cornerRadius = 8;
         Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(15, 23, 42, 0.9)';
 
-        // Helper to create gradients
         function getGradient(ctx, colorStart, colorEnd) {
             const gradient = ctx.createLinearGradient(0, 0, 0, 300);
             gradient.addColorStop(0, colorStart);
@@ -246,113 +750,139 @@
             return gradient;
         }
 
-        // 1. Offerings Chart (Doughnut)
-        const ctxOffer = document.getElementById('offeringsChart').getContext('2d');
-        new Chart(ctxOffer, {
-            type: 'doughnut',
-            data: {
-                labels: offeringsLabels,
-                datasets: [{
-                    data: offeringsData,
-                    backgroundColor: [
-                        '#10b981', '#f59e0b', '#06b6d4', '#6366f1'
-                    ],
-                    borderWidth: 0,
-                    hoverOffset: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '75%', // Thinner ring
-                plugins: {
-                    legend: { position: 'right', labels: { boxWidth: 10, usePointStyle: true } }
-                }
-            }
-        });
+        function renderEmptyNotice(canvasId, message) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas || !canvas.parentElement) return;
+            const parent = canvas.parentElement;
+            canvas.style.display = 'none';
+            const notice = document.createElement('div');
+            notice.className = 'h-100 d-flex align-items-center justify-content-center text-muted small text-center px-3';
+            notice.innerText = message;
+            parent.appendChild(notice);
+        }
 
-        // 2. Rooms Chart (Bar with Gradients)
-        const ctxRooms = document.getElementById('roomsChart').getContext('2d');
-        new Chart(ctxRooms, {
-            type: 'bar',
-            data: {
-                labels: roomsLabels,
-                datasets: [{
-                    label: 'Slots',
-                    data: roomsData,
-                    backgroundColor: getGradient(ctxRooms, '#34d399', '#059669'), // Gradient Emerald
-                    borderRadius: 4,
-                    barPercentage: 0.6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    x: { grid: { display: false } }, // Clean look
-                    y: { border: { display: false }, grid: { color: '#f1f5f9', borderDash: [5, 5] } }
-                }
+        function renderDoughnut(canvasId, labels, data, colors, emptyMsg) {
+            const total = (data || []).reduce((acc, v) => acc + v, 0);
+            if (!labels || labels.length === 0 || total === 0) {
+                renderEmptyNotice(canvasId, emptyMsg);
+                return;
             }
-        });
-
-        // 3. Changes Chart (Line with fill)
-        const ctxChanges = document.getElementById('changesChart').getContext('2d');
-        
-        // Create fill gradient
-        const fillGrad = ctxChanges.createLinearGradient(0,0,0,200);
-        fillGrad.addColorStop(0, 'rgba(6, 182, 212, 0.2)');
-        fillGrad.addColorStop(1, 'rgba(6, 182, 212, 0.0)');
-
-        new Chart(ctxChanges, {
-            type: 'line',
-            data: {
-                labels: changesLabels,
-                datasets: [{
-                    label: 'Changes',
-                    data: changesData,
-                    borderColor: '#06b6d4',
-                    backgroundColor: fillGrad,
-                    fill: true,
-                    tension: 0.4, // Smooth curve
-                    pointRadius: 0,
-                    pointHoverRadius: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    x: { grid: { display: false } },
-                    y: { display: false } // Sparkline style
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 10, usePointStyle: true } }
+                    }
                 }
-            }
-        });
+            });
+        }
 
-        // 4. Distribution Chart (Bar)
-        const ctxDist = document.getElementById('distributionChart').getContext('2d');
-        new Chart(ctxDist, {
-            type: 'bar',
-            data: {
-                labels: distLabels,
-                datasets: [{
-                    label: 'Slots',
-                    data: distData,
-                    backgroundColor: getGradient(ctxDist, '#fcd34d', '#d97706'), // Gradient Amber
-                    borderRadius: 4,
-                    barPercentage: 0.6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    x: { grid: { display: false }, ticks: { display: !isInstructor } }, // Hide x labels if it gets too crowded
-                    y: { border: { display: false }, grid: { display: false } }
-                }
+        function renderBar(canvasId, label, labels, data, colorStart, colorEnd, emptyMsg) {
+            if (!labels || labels.length === 0) {
+                renderEmptyNotice(canvasId, emptyMsg);
+                return;
             }
-        });
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: label,
+                        data: data,
+                        backgroundColor: getGradient(ctx, colorStart, colorEnd),
+                        borderRadius: 6,
+                        barPercentage: 0.55
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, border: { display: false }, grid: { color: '#f1f5f9', borderDash: [5, 5] } }
+                    }
+                }
+            });
+        }
+
+        function renderLine(canvasId, label, labels, data, emptyMsg) {
+            if (!labels || labels.length === 0) {
+                renderEmptyNotice(canvasId, emptyMsg);
+                return;
+            }
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            const fillGrad = ctx.createLinearGradient(0, 0, 0, 200);
+            fillGrad.addColorStop(0, 'rgba(6, 182, 212, 0.25)');
+            fillGrad.addColorStop(1, 'rgba(6, 182, 212, 0.0)');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: label,
+                        data: data,
+                        borderColor: '#06b6d4',
+                        backgroundColor: fillGrad,
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3,
+                        pointHoverRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, border: { display: false }, grid: { color: '#f1f5f9' } }
+                    }
+                }
+            });
+        }
+
+        const palette = ['#6366f1', '#10b981', '#f59e0b', '#06b6d4', '#ec4899', '#8b5cf6', '#ef4444'];
+
+        if (primaryRole === 'student') {
+            renderBar('chartSlot1', 'Slots', @Html.Raw(Model.MeetingsByDayLabelsJson), @Html.Raw(Model.MeetingsByDayDataJson), '#818cf8', '#4f46e5', 'No published classes for this term yet.');
+            renderBar('chartSlot2', 'Slots', @Html.Raw(Model.MeetingsByDepartmentLabelsJson), @Html.Raw(Model.MeetingsByDepartmentDataJson), '#34d399', '#059669', 'No department schedules published yet.');
+            renderDoughnut('chartSlot3', @Html.Raw(Model.RoomTypesLabelsJson), @Html.Raw(Model.RoomTypesDataJson), palette, 'No room type usage available yet.');
+            renderDoughnut('chartSlot4', @Html.Raw(Model.ProgramSplitLabelsJson), @Html.Raw(Model.ProgramSplitDataJson), ['#6366f1', '#f59e0b'], 'No Regular or Extension sections published yet.');
+        } else if (primaryRole === 'instructor') {
+            renderBar('chartSlot1', 'Slots', @Html.Raw(Model.MeetingsByDayLabelsJson), @Html.Raw(Model.MeetingsByDayDataJson), '#818cf8', '#4f46e5', 'No published weekly classes assigned to you for this term yet.');
+            renderDoughnut('chartSlot2', @Html.Raw(Model.InstructorCoursesLabelsJson), @Html.Raw(Model.InstructorCoursesDataJson), palette, 'No course meetings assigned to you yet.');
+            renderBar('chartSlot3', 'Slots', @Html.Raw(Model.TopRoomsLabelsJson), @Html.Raw(Model.TopRoomsDataJson), '#34d399', '#059669', 'No room assignments published yet.');
+            renderLine('chartSlot4', 'Changes', @Html.Raw(Model.ChangesOverTimeLabelsJson), @Html.Raw(Model.ChangesOverTimeDataJson), 'No schedule changes recorded for your classes.');
+        } else if (primaryRole === 'department') {
+            renderDoughnut('chartSlot1', @Html.Raw(Model.OfferingsStatusLabelsJson), @Html.Raw(Model.OfferingsStatusDataJson), ['#10b981', '#ef4444', '#06b6d4', '#94a3b8'], 'No department offerings found for this term.');
+            renderBar('chartSlot2', 'Hours', @Html.Raw(Model.InstructorWorkloadLabelsJson), @Html.Raw(Model.InstructorWorkloadDataJson), '#fbbf24', '#d97706', 'No instructor workload data available for this term.');
+            renderBar('chartSlot3', 'Slots', @Html.Raw(Model.MeetingsByDayLabelsJson), @Html.Raw(Model.MeetingsByDayDataJson), '#818cf8', '#4f46e5', 'No published department classes for this term yet.');
+            renderBar('chartSlot4', 'Slots', @Html.Raw(Model.TopRoomsLabelsJson), @Html.Raw(Model.TopRoomsDataJson), '#34d399', '#059669', 'No room utilization data for this term yet.');
+        } else if (primaryRole === 'admin') {
+            renderDoughnut('chartSlot1', @Html.Raw(Model.UserRolesLabelsJson), @Html.Raw(Model.UserRolesDataJson), palette, 'No users registered.');
+            renderDoughnut('chartSlot2', @Html.Raw(Model.OfferingsStatusLabelsJson), @Html.Raw(Model.OfferingsStatusDataJson), ['#10b981', '#ef4444', '#06b6d4', '#94a3b8'], 'No offerings found for this term.');
+            renderBar('chartSlot3', 'Slots', @Html.Raw(Model.TopRoomsLabelsJson), @Html.Raw(Model.TopRoomsDataJson), '#34d399', '#059669', 'No published room schedules for this term yet.');
+            renderLine('chartSlot4', 'Changes', @Html.Raw(Model.ChangesOverTimeLabelsJson), @Html.Raw(Model.ChangesOverTimeDataJson), 'No schedule change activity in the last 14 days.');
+        } else {
+            renderDoughnut('chartSlot1', @Html.Raw(Model.OfferingsStatusLabelsJson), @Html.Raw(Model.OfferingsStatusDataJson), ['#10b981', '#ef4444', '#06b6d4', '#94a3b8'], 'No offerings found for this term.');
+            renderBar('chartSlot2', 'Slots', @Html.Raw(Model.MeetingsByDepartmentLabelsJson), @Html.Raw(Model.MeetingsByDepartmentDataJson), '#fbbf24', '#d97706', 'No published department schedules for this term yet.');
+            renderBar('chartSlot3', 'Slots', @Html.Raw(Model.TopRoomsLabelsJson), @Html.Raw(Model.TopRoomsDataJson), '#34d399', '#059669', 'No published room schedules for this term yet.');
+            renderLine('chartSlot4', 'Changes', @Html.Raw(Model.ChangesOverTimeLabelsJson), @Html.Raw(Model.ChangesOverTimeDataJson), 'No schedule change activity in the last 14 days.');
+        }
     </script>
 }

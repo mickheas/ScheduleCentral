@@ -32,7 +32,21 @@ namespace ScheduleCentral.Models.ViewModels
         public int MyScheduledSlots { get; set; }
         public int MyAvailableHours { get; set; }
         public double MyLoadUtilizationPercent { get; set; }
+        public int MySwapRequestsCount { get; set; }
 
+        // Role-specific KPI metrics
+        public int DepartmentsCount { get; set; }
+        public int PublishedSectionsCount { get; set; }
+        public int PendingScheduleApprovals { get; set; }
+        public int ApprovedPublicationsCount { get; set; }
+        public int TotalSwapRequests { get; set; }
+        public int PendingSwapRequests { get; set; }
+        public int TotalUsers { get; set; }
+        public int PendingUserApprovals { get; set; }
+        public int DepartmentTotalInstructors { get; set; }
+        public int DepartmentTotalCourses { get; set; }
+
+        // Chart data JSON payloads
         public string OfferingsStatusLabelsJson { get; set; } = "[]";
         public string OfferingsStatusDataJson { get; set; } = "[]";
 
@@ -47,5 +61,20 @@ namespace ScheduleCentral.Models.ViewModels
 
         public string MeetingsByDepartmentLabelsJson { get; set; } = "[]";
         public string MeetingsByDepartmentDataJson { get; set; } = "[]";
+
+        public string UserRolesLabelsJson { get; set; } = "[]";
+        public string UserRolesDataJson { get; set; } = "[]";
+
+        public string RoomTypesLabelsJson { get; set; } = "[]";
+        public string RoomTypesDataJson { get; set; } = "[]";
+
+        public string ProgramSplitLabelsJson { get; set; } = "[]";
+        public string ProgramSplitDataJson { get; set; } = "[]";
+
+        public string InstructorCoursesLabelsJson { get; set; } = "[]";
+        public string InstructorCoursesDataJson { get; set; } = "[]";
+
+        public string InstructorWorkloadLabelsJson { get; set; } = "[]";
+        public string InstructorWorkloadDataJson { get; set; } = "[]";
     }
 }

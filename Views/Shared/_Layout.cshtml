@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using ScheduleCentral.Models
 @using ScheduleCentral.Services
 @inject SignInManager<ApplicationUser> SignInManager
@@ -156,7 +156,7 @@
 
                 html[data-bs-theme="dark"] #sidebar .nav-link:hover {
                         background-color: #343a40; /* Dark hover */
-                        color: #9ec5fe; /* Lighter primary blue */
+                        color: #9ec5feff; /* Lighter primary blue */
 
         }
 
@@ -546,15 +546,12 @@
                             </a>
                         </li>
 
-                        @if (!User.IsInRole("Student"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @(Active("Analytics", "Index"))" asp-controller="Analytics" asp-action="Index">
-                                    <i class="bi bi-graph-up"></i>
-                                    <span class="sidebar-text">Analytics</span>
-                                </a>
-                            </li>
-                        }
+                        <li class="nav-item">
+                            <a class="nav-link @(Active("Analytics", "Index"))" asp-controller="Analytics" asp-action="Index">
+                                <i class="bi bi-graph-up"></i>
+                                <span class="sidebar-text">Analytics</span>
+                            </a>
+                        </li>
 
                         @if (User!.IsInRole("Admin"))
                         {

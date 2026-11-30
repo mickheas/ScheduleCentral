@@ -107,6 +107,11 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
     .AddTokenProvider<EmailTokenProvider<ApplicationUser>>("Email")
     .AddDefaultTokenProviders();
 
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.AccessDeniedPath = "/Home/Error/403";
+});
+
 // Register the email sender based on environment
 if (builder.Environment.IsDevelopment())
 {
@@ -144,12 +149,13 @@ using (var scope = app.Services.CreateScope())
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
+app.UseExceptionHandler("/Home/Error/500");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseStatusCodePagesWithReExecute("/Home/Error/{0}");
 
 app.UseRouting();
 

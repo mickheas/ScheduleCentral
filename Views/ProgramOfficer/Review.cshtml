@@ -11,37 +11,6 @@
     var lightBg = "#f8fafc";
 }
 
-<style>
-    /* Styling for the custom sc-accordion classes */
-    .review-accordion-btn {
-        background-color: white !important;
-        color: @clrIndigo !important;
-        font-weight: 600 !important;
-        border-left: 5px solid @clrIndigo;
-        width: 100%;
-        text-align: left;
-        border: none;
-        display: flex;
-        align-items: center;
-        transition: all 0.2s ease;
-    }
-
-    /* When the panel is expanded (logic often adds a class or relies on toggle state) */
-    .review-accordion-btn:not(.collapsed) {
-        border-left: 5px solid @clrCyan;
-        background-color: #f0f9ff !important;
-    }
-
-    .sc-accordion-panel {
-        background-color: white;
-    }
-
-    .status-badge-outline {
-        border: 1px solid currentColor;
-        background-color: @clrAmber;
-    }
-</style>
-
 <div class="container-fluid px-4 py-4">
     <div class="d-flex justify-content-between align-items-end mb-4">
         <div>

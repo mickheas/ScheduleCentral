@@ -378,8 +378,147 @@ namespace ScheduleCentral.Controllers
                 }
             }
 
+            BuildPresentation(vm);
+
             return View(vm);
         }
+
+        private static List<string> ParseLabels(string json) =>
+            JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
+
+        private static List<int> ParseData(string json) =>
+            JsonSerializer.Deserialize<List<int>>(json) ?? new List<int>();
+
+        private static void BuildPresentation(AnalyticsDashboardViewModel vm)
+        {
+            const string clrIndigo = "#6366f1";
+            const string clrEmerald = "#10b981";
+            const string clrAmber = "#f59e0b";
+            const string clrCyan = "#06b6d4";
+            const string bgIndigo = "rgba(99, 102, 241, 0.1)";
+            const string bgEmerald = "rgba(16, 185, 129, 0.1)";
+            const string bgAmber = "rgba(245, 158, 11, 0.1)";
+            const string bgCyan = "rgba(6, 182, 212, 0.1)";
+
+            var role = vm.PrimaryRole ?? "User";
+            vm.Heading = role switch
+            {
+                "Admin" => "System Administration Analytics",
+                "TopManagement" => "Executive & Institutional Analytics",
+                "ProgramOfficer" => "Scheduling Operations Analytics",
+                "Department" => "Department Analytics",
+                "Instructor" => "Instructor Teaching Analytics",
+                "Student" => "Academic Schedule Overview",
+                _ => "Analytics Dashboard"
+            };
+
+            var statusColors = new[] { "#10b981", "#ef4444", "#06b6d4", "#94a3b8" };
+
+            if (string.Equals(role, "Student", StringComparison.OrdinalIgnoreCase))
+            {
+                vm.KpiCards = new List<AnalyticsKpiCard>
+                {
+                    new() { Title = "Published Sections", Value = vm.PublishedSectionsCount.ToString(), Subtitle = "Timetables available", Icon = "bi-diagram-3", AccentColor = clrIndigo, BadgeBgRgba = bgIndigo },
+                    new() { Title = "Scheduled Classes", Value = vm.TotalMeetings.ToString(), Subtitle = "Weekly sessions", Icon = "bi-calendar-week", AccentColor = clrEmerald, BadgeBgRgba = bgEmerald },
+                    new() { Title = "Departments", Value = vm.DepartmentsCount.ToString(), Subtitle = "Academic programs", Icon = "bi-building", AccentColor = clrAmber, BadgeBgRgba = bgAmber },
+                    new() { Title = "Campus Rooms", Value = vm.RoomsUsed.ToString(), Subtitle = "Active classrooms & labs", Icon = "bi-door-open", AccentColor = clrCyan, BadgeBgRgba = bgCyan }
+                };
+                vm.Charts = new List<AnalyticsChartConfig>
+                {
+                    new() { CanvasId = "chartSlot1", Title = "Weekly Campus Schedule Density", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.MeetingsByDayLabelsJson), Data = ParseData(vm.MeetingsByDayDataJson), ColorStart = "#818cf8", ColorEnd = "#4f46e5", EmptyMessage = "No published classes for this term yet." },
+                    new() { CanvasId = "chartSlot2", Title = "Classes by Department", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.MeetingsByDepartmentLabelsJson), Data = ParseData(vm.MeetingsByDepartmentDataJson), ColorStart = "#34d399", ColorEnd = "#059669", EmptyMessage = "No department schedules published yet." },
+                    new() { CanvasId = "chartSlot3", Title = "Room Types Used", Type = "doughnut", Labels = ParseLabels(vm.RoomTypesLabelsJson), Data = ParseData(vm.RoomTypesDataJson), EmptyMessage = "No room type usage available yet." },
+                    new() { CanvasId = "chartSlot4", Title = "Program Mode Split (Regular vs Extension)", Type = "doughnut", Labels = ParseLabels(vm.ProgramSplitLabelsJson), Data = ParseData(vm.ProgramSplitDataJson), Colors = new[] { "#6366f1", "#f59e0b" }, EmptyMessage = "No Regular or Extension sections published yet." }
+                };
+            }
+            else if (string.Equals(role, "Instructor", StringComparison.OrdinalIgnoreCase))
+            {
+                vm.KpiCards = new List<AnalyticsKpiCard>
+                {
+                    new() { Title = "My Classes", Value = vm.MyMeetings.ToString(), Subtitle = "Weekly scheduled sessions", Icon = "bi-calendar3", AccentColor = clrIndigo, BadgeBgRgba = bgIndigo },
+                    new() { Title = "Scheduled Slots", Value = vm.MyScheduledSlots.ToString(), Subtitle = $"Of {vm.MyAvailableHours} available hrs", Icon = "bi-clock-history", AccentColor = clrEmerald, BadgeBgRgba = bgEmerald },
+                    new() { Title = "Load Utilization", Value = $"{vm.MyLoadUtilizationPercent:0.0}%", Subtitle = "Teaching capacity used", Icon = "bi-speedometer2", AccentColor = clrAmber, BadgeBgRgba = bgAmber },
+                    new() { Title = "Swap Requests", Value = vm.MySwapRequestsCount.ToString(), Subtitle = "Requests involving you", Icon = "bi-arrow-left-right", AccentColor = clrCyan, BadgeBgRgba = bgCyan }
+                };
+                vm.Charts = new List<AnalyticsChartConfig>
+                {
+                    new() { CanvasId = "chartSlot1", Title = "My Weekly Teaching Load", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.MeetingsByDayLabelsJson), Data = ParseData(vm.MeetingsByDayDataJson), ColorStart = "#818cf8", ColorEnd = "#4f46e5", EmptyMessage = "No published weekly classes assigned to you for this term yet." },
+                    new() { CanvasId = "chartSlot2", Title = "My Courses Distribution", Type = "doughnut", Labels = ParseLabels(vm.InstructorCoursesLabelsJson), Data = ParseData(vm.InstructorCoursesDataJson), EmptyMessage = "No course meetings assigned to you yet." },
+                    new() { CanvasId = "chartSlot3", Title = "My Assigned Rooms", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.TopRoomsLabelsJson), Data = ParseData(vm.TopRoomsDataJson), ColorStart = "#34d399", ColorEnd = "#059669", EmptyMessage = "No room assignments published yet." },
+                    new() { CanvasId = "chartSlot4", Title = "My Schedule Changes (14 Days)", Type = "line", SeriesLabel = "Changes", Labels = ParseLabels(vm.ChangesOverTimeLabelsJson), Data = ParseData(vm.ChangesOverTimeDataJson), EmptyMessage = "No schedule changes recorded for your classes." }
+                };
+            }
+            else if (string.Equals(role, "Department", StringComparison.OrdinalIgnoreCase))
+            {
+                vm.KpiCards = new List<AnalyticsKpiCard>
+                {
+                    new() { Title = "Dept Offerings", Value = vm.TotalOfferings.ToString(), Subtitle = $"{vm.ApprovedOfferings} approved · {vm.DepartmentTotalCourses} courses", Icon = "bi-journal-bookmark", AccentColor = clrIndigo, BadgeBgRgba = bgIndigo },
+                    new() { Title = "Dept Faculty", Value = vm.DepartmentTotalInstructors.ToString(), Subtitle = $"{vm.InstructorsUsed} actively scheduled", Icon = "bi-people", AccentColor = clrEmerald, BadgeBgRgba = bgEmerald },
+                    new() { Title = "Rejection Rate", Value = $"{vm.RejectionRatePercent:0.0}%", Subtitle = "Of reviewed offerings", Icon = "bi-x-circle", AccentColor = clrAmber, BadgeBgRgba = bgAmber },
+                    new() { Title = "Dept Meetings", Value = vm.TotalMeetings.ToString(), Subtitle = $"Across {vm.RoomsUsed} rooms", Icon = "bi-calendar-check", AccentColor = clrCyan, BadgeBgRgba = bgCyan }
+                };
+                vm.Charts = new List<AnalyticsChartConfig>
+                {
+                    new() { CanvasId = "chartSlot1", Title = "Department Offerings Status", Type = "doughnut", Labels = ParseLabels(vm.OfferingsStatusLabelsJson), Data = ParseData(vm.OfferingsStatusDataJson), Colors = statusColors, EmptyMessage = "No department offerings found for this term." },
+                    new() { CanvasId = "chartSlot2", Title = "Department Instructor Workload (Hours)", Type = "bar", SeriesLabel = "Hours", Labels = ParseLabels(vm.InstructorWorkloadLabelsJson), Data = ParseData(vm.InstructorWorkloadDataJson), ColorStart = "#fbbf24", ColorEnd = "#d97706", EmptyMessage = "No instructor workload data available for this term." },
+                    new() { CanvasId = "chartSlot3", Title = "Department Weekly Schedule", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.MeetingsByDayLabelsJson), Data = ParseData(vm.MeetingsByDayDataJson), ColorStart = "#818cf8", ColorEnd = "#4f46e5", EmptyMessage = "No published department classes for this term yet." },
+                    new() { CanvasId = "chartSlot4", Title = "Rooms Used by Department", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.TopRoomsLabelsJson), Data = ParseData(vm.TopRoomsDataJson), ColorStart = "#34d399", ColorEnd = "#059669", EmptyMessage = "No room utilization data for this term yet." }
+                };
+            }
+            else if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                vm.KpiCards = new List<AnalyticsKpiCard>
+                {
+                    new() { Title = "Registered Users", Value = vm.TotalUsers.ToString(), Subtitle = $"Across {vm.DepartmentsCount} departments", Icon = "bi-people-fill", AccentColor = clrIndigo, BadgeBgRgba = bgIndigo },
+                    new() { Title = "Pending Approvals", Value = vm.PendingUserApprovals.ToString(), Subtitle = "Accounts awaiting activation", Icon = "bi-person-exclamation", AccentColor = clrAmber, BadgeBgRgba = bgAmber },
+                    new() { Title = "Room Utilization", Value = $"{vm.RoomUtilizationPercent:0.0}%", Subtitle = $"{vm.RoomsUsed} active rooms", Icon = "bi-building", AccentColor = clrEmerald, BadgeBgRgba = bgEmerald },
+                    new() { Title = "System Changes", Value = vm.ScheduleChanges.ToString(), Subtitle = "Audited schedule edits", Icon = "bi-activity", AccentColor = clrCyan, BadgeBgRgba = bgCyan }
+                };
+                vm.Charts = new List<AnalyticsChartConfig>
+                {
+                    new() { CanvasId = "chartSlot1", Title = "Users by Role", Type = "doughnut", Labels = ParseLabels(vm.UserRolesLabelsJson), Data = ParseData(vm.UserRolesDataJson), EmptyMessage = "No users registered." },
+                    new() { CanvasId = "chartSlot2", Title = "Offerings Status", Type = "doughnut", Labels = ParseLabels(vm.OfferingsStatusLabelsJson), Data = ParseData(vm.OfferingsStatusDataJson), Colors = statusColors, EmptyMessage = "No offerings found for this term." },
+                    new() { CanvasId = "chartSlot3", Title = "Top Utilized Rooms", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.TopRoomsLabelsJson), Data = ParseData(vm.TopRoomsDataJson), ColorStart = "#34d399", ColorEnd = "#059669", EmptyMessage = "No published room schedules for this term yet." },
+                    new() { CanvasId = "chartSlot4", Title = "Schedule Activity Trend (14 Days)", Type = "line", SeriesLabel = "Changes", Labels = ParseLabels(vm.ChangesOverTimeLabelsJson), Data = ParseData(vm.ChangesOverTimeDataJson), EmptyMessage = "No schedule change activity in the last 14 days." }
+                };
+            }
+            else if (string.Equals(role, "TopManagement", StringComparison.OrdinalIgnoreCase))
+            {
+                vm.KpiCards = new List<AnalyticsKpiCard>
+                {
+                    new() { Title = "Campus Utilization", Value = $"{vm.RoomUtilizationPercent:0.0}%", Subtitle = $"{vm.RoomsUsed} rooms · {vm.ApprovedPublicationsCount} pubs", Icon = "bi-building-check", AccentColor = clrIndigo, BadgeBgRgba = bgIndigo },
+                    new() { Title = "Sign-Off Queue", Value = vm.PendingScheduleApprovals.ToString(), Subtitle = "Pending schedule approvals", Icon = "bi-clipboard-check", AccentColor = clrEmerald, BadgeBgRgba = bgEmerald },
+                    new() { Title = "Offering Rejections", Value = $"{vm.RejectionRatePercent:0.0}%", Subtitle = $"Across {vm.TotalOfferings} offerings", Icon = "bi-x-circle", AccentColor = clrAmber, BadgeBgRgba = bgAmber },
+                    new() { Title = "Schedule Stability", Value = $"{vm.ChangesPerMeeting:0.00}", Subtitle = "Audit changes / meeting", Icon = "bi-shield-check", AccentColor = clrCyan, BadgeBgRgba = bgCyan }
+                };
+                vm.Charts = BuildManagementCharts(vm, statusColors, "Audit & Change Trend (14 Days)");
+            }
+            else
+            {
+                vm.KpiCards = new List<AnalyticsKpiCard>
+                {
+                    new() { Title = "Room Utilization", Value = $"{vm.RoomUtilizationPercent:0.0}%", Subtitle = $"{vm.RoomsUsed} active rooms", Icon = "bi-building", AccentColor = clrIndigo, BadgeBgRgba = bgIndigo },
+                    new() { Title = "Approved Offerings", Value = $"{vm.ApprovedOfferings} / {vm.TotalOfferings}", Subtitle = $"{vm.SubmittedOfferings} awaiting review", Icon = "bi-check2-circle", AccentColor = clrEmerald, BadgeBgRgba = bgEmerald },
+                    new() { Title = "Swap Requests", Value = vm.PendingSwapRequests.ToString(), Subtitle = $"{vm.TotalSwapRequests} total submitted", Icon = "bi-arrow-left-right", AccentColor = clrAmber, BadgeBgRgba = bgAmber },
+                    new() { Title = "Changes / Meeting", Value = $"{vm.ChangesPerMeeting:0.00}", Subtitle = $"{vm.TotalMeetings} scheduled meetings", Icon = "bi-lightning", AccentColor = clrCyan, BadgeBgRgba = bgCyan }
+                };
+                vm.Charts = BuildManagementCharts(vm, statusColors, "Schedule Changes Trend (14 Days)");
+            }
+
+            vm.ChartsPayloadJson = JsonSerializer.Serialize(vm.Charts, new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+            });
+        }
+
+        private static List<AnalyticsChartConfig> BuildManagementCharts(AnalyticsDashboardViewModel vm, string[] statusColors, string trendTitle) =>
+            new()
+            {
+                new() { CanvasId = "chartSlot1", Title = "Offerings Status", Type = "doughnut", Labels = ParseLabels(vm.OfferingsStatusLabelsJson), Data = ParseData(vm.OfferingsStatusDataJson), Colors = statusColors, EmptyMessage = "No offerings found for this term." },
+                new() { CanvasId = "chartSlot2", Title = "Scheduled Volume by Department", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.MeetingsByDepartmentLabelsJson), Data = ParseData(vm.MeetingsByDepartmentDataJson), ColorStart = "#fbbf24", ColorEnd = "#d97706", EmptyMessage = "No published department schedules for this term yet." },
+                new() { CanvasId = "chartSlot3", Title = "Top Utilized Campus Rooms", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.TopRoomsLabelsJson), Data = ParseData(vm.TopRoomsDataJson), ColorStart = "#34d399", ColorEnd = "#059669", EmptyMessage = "No published room schedules for this term yet." },
+                new() { CanvasId = "chartSlot4", Title = trendTitle, Type = "line", SeriesLabel = "Changes", Labels = ParseLabels(vm.ChangesOverTimeLabelsJson), Data = ParseData(vm.ChangesOverTimeDataJson), EmptyMessage = "No schedule change activity in the last 14 days." }
+            };
 
         private async Task<(string AcademicYear, string Semester)> GetActiveAcademicYearSemesterAsync()
         {

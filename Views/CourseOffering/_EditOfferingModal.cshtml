@@ -129,37 +129,4 @@
     </div>
 </div>
 
-<style>
-    .bg-indigo-subtle { background-color: #eef2ff; }
-    .text-indigo { color: #6366f1; }
-    .btn-indigo { background-color: #6366f1; color: white; border: none; font-weight: 600; }
-    .btn-indigo:hover { background-color: #4f46e5; color: white; }
-    
-    /* Make readonly inputs look "locked" but readable */
-    input[readonly] {
-        cursor: not-allowed;
-        color: #475569;
-        border-color: #e2e8f0;
-    }
-</style>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        var editModal = document.getElementById('editOfferingModal');
-        if (editModal) {
-            editModal.addEventListener('show.bs.modal', function (event) {
-                var button = event.relatedTarget;
-                var id = button.getAttribute('data-id');
-                var dept = button.getAttribute('data-department');
-                var ay = button.getAttribute('data-academicyear');
-                var sem = button.getAttribute('data-semester');
-
-                document.getElementById('editOfferingId').value = id;
-                document.getElementById('editDepartment').value = dept;
-                document.getElementById('editAcademicYear').value = ay;
-                document.getElementById('editSemester').value = sem;
-                document.getElementById('editModalTitle').textContent = 'Offering Info';
-            });
-        }
-    });
-</script>
+<script src="~/js/course-offering-modals.js" asp-append-version="true"></script>

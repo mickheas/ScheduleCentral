@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -10,53 +10,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ScheduleCentral.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/identity-manage.css" asp-append-version="true" />
     <link rel="icon" type="image/svg" href="~/default.svg" asp-append-version="true"/>
-    
-    <style>
-        /* Shared Aesthetic Styles */
-        body {
-            /* A nice subtle gradient background for the whole auth area */
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
-        }
-        
-        .auth-card {
-            border: none;
-            border-radius: 1rem;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
-
-        .auth-header {
-            background: linear-gradient(180deg, #b1cae3 0%, #018ee5 100%);
-            color: white;
-            padding: 2rem;
-            text-align: center;
-            border: none;
-        }
-
-        .btn-gradient-primary {
-            background: linear-gradient(45deg, #4e73df 0%, #224abe 100%);
-            border: none;
-            color: white;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        
-        .btn-gradient-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(78, 115, 223, 0.4);
-            color: white;
-        }
-
-        .form-floating > label {
-            color: #6c757d;
-        }
-
-        .form-control:focus {
-            border-color: #4e73df;
-            box-shadow: 0 0 0 0.25rem rgba(78, 115, 223, 0.25);
-        }
-    </style>
 </head>
 <body class="d-flex align-items-center py-5">
         <div id="mobile-desktop-warning" class="mobile-warning-overlay" style="display: none;">
@@ -67,40 +22,6 @@
                 <button type="button" id="btnDismissMobileWarning" class="btn btn-primary btn-sm w-100">Continue Anyway</button>
             </div>
         </div>
-
-        <script>
-            (function () {
-                function checkDevice() {
-                    // Check User-Agent & hardware screen width (ignores width=1200 meta tag override)
-                    const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-                    const isSmallScreen = window.screen.width < 992 || window.innerWidth < 992;
-                    const wasDismissed = sessionStorage.getItem('dismissedMobileWarning');
-
-                    if ((isMobileUA || isSmallScreen) && !wasDismissed) {
-                        const overlay = document.getElementById('mobile-desktop-warning');
-                        if (overlay) {
-                            overlay.style.display = 'flex';
-                        }
-                    }
-                }
-
-                // Run execution immediately or on DOM ready
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', checkDevice);
-                } else {
-                    checkDevice();
-                }
-
-                // Event listener for dismissal button
-                document.addEventListener('click', function (e) {
-                    if (e.target && e.target.id === 'btnDismissMobileWarning') {
-                        const overlay = document.getElementById('mobile-desktop-warning');
-                        if (overlay) overlay.style.display = 'none';
-                        sessionStorage.setItem('dismissedMobileWarning', 'true');
-                    }
-                });
-            })();
-        </script>
 
     <div class="container">
         <div class="row justify-content-center">
@@ -120,7 +41,7 @@
                 </div>
 
                 <div class="text-center mt-4 text-muted small">
-                    &copy; <script>document.write(new Date().getFullYear())</script> CSMS. <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-muted text-decoration-none">Privacy Policy</a>
+                    &copy; @DateTime.Now.Year CSMS. <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-muted text-decoration-none">Privacy Policy</a>
                 </div>
             </div>
         </div>

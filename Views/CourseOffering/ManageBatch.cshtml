@@ -136,7 +136,7 @@
             <hr />
 
             <h6>Add Course to Batch</h6>
-            <form id="addCourseForm" class="row g-3">
+            <form id="addCourseForm" class="row g-3" data-add-url="@Url.Action("AddCourseToBatch","CourseOffering")">
                 <input type="hidden" id="batchId" value="@Model.BatchId" />
                 <div class="col-md-5">
                     <label class="form-label">Course</label>
@@ -191,57 +191,7 @@
 </div>
 
 @section Scripts {
-<script>
-    // fetch course contact hours on selection (simple approach: server can provide mapping via ViewBag)
-    const courseHoursMap = {};
-    @* If your controller provided CourseHours mapping in ViewBag.CourseHours { id: hours } *@
-    @if (ViewBag.CourseHours != null) {
-        foreach (var kv in (IDictionary<int,int>)ViewBag.CourseHours) {
-            <text>courseHoursMap["@kv.Key"] = @kv.Value;</text>
-        }
-    }
-
-    document.getElementById('courseId').addEventListener('change', function() {
-        const val = this.value;
-        document.getElementById('contactHours').value = courseHoursMap[val] ?? '';
-    });
-
-    document.querySelectorAll('.rt-check').forEach(ch => {
-        ch.addEventListener('change', (e) => {
-            const id = e.target.value;
-            const hrs = document.querySelector('.rt-hours[data-rt="' + id + '"]');
-            if (e.target.checked) hrs.style.display = 'block'; else hrs.style.display = 'none';
-        });
-    });
-
-    function submitAddToBatch() {
-        const batchId = parseInt(document.getElementById('batchId').value);
-        const courseId = parseInt(document.getElementById('courseId').value);
-        const instructorId = document.getElementById('instructorId').value || null;
-        const roomTypeIds = [];
-        const hours = {};
-
-        document.querySelectorAll('.rt-check:checked').forEach(cb => {
-            const id = parseInt(cb.value);
-            roomTypeIds.push(id);
-            const h = document.querySelector('.rt-hours[data-rt="' + id + '"]').value || 0;
-            hours[id] = parseInt(h);
-        });
-
-        if (!courseId) { alert('Select course'); return; }
-
-        fetch('@Url.Action("AddCourseToBatch","CourseOffering")', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' },
-            body: JSON.stringify({ BatchId: batchId, CourseId: courseId, InstructorId: instructorId, RoomTypeIds: roomTypeIds, HoursPerRoomType: hours })
-        }).then(r => r.json()).then(j => {
-            if (j.success) {
-                location.reload();
-            } else {
-                alert('Error: ' + (j.error || j.message || 'unknown'));
-            }
-        }).catch(e => alert('Error: ' + e));
-    }
-</script>
+    <script id="manageBatchCourseHours" type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.CourseHours ?? new Dictionary<int, int>()))</script>
+    <script src="~/js/manage-batch.js" asp-append-version="true"></script>
 }
 

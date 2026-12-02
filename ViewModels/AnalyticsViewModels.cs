@@ -76,5 +76,35 @@ namespace ScheduleCentral.Models.ViewModels
 
         public string InstructorWorkloadLabelsJson { get; set; } = "[]";
         public string InstructorWorkloadDataJson { get; set; } = "[]";
+
+        // Role-scoped UI cards & chart definitions
+        public string Heading { get; set; } = "Analytics";
+        public List<AnalyticsKpiCard> KpiCards { get; set; } = new();
+        public List<AnalyticsChartConfig> Charts { get; set; } = new();
+        public string ChartsPayloadJson { get; set; } = "[]";
+    }
+
+    public class AnalyticsKpiCard
+    {
+        public string Title { get; set; } = "";
+        public string Value { get; set; } = "";
+        public string Subtitle { get; set; } = "";
+        public string Icon { get; set; } = "";
+        public string AccentColor { get; set; } = "#4f46e5";
+        public string BadgeBgRgba { get; set; } = "rgba(99, 102, 241, 0.1)";
+    }
+
+    public class AnalyticsChartConfig
+    {
+        public string CanvasId { get; set; } = "";
+        public string Title { get; set; } = "";
+        public string Type { get; set; } = "bar";
+        public string SeriesLabel { get; set; } = "";
+        public List<string> Labels { get; set; } = new();
+        public List<int> Data { get; set; } = new();
+        public string[]? Colors { get; set; }
+        public string ColorStart { get; set; } = "#818cf8";
+        public string ColorEnd { get; set; } = "#4f46e5";
+        public string EmptyMessage { get; set; } = "No data available.";
     }
 }

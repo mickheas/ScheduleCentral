@@ -1,0 +1,22 @@
+.table thead th {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    background: #f8fafc !important;
+    color: #64748b !important;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.input-group-text {
+    border-color: #e2e8f0;
+}
+
+.form-control:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.form-check-input:checked {
+    background-color: #6366f1;
+    border-color: #6366f1;
+}

@@ -72,7 +72,7 @@
 </div>
 
 <!-- Modal: Add Course -->
-<div class="modal fade" id="addCourseModal" tabindex="-1">
+<div class="modal fade" id="addCourseModal" tabindex="-1" data-academic-year="@Model.AcademicYear" data-semester="@Model.Semester">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -245,7 +245,7 @@
 </div>
 
 <!-- Modal: Add Course -->
-<div class="modal fade" id="addCourseModal" tabindex="-1">
+<div class="modal fade" id="addCourseModal" tabindex="-1" data-academic-year="@Model.AcademicYear" data-semester="@Model.Semester">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -287,94 +287,6 @@
     </div>
 </div>
 
-@section Scripts { @* <--- CORRECT SECTION PLACEMENT --- *@
-    <script>
-        const YEAR = "@Model.AcademicYear";
-        const SEMESTER = "@Model.Semester";
-
-        function openAddCourseModal(sectionId) {
-            document.getElementById('targetSectionId').value = sectionId;
-            new bootstrap.Modal(document.getElementById('addCourseModal')).show();
-        }
-
-        function submitAddCourse() {
-            const sectionId = document.getElementById('targetSectionId').value;
-            const courseId = document.getElementById('courseSelect').value;
-
-            $.post('/CourseManager/AddCourseToSection', { sectionId, courseId, year: YEAR, semester: SEMESTER })
-            .done(() => location.reload())
-            .fail(err => {
-                console.error("Error adding course:", err);
-                alert("Failed to add course. See console for details.");
-            });
-        }
-
-        async function openAssignInstructorModal(assignmentId, courseName, hours, courseId) {
-            document.getElementById('targetAssignmentId').value = assignmentId;
-            document.getElementById('targetCourseId').value = courseId;
-            document.getElementById('assignModalTitle').innerText = `Assigning for: ${courseName} (${hours} Contact Hours)`;
-            document.getElementById('assignErrorMessage').style.display = 'none'; 
-
-            const instructorListDiv = document.getElementById('instructorList');
-            instructorListDiv.innerHTML = '<div class="text-center p-3 text-secondary">Loading qualified instructors...</div>';
-
-            const modal = new bootstrap.Modal(document.getElementById('assignInstructorModal'));
-            modal.show();
-
-            try {
-                const response = await fetch(`/CourseManager/GetInstructorsForCourse?courseId=${courseId}&year=${YEAR}&semester=${SEMESTER}`);
-                const instructors = await response.json();
-
-                if (!instructors || instructors.length === 0) {
-                    instructorListDiv.innerHTML = '<div class="alert alert-info">No qualified instructors found for this course.</div>';
-                    return;
-                }
-
-                let html = '';
-                instructors.forEach(instructor => {
-                    const isOverloaded = instructor.isOverloaded;
-                    const buttonClass = isOverloaded ? 'btn-outline-secondary disabled' : 'btn-primary';
-                    const buttonText = isOverloaded ? 'Overloaded' : 'Assign';
-                    const projectedTextClass = isOverloaded ? 'text-danger fw-bold' : 'text-success';
-
-                    html += `
-                        <div class="list-group-item d-flex justify-content-between align-items-center">
-                            <div>
-                                <h6 class="mb-1">${instructor.name} <span class="badge bg-secondary ms-2">${instructor.dept}</span></h6>
-                                <small class="text-muted">
-                                    Current Load: ${instructor.load} hrs. Projected Load: <span class="${projectedTextClass}">${instructor.projectedLoad}</span> / ${instructor.limit} hrs
-                                </small>
-                            </div>
-                            <button class="btn btn-sm ${buttonClass}"
-                                    ${isOverloaded ? 'disabled' : ''}
-                                    onclick="submitAssignInstructor('${assignmentId}', '${instructor.id}', '${courseName}')">
-                                ${buttonText}
-                            </button>
-                        </div>
-                    `;
-                });
-                instructorListDiv.innerHTML = html;
-
-            } catch (error) {
-                instructorListDiv.innerHTML = '<div class="alert alert-danger">Error fetching instructor data. Check console.</div>';
-                console.error("AJAX Error:", error);
-            }
-        }
-
-        function submitAssignInstructor(assignmentId, instructorId, courseName) {
-            document.getElementById('assignErrorMessage').style.display = 'none';
-
-            $.post('/CourseManager/AssignInstructor', { assignmentId, instructorId })
-            .done(() => {
-                 // Close modal and reload page to see the new assignment
-                new bootstrap.Modal(document.getElementById('assignInstructorModal')).hide();
-                location.reload();
-            })
-            .fail(xhr => {
-                const errorMessageDiv = document.getElementById('assignErrorMessage');
-                errorMessageDiv.innerText = xhr.responseText || `Failed to assign ${courseName}.`;
-                errorMessageDiv.style.display = 'block';
-            });
-        }
-    </script>
+@section Scripts {
+    <script src="~/js/course-manager-offering.js" asp-append-version="true"></script>
 }

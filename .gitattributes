@@ -61,8 +61,3 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
-
-###############################################################################
-# GitHub Linguist language statistics
-###############################################################################
-*.cshtml linguist-detectable=false

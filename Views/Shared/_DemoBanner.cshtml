@@ -12,33 +12,7 @@
         _ => new { Name = "Demo Student", RoleName = "Student" }
     };
 
-    <style>
-        .demo-warning-banner {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 40px;
-            background: linear-gradient(90deg, #529eebff 0%, #9ec5feff 100%);
-            color: #ffffff;
-            z-index: 1060;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 1.25rem;
-            font-size: 0.85rem;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        body {
-            padding-top: 96px !important; /* Adjust body padding top to clear the 40px banner + 56px navbar */
-        }
-        .navbar {
-            top: 40px !important; /* Push production navbar down below the banner */
-        }
-        #sidebar {
-            top: 96px !important; /* Push production sidebar down below the navbar */
-        }
-    </style>
+    <link rel="stylesheet" href="~/css/demo-banner.css" asp-append-version="true" />
 
     <div class="demo-warning-banner">
         <div class="d-flex align-items-center gap-2">

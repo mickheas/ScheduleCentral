@@ -73,27 +73,4 @@
     </div>
 </div>
 
-<style>
-    /* Styling for the soft red background */
-    .bg-danger-subtle {
-        background-color: #ffe4e6 !important;
-    }
-    
-    /* Ensuring the modal doesn't look too wide for a simple confirmation */
-    #deleteOfferingModal .modal-dialog {
-        max-width: 400px;
-    }
-</style>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        var deleteModal = document.getElementById('deleteOfferingModal');
-        if (deleteModal) {
-            deleteModal.addEventListener('show.bs.modal', function (event) {
-                var button = event.relatedTarget;
-                var id = button.getAttribute('data-id');
-                document.getElementById('deleteOfferingId').value = id;
-            });
-        }
-    });
-</script>
+<script src="~/js/course-offering-modals.js" asp-append-version="true"></script>

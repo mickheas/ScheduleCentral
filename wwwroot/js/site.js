@@ -1,7 +1,6 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
+// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
 // for details on configuring this project to bundle and minify static web assets.
 
-// Write your JavaScript code.
 // Simple custom accordion logic for elements marked with data-sc-accordion
 (function () {
     function initScAccordions() {
@@ -21,7 +20,6 @@
 
                     var isOpen = target.classList.contains('sc-open');
 
-                    // Close other panels in this accordion (if single mode)
                     if (single) {
                         accordion.querySelectorAll('.sc-accordion-panel.sc-open').forEach(function (pane) {
                             if (pane === target) return;
@@ -45,10 +43,83 @@
         });
     }
 
+    function checkMobileWarning() {
+        var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        var isSmallScreen = window.screen.width < 992 || window.innerWidth < 992;
+        var wasDismissed = sessionStorage.getItem('dismissedMobileWarning');
+
+        if ((isMobileUA || isSmallScreen) && !wasDismissed) {
+            var overlay = document.getElementById('mobile-desktop-warning');
+            if (overlay) {
+                overlay.style.display = 'flex';
+            }
+        }
+    }
+
+    function initThemeAndSidebar() {
+        var htmlElement = document.documentElement;
+        var themeToggleBtn = document.getElementById('themeToggle');
+        var themeIcon = document.getElementById('themeIcon');
+
+        var getStoredTheme = function () { return localStorage.getItem('theme'); };
+        var setStoredTheme = function (theme) { localStorage.setItem('theme', theme); };
+
+        var applyTheme = function (theme) {
+            htmlElement.setAttribute('data-bs-theme', theme);
+            if (themeIcon) {
+                if (theme === 'dark') {
+                    themeIcon.classList.remove('bi-moon');
+                    themeIcon.classList.add('bi-sun-fill');
+                } else {
+                    themeIcon.classList.remove('bi-sun-fill');
+                    themeIcon.classList.add('bi-moon');
+                }
+            }
+        };
+
+        applyTheme(getStoredTheme() || 'light');
+
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', function () {
+                var currentTheme = htmlElement.getAttribute('data-bs-theme');
+                var newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                setStoredTheme(newTheme);
+                applyTheme(newTheme);
+            });
+        }
+
+        var toggleBtn = document.getElementById('sidebarToggle');
+        var sidebar = document.getElementById('sidebar');
+
+        if (toggleBtn && sidebar) {
+            if (localStorage.getItem('sidebarExpanded') === 'true') {
+                sidebar.classList.add('expanded');
+            }
+
+            toggleBtn.addEventListener('click', function () {
+                sidebar.classList.toggle('expanded');
+                localStorage.setItem('sidebarExpanded', sidebar.classList.contains('expanded'));
+            });
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        if (e.target && e.target.id === 'btnDismissMobileWarning') {
+            var overlay = document.getElementById('mobile-desktop-warning');
+            if (overlay) overlay.style.display = 'none';
+            sessionStorage.setItem('dismissedMobileWarning', 'true');
+        }
+    });
+
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initScAccordions);
+        document.addEventListener('DOMContentLoaded', function () {
+            initScAccordions();
+            checkMobileWarning();
+            initThemeAndSidebar();
+        });
     } else {
         initScAccordions();
+        checkMobileWarning();
+        initThemeAndSidebar();
     }
 })();
-

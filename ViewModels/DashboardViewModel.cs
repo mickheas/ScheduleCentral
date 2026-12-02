@@ -64,5 +64,101 @@ namespace ScheduleCentral.Models.ViewModels
 
         public int UnreadNotifications { get; set; }
         public List<ScheduleCentral.Models.UserNotification> RecentNotifications { get; set; } = new();
+
+        // Role-scoped UI presentation models
+        public string RoleDashboardLabel { get; set; } = "Dashboard";
+        public bool ShowOfferingChart { get; set; }
+        public string OfferingsChartTitle { get; set; } = "Offering Distribution";
+        public List<LandingFeatureItem> LandingFeatures { get; set; } = new();
+        public List<DemoRoleOption> DemoRoleOptions { get; set; } = new();
+        public List<DashboardKpiCard> KpiCards { get; set; } = new();
+        public List<DashboardQuickAction> QuickActions { get; set; } = new();
+        public DashboardHeaderAlert? HeaderAlert { get; set; }
+        public DemoWalkthroughStep? DemoWalkthrough { get; set; }
+        public DashboardSummaryPanel? SummaryPanel { get; set; }
+    }
+
+    public class LandingFeatureItem
+    {
+        public string Slug { get; set; } = "";
+        public string Icon { get; set; } = "";
+        public string ColorClass { get; set; } = "";
+        public string Title { get; set; } = "";
+        public string Description { get; set; } = "";
+    }
+
+    public class DemoRoleOption
+    {
+        public string Role { get; set; } = "";
+        public string Icon { get; set; } = "";
+        public string ColorClass { get; set; } = "";
+        public string Title { get; set; } = "";
+        public string Subtitle { get; set; } = "";
+    }
+
+    public class DashboardKpiCard
+    {
+        public string Title { get; set; } = "";
+        public string Value { get; set; } = "";
+        public string? ValueSuffix { get; set; }
+        public string Subtitle { get; set; } = "";
+        public string MaterialIcon { get; set; } = "";
+        public string CardClasses { get; set; } = "";
+        public string TitleClasses { get; set; } = "";
+        public string ValueClasses { get; set; } = "";
+        public string SubtitleClasses { get; set; } = "";
+        public string IconClasses { get; set; } = "";
+    }
+
+    public class DashboardQuickAction
+    {
+        public string Key { get; set; } = "";
+        public string Icon { get; set; } = "";
+        public string Title { get; set; } = "";
+        public string Description { get; set; } = "";
+        public string Controller { get; set; } = "";
+        public string Action { get; set; } = "";
+    }
+
+    public class DashboardHeaderAlert
+    {
+        public string Controller { get; set; } = "";
+        public string Action { get; set; } = "";
+        public string BadgeClasses { get; set; } = "";
+        public string Icon { get; set; } = "";
+        public string Text { get; set; } = "";
+    }
+
+    public class DemoWalkthroughStep
+    {
+        public string StepBadge { get; set; } = "";
+        public string Headline { get; set; } = "";
+        public string Detail { get; set; } = "";
+        public string PrimaryHref { get; set; } = "";
+        public string PrimaryLabel { get; set; } = "";
+        public string NextRole { get; set; } = "";
+        public string NextLabel { get; set; } = "";
+    }
+
+    public class DashboardSummaryItem
+    {
+        public string Icon { get; set; } = "";
+        public string Text { get; set; } = "";
+    }
+
+    public class DashboardSummaryPanel
+    {
+        public string Title { get; set; } = "";
+        public string MaterialIcon { get; set; } = "";
+        public string MaterialIconColorClass { get; set; } = "";
+        public string BadgeText { get; set; } = "";
+        public string BadgeClasses { get; set; } = "";
+        public string? ProgressLabel { get; set; }
+        public string? ProgressText { get; set; }
+        public int? ProgressPercent { get; set; }
+        public List<DashboardSummaryItem> Items { get; set; } = new();
+        public string? CtaLabel { get; set; }
+        public string? CtaController { get; set; }
+        public string? CtaAction { get; set; }
     }
 }

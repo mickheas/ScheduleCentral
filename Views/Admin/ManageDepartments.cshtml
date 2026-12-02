@@ -211,51 +211,9 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<style>
-    :root {
-        --theme-indigo: #6366f1;
-        --theme-cyan: #06b6d4;
-        --theme-emerald: #10b981;
-    }
-
-    .table thead th {
-        font-size: .75rem;
-        text-transform: uppercase;
-        letter-spacing: .05em;
-        background: #f8fafc !important;
-        color: #64748b !important;
-        border-bottom: 2px solid #e2e8f0;
-    }
-
-    .badge-code {
-        background-color: #eef2ff;
-        color: var(--theme-indigo);
-        border: 1px solid #e0e7ff;
-        font-weight: 700;
-        padding: 0.5rem 0.8rem;
-    }
-
-    .avatar-dept {
-        width: 38px;
-        height: 38px;
-        background-color: #ecfeff;
-        color: var(--theme-cyan);
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .btn-action-sm {
-        width: 32px;
-        height: 32px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px;
-        transition: all 0.2s;
-    }
-</style>
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-tables.css" asp-append-version="true" />
+}
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
@@ -400,56 +358,7 @@
     </div>
 </div>
 
-<style>
-    .btn-emerald { background-color: var(--theme-emerald); color: white; border: none; font-weight: 600; }
-    .btn-emerald:hover { background-color: #059669; color: white; }
-    
-    .btn-indigo { background-color: var(--theme-indigo); color: white; border: none; font-weight: 600; }
-    .btn-indigo:hover { background-color: #4f46e5; color: white; }
-</style>
-
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-    <script>
-        function loadActionModal(url) {
-            $('#actionModalContent').html(`
-                <div class="modal-body text-center p-5">
-                    <div class="spinner-border text-primary" role="status"></div>
-                </div>
-            `);
-            
-            var myModal = new bootstrap.Modal(document.getElementById('actionModal'));
-            myModal.show();
-
-            $.get(url).done(function (data) {
-                $('#actionModalContent').html(data);
-                var form = $('#actionModalContent').find('form');
-                if (form.length > 0 && $.validator && $.validator.unobtrusive) {
-                    $.validator.unobtrusive.parse(form);
-                }
-            }).fail(function() {
-                $('#actionModalContent').html('<div class="modal-body text-danger p-5">Error loading content.</div>');
-            });
-        }
-
-        $(document).on('submit', '#actionModal form', function (e) {
-            e.preventDefault();
-            var form = $(this);
-            if (form.data('validator') && !form.valid()) return;
-
-            $.ajax({
-                url: form.attr('action'),
-                method: form.attr('method'),
-                data: form.serialize(),
-                success: function (res) {
-                    if (res.success) {
-                        location.reload();
-                    } else {
-                        $('#actionModalContent').html(res);
-                        $.validator.unobtrusive.parse($('#actionModalContent form'));
-                    }
-                }
-            });
-        });
-    </script>
+    <script src="~/js/admin-departments.js" asp-append-version="true"></script>
 }

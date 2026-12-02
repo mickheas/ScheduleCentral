@@ -13,31 +13,9 @@
     var selectedSection = Model.Sections?.FirstOrDefault(s => s.SectionId == Model.SectionId)?.DisplayName ?? "N/A";
 }
 
-<style>
-    .print-header { display: none; }
-
-    @@media print {
-        .no-print, .btn { display: none !important; }
-        
-        .print-header { 
-            display: block !important; 
-            margin-bottom: 20px;
-            border-bottom: 3px solid @clrIndigo;
-            padding-bottom: 10px;
-        }
-
-        /* Forces columns to stack or stay side-by-side in PDF */
-        .row { display: block !important; }
-        .col-lg-8, .col-lg-4 { width: 100% !important; margin-bottom: 30px !important; }
-        
-        .card { border: 1px solid #e2e8f0 !important; box-shadow: none !important; break-inside: avoid; }
-        
-        /* Ensure colors show up in PDF */
-        body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    }
-    
-    .filter-label { font-size: 0.75rem; font-weight: 700; text-uppercase; color: #64748b; margin-bottom: 0.5rem; }
-</style>
+@section Styles {
+    <link rel="stylesheet" href="~/css/schedule-print.css" asp-append-version="true" />
+}
 
 <div class="container-fluid px-4 py-3">
     

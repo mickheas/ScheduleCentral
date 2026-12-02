@@ -1,4 +1,4 @@
-﻿@model ScheduleCentral.Models.ViewModels.ResourceManagementViewModel
+@model ScheduleCentral.Models.ViewModels.ResourceManagementViewModel
 @{
     ViewData["Title"] = "Campus Resources";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -9,68 +9,9 @@
     var clrCyan = "#06b6d4";
     var lightBg = "#f8fafc";
 }
-<style>
-    /* Custom Tabs Styling */
-    .resource-tabs .nav-link {
-        border: none;
-        color: #64748b;
-        font-weight: 600;
-        padding: 1rem 1.5rem;
-        transition: all 0.2s;
-        border-bottom: 3px solid transparent;
-    }
-    .resource-tabs .nav-link.active {
-        color: @clrIndigo !important;
-        background: transparent !important;
-        border-bottom: 3px solid @clrIndigo;
-    }
-    
-    /* Modern Card Styles */
-    .resource-card {
-        border-radius: 1rem;
-        border: 1px solid #f1f5f9;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    }
-    
-    .course-code-badge {
-        background-color: #eef2ff;
-        color: @clrIndigo;
-        font-family: 'Monaco', 'Consolas', monospace;
-        padding: 0.4rem 0.6rem;
-        border-radius: 6px;
-        font-size: 0.85rem;
-    }
-
-    .modal-content {
-        border-radius: 16px;
-        border: none;
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-    }
-    .modal-header {
-        border-bottom: 1px solid #f1f5f9;
-        padding: 1.5rem;
-    }
-    .modal-footer {
-        border-top: 1px solid #f1f5f9;
-        padding: 1.25rem;
-    }
-    .form-label {
-        font-weight: 600;
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #64748b;
-    }
-    .form-control, .form-select {
-        border-radius: 8px;
-        border: 1px solid #e2e8f0;
-        padding: 0.6rem 1rem;
-    }
-    .form-control:focus, .form-select:focus {
-        border-color: @clrIndigo;
-        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
-    }
-</style>
+@section Styles {
+    <link rel="stylesheet" href="~/css/po-resources.css" asp-append-version="true" />
+}
 
 <div class="container-fluid px-4 py-4">
     <div class="mb-4">
@@ -410,42 +351,5 @@
 </div>
 
 @section Scripts {
-    <script>
-        // Logic for Course Modal
-        const editCourseModal = document.getElementById('editCourseModal');
-        if (editCourseModal) {
-            editCourseModal.addEventListener('show.bs.modal', function (event) {
-                const button = event.relatedTarget;
-                document.getElementById('editCourseId').value = button.getAttribute('data-id');
-                document.getElementById('editCourseCode').value = button.getAttribute('data-code');
-                document.getElementById('editCourseName').value = button.getAttribute('data-name');
-                document.getElementById('editCourseCredits').value = button.getAttribute('data-credits');
-                document.getElementById('editCourseLecture').value = button.getAttribute('data-lecture');
-                document.getElementById('editCourseLab').value = 0;
-            });
-        }
-        
-        // Logic for Room Modal
-        const editRoomModal = document.getElementById('editRoomModal');
-        if (editRoomModal) {
-            editRoomModal.addEventListener('show.bs.modal', function (event) {
-                const button = event.relatedTarget;
-                document.getElementById('editRoomId').value = button.getAttribute('data-id');
-                document.getElementById('editRoomName').value = button.getAttribute('data-name');
-                document.getElementById('editRoomCapacity').value = button.getAttribute('data-capacity');
-                document.getElementById('editRoomType').value = button.getAttribute('data-type');
-            });
-        }
-        
-        // Logic for Type Modal
-        const editTypeModal = document.getElementById('editTypeModal');
-        if (editTypeModal) {
-            editTypeModal.addEventListener('show.bs.modal', function (event) {
-                const button = event.relatedTarget;
-                document.getElementById('editTypeId').value = button.getAttribute('data-id');
-                document.getElementById('editTypeName').value = button.getAttribute('data-name');
-                document.getElementById('editTypeDesc').value = button.getAttribute('data-description');
-            });
-        }
-    </script>
+    <script src="~/js/po-resources.js" asp-append-version="true"></script>
 }

@@ -12,43 +12,7 @@
     }
 }
 
-<style>
-    .guide-hero {
-        background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
-        color: #ffffff;
-        border-radius: 1rem;
-        padding: 2.5rem 2rem;
-        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
-    }
-
-    .step-number {
-        width: 40px;
-        height: 40px;
-        border-radius: 9999px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        font-size: 1rem;
-        flex-shrink: 0;
-    }
-
-    .guide-step-card {
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-        border-left: 4px solid transparent;
-    }
-
-    .guide-step-card.step-active {
-        border-left-color: #4f46e5;
-        box-shadow: 0 0.5rem 1.25rem rgba(79, 70, 229, 0.12) !important;
-    }
-
-    .guide-step-card.step-completed {
-        border-left-color: #10b981;
-    }
-</style>
-
-<div class="container py-3">
+    <div class="container py-3">
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb small">
             <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none">Home</a></li>
@@ -354,73 +318,6 @@
 </div>
 
 @section Scripts {
-    <script>
-        (function () {
-            const STORAGE_KEY = 'csmsDemoGuideChecklist';
-
-            function loadState() {
-                try {
-                    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-                } catch {
-                    return {};
-                }
-            }
-
-            function saveState(state) {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            }
-
-            function updateProgress() {
-                const checks = document.querySelectorAll('.guide-step-check');
-                let done = 0;
-                checks.forEach(cb => {
-                    const card = document.querySelector(`[data-step-id="${cb.dataset.step}"]`);
-                    if (cb.checked) {
-                        done++;
-                        if (card) card.classList.add('step-completed');
-                    } else {
-                        if (card) card.classList.remove('step-completed');
-                    }
-                });
-
-                const total = checks.length;
-                const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-                const bar = document.getElementById('guideProgressBar');
-                const txt = document.getElementById('guideProgressText');
-                if (bar) {
-                    bar.style.width = pct + '%';
-                    bar.setAttribute('aria-valuenow', pct);
-                }
-                if (txt) {
-                    txt.innerText = `${done} / ${total} steps`;
-                }
-            }
-
-            document.addEventListener('DOMContentLoaded', function () {
-                const state = loadState();
-                const checks = document.querySelectorAll('.guide-step-check');
-                checks.forEach(cb => {
-                    cb.checked = !!state[cb.dataset.step];
-                    cb.addEventListener('change', function () {
-                        const next = loadState();
-                        next[cb.dataset.step] = cb.checked;
-                        saveState(next);
-                        updateProgress();
-                    });
-                });
-
-                const resetBtn = document.getElementById('btnResetGuideChecklist');
-                if (resetBtn) {
-                    resetBtn.addEventListener('click', function () {
-                        localStorage.removeItem(STORAGE_KEY);
-                        checks.forEach(cb => { cb.checked = false; });
-                        updateProgress();
-                    });
-                }
-
-                updateProgress();
-            });
-        })();
-    </script>
+    <script src="~/js/demo-guide.js" asp-append-version="true"></script>
 }
 

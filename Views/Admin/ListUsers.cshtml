@@ -1,4 +1,4 @@
-﻿@* @model IEnumerable<ScheduleCentral.Models.ViewModels.UserListViewModel>
+@* @model IEnumerable<ScheduleCentral.Models.ViewModels.UserListViewModel>
 @{
     ViewData["Title"] = "User Management";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -238,43 +238,9 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<style>
-    /* Theme Colors */
-    :root {
-        --theme-emerald: #10b981;
-        --theme-amber: #f59e0b;
-        --theme-indigo: #6366f1;
-        --theme-cyan: #06b6d4;
-    }
-
-    .table thead th {
-        font-size: .75rem;
-        text-transform: uppercase;
-        letter-spacing: .05em;
-        background: #f8f9fc !important;
-        color: #64748b !important;
-        border-bottom: 2px solid #e3e6f0;
-    }
-
-    .badge-soft {
-        padding: .45rem .65rem;
-        font-size: .72rem;
-        font-weight: 600;
-        border-radius: .5rem;
-    }
-
-    /* Custom Button Overrides */
-    .btn-emerald { background-color: var(--theme-emerald); color: white; border: none; }
-    .btn-emerald:hover { background-color: #0d9488; color: white; }
-    
-    .btn-indigo { background-color: var(--theme-indigo); color: white; border: none; }
-    .btn-indigo:hover { background-color: #4f46e5; color: white; }
-
-    .btn-outline-amber { color: var(--theme-amber); border-color: var(--theme-amber); }
-    .btn-outline-amber:hover { background-color: var(--theme-amber); color: white; }
-
-    .text-cyan { color: var(--theme-cyan) !important; }
-</style>
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-tables.css" asp-append-version="true" />
+}
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
@@ -396,49 +362,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        $(function () {
-            var modal = $('#userModal');
-
-            $('button[data-bs-toggle="modal"]').on('click', function () {
-                var url = $(this).data('url');
-                modal.find('.modal-content').html(`
-                    <div class="modal-body text-center p-5">
-                        <div class="spinner-border text-cyan" role="status"></div>
-                    </div>
-                `);
-
-                $.get(url).done(function (data) {
-                    modal.find('.modal-content').html(data);
-                    var form = modal.find('form');
-                    if (form.length && $.validator && $.validator.unobtrusive)
-                        $.validator.unobtrusive.parse(form);
-                }).fail(function () {
-                    modal.find('.modal-content').html('<div class="modal-body text-danger">Error loading data.</div>');
-                });
-            });
-
-            modal.on('submit', 'form', function (e) {
-                e.preventDefault();
-                var form = $(this);
-                if ($.validator && $.validator.unobtrusive && form.data('validator') && !form.valid()) return;
-
-                $.ajax({
-                    url: form.attr('action'),
-                    method: form.attr('method'),
-                    data: form.serialize(),
-                    success: function (response) {
-                        if (response.success) {
-                            bootstrap.Modal.getOrCreateInstance(document.getElementById('userModal')).hide();
-                            location.reload();
-                        } else {
-                            modal.find('.modal-content').html(response);
-                            var updatedForm = modal.find('form');
-                            if (updatedForm.length) $.validator.unobtrusive.parse(updatedForm);
-                        }
-                    }
-                });
-            });
-        });
-    </script>
+    <script src="~/js/admin-users.js" asp-append-version="true"></script>
 }

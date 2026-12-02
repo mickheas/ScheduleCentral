@@ -287,6 +287,12 @@ namespace ScheduleCentral.Controllers
                         .ToListAsync();
                     model.OfferingsByStatus = statusCounts.ToDictionary(x => x.Status.ToString(), x => x.Count);
                 }
+
+                PopulateDashboardPresentation(model);
+            }
+            else
+            {
+                PopulateLandingPresentation(model);
             }
 
             return View(model);
@@ -375,6 +381,315 @@ namespace ScheduleCentral.Controllers
             }
 
             return (DateTime.Now.Year + "/" + (DateTime.Now.Year + 1), "I");
+        }
+
+        private static void PopulateLandingPresentation(DashboardViewModel model)
+        {
+            model.LandingFeatures = new List<LandingFeatureItem>
+            {
+                new() { Slug = "automated-scheduling", Icon = "bi-calendar-check", ColorClass = "text-primary", Title = "Automated Scheduling", Description = "Generate conflict-free schedules in seconds using our advanced CSP algorithm." },
+                new() { Slug = "resource-management", Icon = "bi-building-check", ColorClass = "text-success", Title = "Resource Management", Description = "Manage classrooms, labs, and studios efficiently with real-time availability tracking." },
+                new() { Slug = "role-based-access", Icon = "bi-people-fill", ColorClass = "text-info", Title = "Role-Based Access", Description = "Dedicated portals for Admins, Program Officers, Departments, Instructors, Management, and Students." },
+                new() { Slug = "approval-workflow", Icon = "bi-clipboard-check", ColorClass = "text-warning", Title = "Approval & Audit Pipeline", Description = "Multi-stage offering and timetable sign-off with complete change history and audit trails." },
+                new() { Slug = "instructor-coordination", Icon = "bi-arrow-left-right", ColorClass = "text-primary", Title = "Instructor Swaps & Availability", Description = "Weekly availability grids, load protection, and peer-agreed schedule swap requests." },
+                new() { Slug = "public-timetables", Icon = "bi-calendar2-week", ColorClass = "text-success", Title = "Public Timetables & Export", Description = "Search published section schedules by year and program with print/PDF export and alerts." }
+            };
+
+            model.DemoRoleOptions = new List<DemoRoleOption>
+            {
+                new() { Role = "Admin", Icon = "bi-shield-lock", ColorClass = "text-danger", Title = "System Admin", Subtitle = "Manage users & departments" },
+                new() { Role = "ProgramOfficer", Icon = "bi-calendar-range", ColorClass = "text-primary", Title = "Program Officer", Subtitle = "Generate & manage schedules" },
+                new() { Role = "Department", Icon = "bi-building", ColorClass = "text-success", Title = "Department Head", Subtitle = "Manage catalog & offerings" },
+                new() { Role = "Instructor", Icon = "bi-person-workspace", ColorClass = "text-info", Title = "Instructor", Subtitle = "Update availability & schedule" },
+                new() { Role = "TopManagement", Icon = "bi-graph-up-arrow", ColorClass = "text-warning", Title = "Top Management", Subtitle = "Review audits & approvals" },
+                new() { Role = "Student", Icon = "bi-mortarboard", ColorClass = "text-secondary", Title = "Student", Subtitle = "Browse courses & schedules" }
+            };
+        }
+
+        private static DashboardKpiCard GradientCard(string fromTo, string shadowColor, string textTint, string title, string value, string subtitle, string icon, string? suffix = null) =>
+            new()
+            {
+                Title = title,
+                Value = value,
+                ValueSuffix = suffix,
+                Subtitle = subtitle,
+                MaterialIcon = icon,
+                CardClasses = $"relative overflow-hidden rounded-2xl bg-gradient-to-r {fromTo} p-4 shadow-md {shadowColor}",
+                TitleClasses = $"text-xs font-medium uppercase tracking-wide {textTint}",
+                ValueClasses = "mt-1 text-2xl font-semibold text-white",
+                SubtitleClasses = $"mt-1 text-xs {textTint}",
+                IconClasses = "material-icons text-white/80 text-3xl"
+            };
+
+        private static DashboardKpiCard WhiteCard(string iconColor, string title, string value, string subtitle, string icon) =>
+            new()
+            {
+                Title = title,
+                Value = value,
+                Subtitle = subtitle,
+                MaterialIcon = icon,
+                CardClasses = "relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200",
+                TitleClasses = "text-xs font-medium uppercase tracking-wide text-slate-500",
+                ValueClasses = "mt-1 text-2xl font-semibold text-slate-900",
+                SubtitleClasses = "mt-1 text-xs text-slate-500",
+                IconClasses = $"material-icons {iconColor} text-3xl"
+            };
+
+        private void PopulateDashboardPresentation(DashboardViewModel model)
+        {
+            var role = string.IsNullOrWhiteSpace(model.PrimaryRole)
+                ? (model.UserRoles.FirstOrDefault() ?? "User")
+                : model.PrimaryRole;
+
+            model.RoleDashboardLabel = role switch
+            {
+                "Department" => "Department Dashboard",
+                "TopManagement" => "Executive Overview",
+                "ProgramOfficer" => "Program Officer Workspace",
+                "Instructor" => "Instructor Dashboard",
+                "Student" => "Student Dashboard",
+                "Admin" => "Admin Control Center",
+                _ => "Dashboard"
+            };
+
+            model.ShowOfferingChart = string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase)
+                                      || string.Equals(role, "TopManagement", StringComparison.OrdinalIgnoreCase)
+                                      || string.Equals(role, "ProgramOfficer", StringComparison.OrdinalIgnoreCase)
+                                      || string.Equals(role, "Department", StringComparison.OrdinalIgnoreCase);
+
+            model.OfferingsChartTitle = string.Equals(role, "Department", StringComparison.OrdinalIgnoreCase)
+                ? "Department Offering Status"
+                : "Offering Distribution";
+
+            if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase) && model.PendingApprovals > 0)
+            {
+                model.HeaderAlert = new DashboardHeaderAlert
+                {
+                    Controller = "Admin",
+                    Action = "ListUsers",
+                    BadgeClasses = "inline-flex items-center rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-amber-600 text-decoration-none",
+                    Icon = "bi-exclamation-triangle-fill",
+                    Text = $"{model.PendingApprovals} Pending Users"
+                };
+            }
+            else if (string.Equals(role, "TopManagement", StringComparison.OrdinalIgnoreCase) && model.PendingScheduleApprovals > 0)
+            {
+                model.HeaderAlert = new DashboardHeaderAlert
+                {
+                    Controller = "ScheduleApproval",
+                    Action = "Index",
+                    BadgeClasses = "inline-flex items-center rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-amber-600 text-decoration-none",
+                    Icon = "bi-clipboard-check",
+                    Text = $"{model.PendingScheduleApprovals} Schedules Awaiting Sign-Off"
+                };
+            }
+            else if (string.Equals(role, "ProgramOfficer", StringComparison.OrdinalIgnoreCase) && model.SubmittedOfferingsCount > 0)
+            {
+                model.HeaderAlert = new DashboardHeaderAlert
+                {
+                    Controller = "ProgramOfficer",
+                    Action = "Index1",
+                    BadgeClasses = "inline-flex items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 text-decoration-none",
+                    Icon = "bi-eye",
+                    Text = $"{model.SubmittedOfferingsCount} Offerings to Review"
+                };
+            }
+
+            if (HttpContext?.Items["IsDemo"] as bool? ?? false)
+            {
+                model.DemoWalkthrough = role switch
+                {
+                    "Department" => new DemoWalkthroughStep { StepBadge = "Step 1 of 7", Headline = "Submit Course Offerings to the Program Officer", Detail = "Review your department courses, configure batches/sections & room needs in Course Offerings, and submit them to the PO.", PrimaryHref = "/CourseOffering", PrimaryLabel = "Open Course Offerings", NextRole = "ProgramOfficer", NextLabel = "Next: Switch to Program Officer" },
+                    "ProgramOfficer" => new DemoWalkthroughStep { StepBadge = "Steps 2, 3 & 7", Headline = "Review Offerings, Run Engine, Drag & Drop Tweak, and Submit to Top Management", Detail = "Approve offerings in Review Offering, run the CSP Engine in Generate Schedule, click a section grid to drag & drop meetings before submitting, approve instructor sign-ups, and forward the draft to Top Management.", PrimaryHref = "/Schedule", PrimaryLabel = "Open Schedule Workspace", NextRole = "TopManagement", NextLabel = "Next: Switch to Top Management" },
+                    "TopManagement" => new DemoWalkthroughStep { StepBadge = "Step 4 of 7", Headline = "Authorize & Publish the Submitted Schedule", Detail = "Open Schedule Approvals, inspect the submitted timetable, and click Approve to authorize & publish it across campus.", PrimaryHref = "/ScheduleApproval", PrimaryLabel = "Open Schedule Approvals", NextRole = "Instructor", NextLabel = "Next: Switch to Instructor" },
+                    "Instructor" => new DemoWalkthroughStep { StepBadge = "Step 5 of 7", Headline = "Manage Availability & Request Schedule Swaps", Detail = "Update teaching availability slots, inspect your published weekly timetable in My Schedule, and request slot swaps to the Program Officer.", PrimaryHref = "/Instructor/MySchedule", PrimaryLabel = "Open My Schedule", NextRole = "Student", NextLabel = "Next: Switch to Student" },
+                    "Student" => new DemoWalkthroughStep { StepBadge = "Step 6 of 7", Headline = "Browse Published Schedules & Subscribe for Updates", Detail = "Open the Public Schedule Viewer, filter by year/program/section, print or save PDF, and enter an email in Subscribe for schedule alerts.", PrimaryHref = "/Schedule/Public", PrimaryLabel = "Open Public Schedule", NextRole = "Admin", NextLabel = "Explore Admin View" },
+                    _ => new DemoWalkthroughStep { StepBadge = "Demo Walkthrough", Headline = "Manage Users, Departments & Instructor Accounts", Detail = "Create or approve user accounts, configure departments, or follow the full Department -> PO -> Top Management -> Student scheduling workflow.", PrimaryHref = "/Admin/ListUsers", PrimaryLabel = "Manage Users", NextRole = "Department", NextLabel = "Start Step 1 (Department)" }
+                };
+            }
+
+            if (string.Equals(role, "Student", StringComparison.OrdinalIgnoreCase))
+            {
+                model.KpiCards = new List<DashboardKpiCard>
+                {
+                    GradientCard("from-indigo-500 to-indigo-600", "shadow-indigo-200/60", "text-indigo-100/80", "Active Term", model.ActiveAcademicYear, $"Semester {model.ActiveSemester}", "school"),
+                    GradientCard("from-emerald-500 to-emerald-600", "shadow-emerald-200/60", "text-emerald-100/80", "Published Schedules", model.PublishedSchedulesCount.ToString(), $"{model.TotalMeetings} scheduled classes this term.", "event_available"),
+                    WhiteCard("text-indigo-500", "Available Sections", model.TotalSections.ToString(), $"{model.PublishedSectionsCount} with published timetables.", "groups"),
+                    WhiteCard("text-cyan-500", "Cataloged Courses", model.TotalCourses.ToString(), $"Across {model.TotalDepartments} departments.", "menu_book")
+                };
+                model.SummaryPanel = new DashboardSummaryPanel
+                {
+                    Title = "Timetable Access",
+                    MaterialIcon = "calendar_month",
+                    MaterialIconColorClass = "text-indigo-500",
+                    BadgeText = "Read-Only",
+                    BadgeClasses = "bg-indigo-50 text-indigo-700",
+                    Items = new List<DashboardSummaryItem>
+                    {
+                        new() { Icon = "bi-check-circle-fill text-emerald-500", Text = $"{model.PublishedSchedulesCount} approved schedule publication(s)." },
+                        new() { Icon = "bi-diagram-3-fill text-indigo-500", Text = $"{model.PublishedSectionsCount} section timetables published for {model.ActiveAcademicYear}." },
+                        new() { Icon = "bi-printer text-sky-500", Text = "Filter by program & export directly to PDF." }
+                    },
+                    CtaLabel = "Open Public Schedule Viewer",
+                    CtaController = "Schedule",
+                    CtaAction = "Public"
+                };
+            }
+            else if (string.Equals(role, "Instructor", StringComparison.OrdinalIgnoreCase))
+            {
+                var loadPct = model.MyAvailableHours > 0
+                    ? Math.Min(100, (int)Math.Round((double)model.MyCurrentLoad / model.MyAvailableHours * 100))
+                    : 0;
+                model.KpiCards = new List<DashboardKpiCard>
+                {
+                    GradientCard("from-indigo-500 to-indigo-600", "shadow-indigo-200/60", "text-indigo-100/80", "Availability Slots", model.MyAvailabilitySlotsSelected.ToString(), "Selected teaching blocks.", "event_available"),
+                    GradientCard("from-emerald-500 to-emerald-600", "shadow-emerald-200/60", "text-emerald-100/80", "Teaching Load", model.MyCurrentLoad.ToString(), "Assigned contact hours this term.", "trending_up", $" / {model.MyAvailableHours} hrs"),
+                    WhiteCard("text-indigo-500", "Assigned Sections", model.MyAssignedSections.ToString(), "Course sections assigned to you.", "class"),
+                    WhiteCard("text-amber-500", "Weekly Classes & Swaps", model.MyScheduledMeetings.ToString(), $"{model.MyPendingSwapRequests} pending swap requests.", "swap_horiz")
+                };
+                model.SummaryPanel = new DashboardSummaryPanel
+                {
+                    Title = "My Teaching Summary",
+                    MaterialIcon = "person_pin",
+                    MaterialIconColorClass = "text-emerald-500",
+                    BadgeText = "Active",
+                    BadgeClasses = "bg-emerald-50 text-emerald-700",
+                    ProgressLabel = "Load Utilization",
+                    ProgressText = $"{model.MyCurrentLoad} / {model.MyAvailableHours} hrs ({loadPct}%)",
+                    ProgressPercent = loadPct,
+                    Items = new List<DashboardSummaryItem>
+                    {
+                        new() { Icon = "bi-calendar-check text-indigo-500", Text = $"{model.MyAssignedSections} course section(s) assigned this term." },
+                        new() { Icon = "bi-clock text-emerald-500", Text = $"{model.MyScheduledMeetings} published weekly class meeting(s)." },
+                        new() { Icon = "bi-arrow-left-right text-amber-500", Text = $"{model.MyPendingSwapRequests} pending swap request(s)." }
+                    }
+                };
+            }
+            else if (string.Equals(role, "Department", StringComparison.OrdinalIgnoreCase))
+            {
+                model.KpiCards = new List<DashboardKpiCard>
+                {
+                    GradientCard("from-indigo-500 to-indigo-600", "shadow-indigo-200/60", "text-indigo-100/80", "Department Courses", model.DepartmentCoursesCount.ToString(), "Active catalog courses.", "menu_book"),
+                    GradientCard("from-emerald-500 to-emerald-600", "shadow-emerald-200/60", "text-emerald-100/80", "Dept Offerings", model.DepartmentOfferingsCount.ToString(), $"{model.DepartmentApprovedOfferingsCount} approved.", "calendar_today"),
+                    WhiteCard("text-indigo-500", "Dept Instructors", model.DepartmentInstructorsCount.ToString(), "Faculty in department.", "people"),
+                    WhiteCard("text-cyan-500", "Dept Sections", model.DepartmentSectionsCount.ToString(), $"{model.TotalMeetings} scheduled meetings.", "groups")
+                };
+                model.SummaryPanel = new DashboardSummaryPanel
+                {
+                    Title = "Department Summary",
+                    MaterialIcon = "apartment",
+                    MaterialIconColorClass = "text-indigo-500",
+                    BadgeText = model.ScopeDepartment ?? "Department",
+                    BadgeClasses = "bg-indigo-50 text-indigo-700",
+                    Items = new List<DashboardSummaryItem>
+                    {
+                        new() { Icon = "bi-journal-bookmark text-indigo-500", Text = $"{model.DepartmentCoursesCount} courses in your department catalog." },
+                        new() { Icon = "bi-check-circle-fill text-emerald-500", Text = $"{model.DepartmentApprovedOfferingsCount} of {model.DepartmentOfferingsCount} offerings approved." },
+                        new() { Icon = "bi-diagram-3-fill text-sky-500", Text = $"{model.DepartmentSectionsCount} sections and {model.TotalMeetings} active meetings." }
+                    }
+                };
+            }
+            else if (string.Equals(role, "ProgramOfficer", StringComparison.OrdinalIgnoreCase))
+            {
+                model.KpiCards = new List<DashboardKpiCard>
+                {
+                    GradientCard("from-indigo-500 to-indigo-600", "shadow-indigo-200/60", "text-indigo-100/80", "Offerings Queue", model.SubmittedOfferingsCount.ToString(), $"Submitted of {model.TotalOfferings} total.", "view_list"),
+                    GradientCard("from-emerald-500 to-emerald-600", "shadow-emerald-200/60", "text-emerald-100/80", "Approved Offerings", model.ApprovedOfferings.ToString(), "Ready for CSP solver.", "check_circle"),
+                    WhiteCard("text-indigo-500", "Pending Instructors", model.PendingInstructorApprovals.ToString(), "Registrations awaiting review.", "person_check"),
+                    WhiteCard("text-amber-500", "Pending Swaps", model.PendingSwapRequests.ToString(), $"{model.TotalScheduleGrids} schedule grids tracked.", "swap_horiz")
+                };
+                model.SummaryPanel = BuildOperationalSummaryPanel("Scheduling Pipeline", model);
+            }
+            else if (string.Equals(role, "TopManagement", StringComparison.OrdinalIgnoreCase))
+            {
+                model.KpiCards = new List<DashboardKpiCard>
+                {
+                    GradientCard("from-indigo-500 to-indigo-600", "shadow-indigo-200/60", "text-indigo-100/80", "Pending Approvals", model.PendingScheduleApprovals.ToString(), "Submitted schedules awaiting sign-off.", "fact_check"),
+                    GradientCard("from-emerald-500 to-emerald-600", "shadow-emerald-200/60", "text-emerald-100/80", "Approved Schedules", model.ApprovedPublicationsCount.ToString(), $"{model.TotalMeetings} published meetings.", "verified"),
+                    GradientCard("from-cyan-500 to-cyan-600", "shadow-cyan-200/60", "text-cyan-100/80", "Institutional Scale", $"{model.TotalDepartments} Depts", $"{model.TotalSections} sections · {model.TotalCourses} courses.", "account_balance"),
+                    GradientCard("from-amber-500 to-amber-600", "shadow-amber-200/60", "text-amber-100/80", "Audit Logs", model.TotalScheduleChanges.ToString(), "Tracked schedule modifications.", "policy")
+                };
+                model.SummaryPanel = new DashboardSummaryPanel
+                {
+                    Title = "Governance Status",
+                    MaterialIcon = "verified_user",
+                    MaterialIconColorClass = "text-amber-500",
+                    BadgeText = "Operational",
+                    BadgeClasses = "bg-emerald-50 text-emerald-700",
+                    Items = new List<DashboardSummaryItem>
+                    {
+                        new() { Icon = "bi-clipboard-check text-amber-500", Text = $"{model.PendingScheduleApprovals} schedule publication(s) pending review." },
+                        new() { Icon = "bi-check-circle-fill text-emerald-500", Text = $"{model.ApprovedPublicationsCount} approved publication(s) active." },
+                        new() { Icon = "bi-shield-check text-indigo-500", Text = $"{model.TotalScheduleChanges} schedule change log entries recorded." }
+                    }
+                };
+            }
+            else
+            {
+                model.KpiCards = new List<DashboardKpiCard>
+                {
+                    GradientCard("from-indigo-500 to-indigo-600", "shadow-indigo-200/60", "text-indigo-100/80", "Users", model.TotalUsers.ToString(), $"{model.TotalInstructors} instructors, {model.TotalStudents} students.", "people"),
+                    GradientCard("from-emerald-500 to-emerald-600", "shadow-emerald-200/60", "text-emerald-100/80", "Offerings", model.TotalOfferings.ToString(), $"{model.ApprovedOfferings} approved total.", "calendar_today"),
+                    GradientCard("from-cyan-500 to-cyan-600", "shadow-cyan-200/60", "text-cyan-100/80", "Departments", model.TotalDepartments.ToString(), $"{model.TotalCourses} courses cataloged.", "school"),
+                    GradientCard("from-amber-500 to-amber-600", "shadow-amber-200/60", "text-amber-100/80", "Pending", model.PendingApprovals.ToString(), "Accounts awaiting activation.", "person_add_alt")
+                };
+                model.SummaryPanel = BuildOperationalSummaryPanel("System Status", model);
+            }
+
+            model.QuickActions = BuildQuickActionsForRole(role);
+        }
+
+        private static DashboardSummaryPanel BuildOperationalSummaryPanel(string title, DashboardViewModel model) =>
+            new()
+            {
+                Title = title,
+                MaterialIcon = "health_and_safety",
+                MaterialIconColorClass = "text-emerald-500",
+                BadgeText = "Operational",
+                BadgeClasses = "bg-emerald-50 text-emerald-700",
+                Items = new List<DashboardSummaryItem>
+                {
+                    new() { Icon = "bi-check-circle-fill text-emerald-500", Text = $"{model.TotalScheduleGrids} schedule grids created." },
+                    new() { Icon = "bi-clock-history text-indigo-500", Text = $"{model.TotalMeetings} scheduled meeting slots." },
+                    new() { Icon = "bi-diagram-3-fill text-sky-500", Text = $"{model.TotalSections} sections currently tracked." }
+                }
+            };
+
+        private static List<DashboardQuickAction> BuildQuickActionsForRole(string primaryRole)
+        {
+            var all = new[]
+            {
+                (Key: "admin-users", Roles: new[] { "Admin" }, Action: new DashboardQuickAction { Key = "admin-users", Icon = "bi-person-plus-fill", Title = "Manage Users", Description = "Create, approve, or manage accounts", Controller = "Admin", Action = "ListUsers" }),
+                (Key: "admin-depts", Roles: new[] { "Admin" }, Action: new DashboardQuickAction { Key = "admin-depts", Icon = "bi-building", Title = "Manage Departments", Description = "Configure departments and heads", Controller = "Admin", Action = "ManageDepartments" }),
+
+                (Key: "po-review", Roles: new[] { "ProgramOfficer" }, Action: new DashboardQuickAction { Key = "po-review", Icon = "bi-eye", Title = "Review Offerings", Description = "Inspect submitted department offerings", Controller = "ProgramOfficer", Action = "Index1" }),
+                (Key: "po-schedule", Roles: new[] { "ProgramOfficer" }, Action: new DashboardQuickAction { Key = "po-schedule", Icon = "bi-cpu", Title = "Generate Schedule", Description = "Run solver and manage draft grids", Controller = "Schedule", Action = "Index" }),
+                (Key: "po-planning", Roles: new[] { "ProgramOfficer" }, Action: new DashboardQuickAction { Key = "po-planning", Icon = "bi-grid-3x3-gap", Title = "Academic Planning", Description = "Academic periods, rooms, and sections", Controller = "ProgramOfficer", Action = "Index" }),
+                (Key: "po-instructors", Roles: new[] { "ProgramOfficer" }, Action: new DashboardQuickAction { Key = "po-instructors", Icon = "bi-person-check", Title = "Instructor Approvals", Description = "Review pending instructor registrations", Controller = "ProgramOfficer", Action = "InstructorApprovals" }),
+                (Key: "po-swaps", Roles: new[] { "ProgramOfficer" }, Action: new DashboardQuickAction { Key = "po-swaps", Icon = "bi-arrow-left-right", Title = "Swap Requests", Description = "Review instructor schedule swaps", Controller = "SwapRequest", Action = "Index" }),
+                (Key: "po-history", Roles: new[] { "ProgramOfficer" }, Action: new DashboardQuickAction { Key = "po-history", Icon = "bi-diagram-3", Title = "Approved Offerings", Description = "Browse approved offerings and sections", Controller = "ProgramOfficer", Action = "History" }),
+
+                (Key: "dept-offerings", Roles: new[] { "Department" }, Action: new DashboardQuickAction { Key = "dept-offerings", Icon = "bi-calendar-week", Title = "Course Offerings", Description = "Plan and submit semester offerings", Controller = "CourseOffering", Action = "Index" }),
+                (Key: "dept-catalog", Roles: new[] { "Department" }, Action: new DashboardQuickAction { Key = "dept-catalog", Icon = "bi-journal-bookmark", Title = "Course Catalog", Description = "Maintain department courses and hours", Controller = "CourseCatalog", Action = "Index" }),
+
+                (Key: "inst-schedule", Roles: new[] { "Instructor" }, Action: new DashboardQuickAction { Key = "inst-schedule", Icon = "bi-calendar3", Title = "My Weekly Schedule", Description = "View assigned classes and rooms", Controller = "Instructor", Action = "MySchedule" }),
+                (Key: "inst-availability", Roles: new[] { "Instructor" }, Action: new DashboardQuickAction { Key = "inst-availability", Icon = "bi-calendar-week-fill", Title = "My Availability", Description = "Update preferred teaching time slots", Controller = "Instructor", Action = "Availability" }),
+                (Key: "inst-swaps", Roles: new[] { "Instructor" }, Action: new DashboardQuickAction { Key = "inst-swaps", Icon = "bi-arrow-left-right", Title = "Swap Requests", Description = "Request or respond to slot swaps", Controller = "SwapRequest", Action = "Index" }),
+
+                (Key: "exec-approvals", Roles: new[] { "TopManagement", "Admin" }, Action: new DashboardQuickAction { Key = "exec-approvals", Icon = "bi-clipboard-check", Title = "Schedule Approvals", Description = "Review and sign off submitted timetables", Controller = "ScheduleApproval", Action = "Index" }),
+                (Key: "exec-audit", Roles: new[] { "TopManagement", "Admin" }, Action: new DashboardQuickAction { Key = "exec-audit", Icon = "bi-shield-check", Title = "Schedule Audit", Description = "Inspect post-generation timetable changes", Controller = "Schedule", Action = "Audit" }),
+                (Key: "exec-history", Roles: new[] { "TopManagement" }, Action: new DashboardQuickAction { Key = "exec-history", Icon = "bi-clock-history", Title = "Schedule History", Description = "View published schedule meetings archive", Controller = "Schedule", Action = "MeetingsHistory" }),
+
+                (Key: "student-public", Roles: new[] { "Student", "Department", "TopManagement", "Instructor" }, Action: new DashboardQuickAction { Key = "student-public", Icon = "bi-calendar-event", Title = "Browse Public Schedule", Description = "Search timetables by year and section", Controller = "Schedule", Action = "Public" }),
+                (Key: "role-analytics", Roles: new[] { "Admin", "TopManagement", "ProgramOfficer", "Department", "Instructor", "Student" }, Action: new DashboardQuickAction { Key = "role-analytics", Icon = "bi-graph-up", Title = "Analytics", Description = "Open role-tailored schedule insights", Controller = "Analytics", Action = "Index" }),
+                (Key: "profile", Roles: Array.Empty<string>(), Action: new DashboardQuickAction { Key = "profile", Icon = "bi-gear-fill", Title = "Profile Settings", Description = "Update password and account details", Controller = "", Action = "" })
+            };
+
+            return all
+                .Where(a => a.Roles.Length == 0 || a.Roles.Any(r => string.Equals(r, primaryRole, StringComparison.OrdinalIgnoreCase)))
+                .GroupBy(a => a.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First().Action)
+                .ToList();
         }
 
         private static Dictionary<string, FeatureDetailViewModel> BuildFeatureCatalog()

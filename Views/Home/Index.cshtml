@@ -5,60 +5,8 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<style>
-    /* Custom Styles for Dashboard Cards */
-    .card-hover {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .card-hover:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
-    }
-
-    /* Gradient / Accent Backgrounds for metric cards */
-    .bg-gradient-primary { background: linear-gradient(45deg, #4e73df 0%, #224abe 100%); }
-    .bg-gradient-success { background: linear-gradient(45deg, #1cc88a 0%, #13855c 100%); }
-    .bg-gradient-info { background: linear-gradient(45deg, #36b9cc 0%, #258391 100%); }
-    .bg-gradient-warning { background: linear-gradient(45deg, #f6c23e 0%, #dda20a 100%); }
-
-    /* Guest Hero Section */
-    .hero-section {
-        background: linear-gradient(180deg, #b1cae3 0%, #018ee5 100%);
-        color: white;
-        padding: 4rem 2rem;
-        border-radius: 1rem;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-        margin-bottom: 2rem;
-    }
-
-    .feature-link-card {
-        display: block;
-        text-decoration: none;
-        color: inherit;
-    }
-
-    .feature-link-card .feature-cta {
-        transition: transform 0.2s ease;
-    }
-
-    .feature-link-card:hover .feature-cta {
-        transform: translateX(4px);
-    }
-</style>
-
 @if (!Model.IsAuthenticated)
 {
-    /* --- GUEST VIEW (Marketing / Welcome) --- */
-    var landingFeatures = new[]
-    {
-        new { Slug = "automated-scheduling", Icon = "bi-calendar-check", Color = "text-primary", Title = "Automated Scheduling", Desc = "Generate conflict-free schedules in seconds using our advanced CSP algorithm." },
-        new { Slug = "resource-management", Icon = "bi-building-check", Color = "text-success", Title = "Resource Management", Desc = "Manage classrooms, labs, and studios efficiently with real-time availability tracking." },
-        new { Slug = "role-based-access", Icon = "bi-people-fill", Color = "text-info", Title = "Role-Based Access", Desc = "Dedicated portals for Admins, Program Officers, Departments, Instructors, Management, and Students." },
-        new { Slug = "approval-workflow", Icon = "bi-clipboard-check", Color = "text-warning", Title = "Approval & Audit Pipeline", Desc = "Multi-stage offering and timetable sign-off with complete change history and audit trails." },
-        new { Slug = "instructor-coordination", Icon = "bi-arrow-left-right", Color = "text-primary", Title = "Instructor Swaps & Availability", Desc = "Weekly availability grids, load protection, and peer-agreed schedule swap requests." },
-        new { Slug = "public-timetables", Icon = "bi-calendar2-week", Color = "text-success", Title = "Public Timetables & Export", Desc = "Search published section schedules by year and program with print/PDF export and alerts." }
-    };
-
     <div class="container">
         <div class="hero-section text-center">
             <h1 class="display-4 fw-bold mb-3">Welcome to CSMS</h1>
@@ -73,60 +21,18 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end p-2 border-0 shadow-lg mt-2" aria-labelledby="demoDropdown" style="min-width: 300px; border-radius: 0.75rem;">
                         <li class="dropdown-header text-uppercase tracking-wider font-semibold text-xs text-secondary pb-2">Select a Role to Explore</li>
-                        <li>
-                            <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2" href="/Demo?role=Admin">
-                                <i class="bi bi-shield-lock text-danger fs-5"></i>
-                                <div>
-                                    <span class="d-block fw-bold text-dark text-sm">System Admin</span>
-                                    <span class="d-block text-muted text-xs">Manage users & departments</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2" href="/Demo?role=ProgramOfficer">
-                                <i class="bi bi-calendar-range text-primary fs-5"></i>
-                                <div>
-                                    <span class="d-block fw-bold text-dark text-sm">Program Officer</span>
-                                    <span class="d-block text-muted text-xs">Generate & manage schedules</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2" href="/Demo?role=Department">
-                                <i class="bi bi-building text-success fs-5"></i>
-                                <div>
-                                    <span class="d-block fw-bold text-dark text-sm">Department Head</span>
-                                    <span class="d-block text-muted text-xs">Manage catalog & offerings</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2" href="/Demo?role=Instructor">
-                                <i class="bi bi-person-workspace text-info fs-5"></i>
-                                <div>
-                                    <span class="d-block fw-bold text-dark text-sm">Instructor</span>
-                                    <span class="d-block text-muted text-xs">Update availability & schedule</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2" href="/Demo?role=TopManagement">
-                                <i class="bi bi-graph-up-arrow text-warning fs-5"></i>
-                                <div>
-                                    <span class="d-block fw-bold text-dark text-sm">Top Management</span>
-                                    <span class="d-block text-muted text-xs">Review audits & approvals</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2" href="/Demo?role=Student">
-                                <i class="bi bi-mortarboard text-secondary fs-5"></i>
-                                <div>
-                                    <span class="d-block fw-bold text-dark text-sm">Student</span>
-                                    <span class="d-block text-muted text-xs">Browse courses & schedules</span>
-                                </div>
-                            </a>
-                        </li>
+                        @foreach (var opt in Model.DemoRoleOptions)
+                        {
+                            <li>
+                                <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2" href="/Demo?role=@opt.Role">
+                                    <i class="bi @opt.Icon @opt.ColorClass fs-5"></i>
+                                    <div>
+                                        <span class="d-block fw-bold text-dark text-sm">@opt.Title</span>
+                                        <span class="d-block text-muted text-xs">@opt.Subtitle</span>
+                                    </div>
+                                </a>
+                            </li>
+                        }
                         <li><hr class="dropdown-divider my-1" /></li>
                         <li>
                             <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 text-primary" href="/Demo/Guide">
@@ -169,17 +75,17 @@
         </div>
 
         <div class="row g-4 pb-4 row-cols-1 row-cols-md-3">
-            @foreach (var feat in landingFeatures)
+            @foreach (var feat in Model.LandingFeatures)
             {
                 <div class="col">
                     <a asp-controller="Home" asp-action="Feature" asp-route-slug="@feat.Slug" class="card h-100 border-0 shadow-sm card-hover feature-link-card">
                         <div class="card-body text-center p-4 d-flex flex-column">
-                            <div class="mb-3 @feat.Color">
+                            <div class="mb-3 @feat.ColorClass">
                                 <i class="bi @feat.Icon" style="font-size: 2.75rem;"></i>
                             </div>
                             <h3 class="fs-5 fw-bold text-body mb-2">@feat.Title</h3>
-                            <p class="text-muted small flex-grow-1">@feat.Desc</p>
-                            <div class="mt-2 small fw-semibold @feat.Color feature-cta">
+                            <p class="text-muted small flex-grow-1">@feat.Description</p>
+                            <div class="mt-2 small fw-semibold @feat.ColorClass feature-cta">
                                 Learn more <i class="bi bi-arrow-right ms-1"></i>
                             </div>
                         </div>
@@ -211,67 +117,15 @@
 }
 else
 {
-    /* --- AUTHENTICATED VIEW (Role-Tailored Dashboards) --- */
-
     var primaryRole = string.IsNullOrWhiteSpace(Model.PrimaryRole)
         ? (Model.UserRoles?.FirstOrDefault() ?? "User")
         : Model.PrimaryRole;
-
-    var quickActions = new[]
-    {
-        new { Key = "admin-users", Roles = new[] { "Admin" }, Icon = "bi-person-plus-fill", Title = "Manage Users", Desc = "Create, approve, or manage accounts", Controller = "Admin", Action = "ListUsers" },
-        new { Key = "admin-depts", Roles = new[] { "Admin" }, Icon = "bi-building", Title = "Manage Departments", Desc = "Configure departments and heads", Controller = "Admin", Action = "ManageDepartments" },
-
-        new { Key = "po-review", Roles = new[] { "ProgramOfficer" }, Icon = "bi-eye", Title = "Review Offerings", Desc = "Inspect submitted department offerings", Controller = "ProgramOfficer", Action = "Index1" },
-        new { Key = "po-schedule", Roles = new[] { "ProgramOfficer" }, Icon = "bi-cpu", Title = "Generate Schedule", Desc = "Run solver and manage draft grids", Controller = "Schedule", Action = "Index" },
-        new { Key = "po-planning", Roles = new[] { "ProgramOfficer" }, Icon = "bi-grid-3x3-gap", Title = "Academic Planning", Desc = "Academic periods, rooms, and sections", Controller = "ProgramOfficer", Action = "Index" },
-        new { Key = "po-instructors", Roles = new[] { "ProgramOfficer" }, Icon = "bi-person-check", Title = "Instructor Approvals", Desc = "Review pending instructor registrations", Controller = "ProgramOfficer", Action = "InstructorApprovals" },
-        new { Key = "po-swaps", Roles = new[] { "ProgramOfficer" }, Icon = "bi-arrow-left-right", Title = "Swap Requests", Desc = "Review instructor schedule swaps", Controller = "SwapRequest", Action = "Index" },
-        new { Key = "po-history", Roles = new[] { "ProgramOfficer" }, Icon = "bi-diagram-3", Title = "Approved Offerings", Desc = "Browse approved offerings and sections", Controller = "ProgramOfficer", Action = "History" },
-
-        new { Key = "dept-offerings", Roles = new[] { "Department" }, Icon = "bi-calendar-week", Title = "Course Offerings", Desc = "Plan and submit semester offerings", Controller = "CourseOffering", Action = "Index" },
-        new { Key = "dept-catalog", Roles = new[] { "Department" }, Icon = "bi-journal-bookmark", Title = "Course Catalog", Desc = "Maintain department courses and hours", Controller = "CourseCatalog", Action = "Index" },
-
-        new { Key = "inst-schedule", Roles = new[] { "Instructor" }, Icon = "bi-calendar3", Title = "My Weekly Schedule", Desc = "View assigned classes and rooms", Controller = "Instructor", Action = "MySchedule" },
-        new { Key = "inst-availability", Roles = new[] { "Instructor" }, Icon = "bi-calendar-week-fill", Title = "My Availability", Desc = "Update preferred teaching time slots", Controller = "Instructor", Action = "Availability" },
-        new { Key = "inst-swaps", Roles = new[] { "Instructor" }, Icon = "bi-arrow-left-right", Title = "Swap Requests", Desc = "Request or respond to slot swaps", Controller = "SwapRequest", Action = "Index" },
-
-        new { Key = "exec-approvals", Roles = new[] { "TopManagement", "Admin" }, Icon = "bi-clipboard-check", Title = "Schedule Approvals", Desc = "Review and sign off submitted timetables", Controller = "ScheduleApproval", Action = "Index" },
-        new { Key = "exec-audit", Roles = new[] { "TopManagement", "Admin" }, Icon = "bi-shield-check", Title = "Schedule Audit", Desc = "Inspect post-generation timetable changes", Controller = "Schedule", Action = "Audit" },
-        new { Key = "exec-history", Roles = new[] { "TopManagement" }, Icon = "bi-clock-history", Title = "Schedule History", Desc = "View published schedule meetings archive", Controller = "Schedule", Action = "MeetingsHistory" },
-
-        new { Key = "student-public", Roles = new[] { "Student", "Department", "TopManagement", "Instructor" }, Icon = "bi-calendar-event", Title = "Browse Public Schedule", Desc = "Search timetables by year and section", Controller = "Schedule", Action = "Public" },
-        new { Key = "role-analytics", Roles = new[] { "Admin", "TopManagement", "ProgramOfficer", "Department", "Instructor", "Student" }, Icon = "bi-graph-up", Title = "Analytics", Desc = "Open role-tailored schedule insights", Controller = "Analytics", Action = "Index" },
-        new { Key = "profile", Roles = Array.Empty<string>(), Icon = "bi-gear-fill", Title = "Profile Settings", Desc = "Update password and account details", Controller = "", Action = "" }
-    };
-
-    var selectedQuickActions = quickActions
-        .Where(a => a.Roles.Length == 0 || a.Roles.Any(r => string.Equals(r, primaryRole, StringComparison.OrdinalIgnoreCase)))
-        .GroupBy(a => a.Key, StringComparer.OrdinalIgnoreCase)
-        .Select(g => g.First())
-        .ToList();
-
-    string primaryRoleLabel = primaryRole switch
-    {
-        "Department" => "Department Dashboard",
-        "TopManagement" => "Executive Overview",
-        "ProgramOfficer" => "Program Officer Workspace",
-        "Instructor" => "Instructor Dashboard",
-        "Student" => "Student Dashboard",
-        "Admin" => "Admin Control Center",
-        _ => "Dashboard"
-    };
-
-    var showOfferingChart = string.Equals(primaryRole, "Admin", StringComparison.OrdinalIgnoreCase)
-                            || string.Equals(primaryRole, "TopManagement", StringComparison.OrdinalIgnoreCase)
-                            || string.Equals(primaryRole, "ProgramOfficer", StringComparison.OrdinalIgnoreCase)
-                            || string.Equals(primaryRole, "Department", StringComparison.OrdinalIgnoreCase);
 
     <div class="space-y-6">
         <div class="flex items-center justify-between flex-wrap gap-3">
             <div>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <h1 class="text-2xl font-semibold text-slate-900 mb-0">@primaryRoleLabel</h1>
+                    <h1 class="text-2xl font-semibold text-slate-900 mb-0">@Model.RoleDashboardLabel</h1>
                     @if (!string.IsNullOrWhiteSpace(Model.ScopeDepartment))
                     {
                         <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1">@Model.ScopeDepartment</span>
@@ -287,49 +141,26 @@ else
                 </p>
             </div>
 
-            @if (string.Equals(primaryRole, "Admin", StringComparison.OrdinalIgnoreCase) && Model.PendingApprovals > 0)
+            @if (Model.HeaderAlert != null)
             {
-                <a asp-controller="Admin" asp-action="ListUsers" class="inline-flex items-center rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-amber-600 text-decoration-none">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                    @Model.PendingApprovals Pending Users
-                </a>
-            }
-            else if (string.Equals(primaryRole, "TopManagement", StringComparison.OrdinalIgnoreCase) && Model.PendingScheduleApprovals > 0)
-            {
-                <a asp-controller="ScheduleApproval" asp-action="Index" class="inline-flex items-center rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-amber-600 text-decoration-none">
-                    <i class="bi bi-clipboard-check me-1"></i>
-                    @Model.PendingScheduleApprovals Schedules Awaiting Sign-Off
-                </a>
-            }
-            else if (string.Equals(primaryRole, "ProgramOfficer", StringComparison.OrdinalIgnoreCase) && Model.SubmittedOfferingsCount > 0)
-            {
-                <a asp-controller="ProgramOfficer" asp-action="Index1" class="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 text-decoration-none">
-                    <i class="bi bi-eye me-1"></i>
-                    @Model.SubmittedOfferingsCount Offerings to Review
+                <a asp-controller="@Model.HeaderAlert.Controller" asp-action="@Model.HeaderAlert.Action" class="@Model.HeaderAlert.BadgeClasses">
+                    <i class="bi @Model.HeaderAlert.Icon me-1"></i>
+                    @Model.HeaderAlert.Text
                 </a>
             }
         </div>
 
-        @if (Context.Items["IsDemo"] as bool? ?? false)
+        @if (Model.DemoWalkthrough != null)
         {
-            var (stepBadge, stepHeadline, stepDetail, primaryHref, primaryLabel, nextRole, nextLabel) = primaryRole switch
-            {
-                "Department" => ("Step 1 of 7", "Submit Course Offerings to the Program Officer", "Review your department courses, configure batches/sections & room needs in Course Offerings, and submit them to the PO.", "/CourseOffering", "Open Course Offerings", "ProgramOfficer", "Next: Switch to Program Officer"),
-                "ProgramOfficer" => ("Steps 2, 3 & 7", "Review Offerings, Run Engine, Drag & Drop Tweak, and Submit to Top Management", "Approve offerings in Review Offering, run the CSP Engine in Generate Schedule, click a section grid to drag & drop meetings before submitting, approve instructor sign-ups, and forward the draft to Top Management.", "/Schedule", "Open Schedule Workspace", "TopManagement", "Next: Switch to Top Management"),
-                "TopManagement" => ("Step 4 of 7", "Authorize & Publish the Submitted Schedule", "Open Schedule Approvals, inspect the submitted timetable, and click Approve to authorize & publish it across campus.", "/ScheduleApproval", "Open Schedule Approvals", "Instructor", "Next: Switch to Instructor"),
-                "Instructor" => ("Step 5 of 7", "Manage Availability & Request Schedule Swaps", "Update teaching availability slots, inspect your published weekly timetable in My Schedule, and request slot swaps to the Program Officer.", "/Instructor/MySchedule", "Open My Schedule", "Student", "Next: Switch to Student"),
-                "Student" => ("Step 6 of 7", "Browse Published Schedules & Subscribe for Updates", "Open the Public Schedule Viewer, filter by year/program/section, print or save PDF, and enter an email in Subscribe for schedule alerts.", "/Schedule/Public", "Open Public Schedule", "Admin", "Explore Admin View"),
-                _ => ("Demo Walkthrough", "Manage Users, Departments & Instructor Accounts", "Create or approve user accounts, configure departments, or follow the full Department → PO → Top Management → Student scheduling workflow.", "/Admin/ListUsers", "Manage Users", "Department", "Start Step 1 (Department)")
-            };
-
+            var dw = Model.DemoWalkthrough;
             <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 shadow-sm">
                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
                     <div>
                         <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-                            <span class="badge bg-primary rounded-pill px-2.5 py-1">@stepBadge</span>
-                            <span class="fw-bold text-slate-900">@stepHeadline</span>
+                            <span class="badge bg-primary rounded-pill px-2.5 py-1">@dw.StepBadge</span>
+                            <span class="fw-bold text-slate-900">@dw.Headline</span>
                         </div>
-                        <p class="text-xs text-slate-600 mb-2">@stepDetail</p>
+                        <p class="text-xs text-slate-600 mb-2">@dw.Detail</p>
                         <div class="d-flex flex-wrap gap-1 align-items-center text-[11px]">
                             <a href="/Demo/SwitchRole?role=Department" class="badge text-decoration-none @(primaryRole == "Department" ? "bg-primary text-white" : "bg-white text-secondary border")">1. Dept Submit</a>
                             <span class="text-slate-400">&rarr;</span>
@@ -345,11 +176,11 @@ else
                         </div>
                     </div>
                     <div class="d-flex flex-wrap gap-2 align-items-center">
-                        <a href="@primaryHref" class="btn btn-sm btn-primary fw-semibold">
-                            <i class="bi bi-arrow-right-circle me-1"></i> @primaryLabel
+                        <a href="@dw.PrimaryHref" class="btn btn-sm btn-primary fw-semibold">
+                            <i class="bi bi-arrow-right-circle me-1"></i> @dw.PrimaryLabel
                         </a>
-                        <a href="/Demo/SwitchRole?role=@nextRole" class="btn btn-sm btn-outline-primary fw-semibold">
-                            <i class="bi bi-shuffle me-1"></i> @nextLabel
+                        <a href="/Demo/SwitchRole?role=@dw.NextRole" class="btn btn-sm btn-outline-primary fw-semibold">
+                            <i class="bi bi-shuffle me-1"></i> @dw.NextLabel
                         </a>
                         <a href="/Demo/Guide" class="btn btn-sm btn-outline-secondary">
                             <i class="bi bi-compass me-1"></i> Full Guide
@@ -361,280 +192,18 @@ else
 
         <!-- ROLE-SPECIFIC KPI CARDS -->
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-            @if (string.Equals(primaryRole, "Student", StringComparison.OrdinalIgnoreCase))
+            @foreach (var card in Model.KpiCards)
             {
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-500 to-indigo-600 p-4 shadow-md shadow-indigo-200/60">
+                <div class="@card.CardClasses">
                     <div class="flex items-start justify-between">
                         <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-indigo-100/80">Active Term</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.ActiveAcademicYear</p>
-                            <p class="mt-1 text-xs text-indigo-100/80">Semester @Model.ActiveSemester</p>
+                            <p class="@card.TitleClasses">@card.Title</p>
+                            <p class="@card.ValueClasses">
+                                @card.Value@if (!string.IsNullOrEmpty(card.ValueSuffix)){<span class="text-sm font-normal">@card.ValueSuffix</span>}
+                            </p>
+                            <p class="@card.SubtitleClasses">@card.Subtitle</p>
                         </div>
-                        <span class="material-icons text-white/80 text-3xl">school</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 p-4 shadow-md shadow-emerald-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-emerald-100/80">Published Schedules</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.PublishedSchedulesCount</p>
-                            <p class="mt-1 text-xs text-emerald-100/80">@Model.TotalMeetings scheduled classes this term.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">event_available</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Available Sections</p>
-                            <p class="mt-1 text-2xl font-semibold text-slate-900">@Model.TotalSections</p>
-                            <p class="mt-1 text-xs text-slate-500">@Model.PublishedSectionsCount with published timetables.</p>
-                        </div>
-                        <span class="material-icons text-indigo-500 text-3xl">groups</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Cataloged Courses</p>
-                            <p class="mt-1 text-2xl font-semibold text-slate-900">@Model.TotalCourses</p>
-                            <p class="mt-1 text-xs text-slate-500">Across @Model.TotalDepartments departments.</p>
-                        </div>
-                        <span class="material-icons text-cyan-500 text-3xl">menu_book</span>
-                    </div>
-                </div>
-            }
-            else if (string.Equals(primaryRole, "Instructor", StringComparison.OrdinalIgnoreCase))
-            {
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-500 to-indigo-600 p-4 shadow-md shadow-indigo-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-indigo-100/80">Availability Slots</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.MyAvailabilitySlotsSelected</p>
-                            <p class="mt-1 text-xs text-indigo-100/80">Selected teaching blocks.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">event_available</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 p-4 shadow-md shadow-emerald-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-emerald-100/80">Teaching Load</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.MyCurrentLoad<span class="text-sm font-normal"> / @Model.MyAvailableHours hrs</span></p>
-                            <p class="mt-1 text-xs text-emerald-100/80">Assigned contact hours this term.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">trending_up</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Assigned Sections</p>
-                            <p class="mt-1 text-2xl font-semibold text-slate-900">@Model.MyAssignedSections</p>
-                            <p class="mt-1 text-xs text-slate-500">Course sections assigned to you.</p>
-                        </div>
-                        <span class="material-icons text-indigo-500 text-3xl">class</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Weekly Classes & Swaps</p>
-                            <p class="mt-1 text-2xl font-semibold text-slate-900">@Model.MyScheduledMeetings</p>
-                            <p class="mt-1 text-xs text-slate-500">@Model.MyPendingSwapRequests pending swap requests.</p>
-                        </div>
-                        <span class="material-icons text-amber-500 text-3xl">swap_horiz</span>
-                    </div>
-                </div>
-            }
-            else if (string.Equals(primaryRole, "Department", StringComparison.OrdinalIgnoreCase))
-            {
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-500 to-indigo-600 p-4 shadow-md shadow-indigo-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-indigo-100/80">Department Courses</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.DepartmentCoursesCount</p>
-                            <p class="mt-1 text-xs text-indigo-100/80">Active catalog courses.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">menu_book</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 p-4 shadow-md shadow-emerald-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-emerald-100/80">Dept Offerings</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.DepartmentOfferingsCount</p>
-                            <p class="mt-1 text-xs text-emerald-100/80">@Model.DepartmentApprovedOfferingsCount approved.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">calendar_today</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Dept Instructors</p>
-                            <p class="mt-1 text-2xl font-semibold text-slate-900">@Model.DepartmentInstructorsCount</p>
-                            <p class="mt-1 text-xs text-slate-500">Faculty in department.</p>
-                        </div>
-                        <span class="material-icons text-indigo-500 text-3xl">people</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Dept Sections</p>
-                            <p class="mt-1 text-2xl font-semibold text-slate-900">@Model.DepartmentSectionsCount</p>
-                            <p class="mt-1 text-xs text-slate-500">@Model.TotalMeetings scheduled meetings.</p>
-                        </div>
-                        <span class="material-icons text-cyan-500 text-3xl">groups</span>
-                    </div>
-                </div>
-            }
-            else if (string.Equals(primaryRole, "ProgramOfficer", StringComparison.OrdinalIgnoreCase))
-            {
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-500 to-indigo-600 p-4 shadow-md shadow-indigo-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-indigo-100/80">Offerings Queue</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.SubmittedOfferingsCount</p>
-                            <p class="mt-1 text-xs text-indigo-100/80">Submitted of @Model.TotalOfferings total.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">view_list</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 p-4 shadow-md shadow-emerald-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-emerald-100/80">Approved Offerings</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.ApprovedOfferings</p>
-                            <p class="mt-1 text-xs text-emerald-100/80">Ready for CSP solver.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">check_circle</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Pending Instructors</p>
-                            <p class="mt-1 text-2xl font-semibold text-slate-900">@Model.PendingInstructorApprovals</p>
-                            <p class="mt-1 text-xs text-slate-500">Registrations awaiting review.</p>
-                        </div>
-                        <span class="material-icons text-indigo-500 text-3xl">person_check</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Pending Swaps</p>
-                            <p class="mt-1 text-2xl font-semibold text-slate-900">@Model.PendingSwapRequests</p>
-                            <p class="mt-1 text-xs text-slate-500">@Model.TotalScheduleGrids schedule grids tracked.</p>
-                        </div>
-                        <span class="material-icons text-amber-500 text-3xl">swap_horiz</span>
-                    </div>
-                </div>
-            }
-            else if (string.Equals(primaryRole, "TopManagement", StringComparison.OrdinalIgnoreCase))
-            {
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-500 to-indigo-600 p-4 shadow-md shadow-indigo-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-indigo-100/80">Pending Approvals</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.PendingScheduleApprovals</p>
-                            <p class="mt-1 text-xs text-indigo-100/80">Submitted schedules awaiting sign-off.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">fact_check</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 p-4 shadow-md shadow-emerald-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-emerald-100/80">Approved Schedules</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.ApprovedPublicationsCount</p>
-                            <p class="mt-1 text-xs text-emerald-100/80">@Model.TotalMeetings published meetings.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">verified</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-500 to-cyan-600 p-4 shadow-md shadow-cyan-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-cyan-100/80">Institutional Scale</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.TotalDepartments Depts</p>
-                            <p class="mt-1 text-xs text-cyan-100/80">@Model.TotalSections sections · @Model.TotalCourses courses.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">account_balance</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 p-4 shadow-md shadow-amber-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-amber-100/80">Audit Logs</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.TotalScheduleChanges</p>
-                            <p class="mt-1 text-xs text-amber-100/80">Tracked schedule modifications.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">policy</span>
-                    </div>
-                </div>
-            }
-            else
-            {
-                /* Admin */
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-500 to-indigo-600 p-4 shadow-md shadow-indigo-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-indigo-100/80">Users</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.TotalUsers</p>
-                            <p class="mt-1 text-xs text-indigo-100/80">@Model.TotalInstructors instructors, @Model.TotalStudents students.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">people</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 p-4 shadow-md shadow-emerald-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-emerald-100/80">Offerings</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.TotalOfferings</p>
-                            <p class="mt-1 text-xs text-emerald-100/80">@Model.ApprovedOfferings approved total.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">calendar_today</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-500 to-cyan-600 p-4 shadow-md shadow-cyan-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-cyan-100/80">Departments</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.TotalDepartments</p>
-                            <p class="mt-1 text-xs text-cyan-100/80">@Model.TotalCourses courses cataloged.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">school</span>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 p-4 shadow-md shadow-amber-200/60">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-amber-100/80">Pending</p>
-                            <p class="mt-1 text-2xl font-semibold text-white">@Model.PendingApprovals</p>
-                            <p class="mt-1 text-xs text-amber-100/80">Accounts awaiting activation.</p>
-                        </div>
-                        <span class="material-icons text-white/80 text-3xl">person_add_alt</span>
+                        <span class="@card.IconClasses">@card.MaterialIcon</span>
                     </div>
                 </div>
             }
@@ -651,7 +220,7 @@ else
                     </div>
                     <div class="px-5 py-4">
                         <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-                            @foreach (var a in selectedQuickActions)
+                            @foreach (var a in Model.QuickActions)
                             {
                                 if (string.IsNullOrWhiteSpace(a.Controller))
                                 {
@@ -661,7 +230,7 @@ else
                                         </span>
                                         <span>
                                             <span class="block font-medium text-slate-800">@a.Title</span>
-                                            <span class="block text-xs text-slate-500">@a.Desc</span>
+                                            <span class="block text-xs text-slate-500">@a.Description</span>
                                         </span>
                                     </a>
                                 }
@@ -673,7 +242,7 @@ else
                                         </span>
                                         <span>
                                             <span class="block font-medium text-slate-800">@a.Title</span>
-                                            <span class="block text-xs text-slate-500">@a.Desc</span>
+                                            <span class="block text-xs text-slate-500">@a.Description</span>
                                         </span>
                                     </a>
                                 }
@@ -735,13 +304,13 @@ else
 
             <!-- RIGHT COLUMN: ROLE-SPECIFIC SUMMARY & CHARTS -->
             <div class="space-y-6">
-                @if (showOfferingChart)
+                @if (Model.ShowOfferingChart)
                 {
                     <div class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200" id="offeringsStatusCard">
                         <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3">
                             <h2 class="flex items-center text-sm font-semibold text-slate-800 mb-0">
                                 <span class="material-icons mr-2 text-base text-emerald-500">pie_chart</span>
-                                @(string.Equals(primaryRole, "Department", StringComparison.OrdinalIgnoreCase) ? "Department Offering Status" : "Offering Distribution")
+                                @Model.OfferingsChartTitle
                             </h2>
                         </div>
                         <div class="p-5">
@@ -756,158 +325,45 @@ else
                     </div>
                 }
 
-                @if (string.Equals(primaryRole, "Student", StringComparison.OrdinalIgnoreCase))
+                @if (Model.SummaryPanel != null)
                 {
+                    var sp = Model.SummaryPanel;
                     <div class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
                         <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3">
                             <h2 class="flex items-center text-sm font-semibold text-slate-800 mb-0">
-                                <span class="material-icons mr-2 text-base text-indigo-500">calendar_month</span>
-                                Timetable Access
+                                <span class="material-icons mr-2 text-base @sp.MaterialIconColorClass">@sp.MaterialIcon</span>
+                                @sp.Title
                             </h2>
-                            <span class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">Read-Only</span>
+                            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium @sp.BadgeClasses">@sp.BadgeText</span>
                         </div>
                         <div class="px-5 py-4 space-y-3">
-                            <ul class="space-y-2 text-xs text-slate-600 mb-0 ps-0 list-unstyled">
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-check-circle-fill text-emerald-500"></i>
-                                    <span>@Model.PublishedSchedulesCount approved schedule publication(s).</span>
-                                </li>
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-diagram-3-fill text-indigo-500"></i>
-                                    <span>@Model.PublishedSectionsCount section timetables published for @Model.ActiveAcademicYear.</span>
-                                </li>
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-printer text-sky-500"></i>
-                                    <span>Filter by program &amp; export directly to PDF.</span>
-                                </li>
-                            </ul>
-                            <a asp-controller="Schedule" asp-action="Public" class="btn btn-primary btn-sm w-100 fw-semibold">
-                                <i class="bi bi-calendar-event me-1"></i> Open Public Schedule Viewer
-                            </a>
-                        </div>
-                    </div>
-                }
-                else if (string.Equals(primaryRole, "Instructor", StringComparison.OrdinalIgnoreCase))
-                {
-                    var loadPct = Model.MyAvailableHours > 0
-                        ? Math.Min(100, (int)Math.Round((double)Model.MyCurrentLoad / Model.MyAvailableHours * 100))
-                        : 0;
-                    <div class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-                            <h2 class="flex items-center text-sm font-semibold text-slate-800 mb-0">
-                                <span class="material-icons mr-2 text-base text-emerald-500">person_pin</span>
-                                My Teaching Summary
-                            </h2>
-                            <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">Active</span>
-                        </div>
-                        <div class="px-5 py-4 space-y-3">
-                            <div>
-                                <div class="d-flex justify-content-between text-xs text-slate-600 mb-1">
-                                    <span>Load Utilization</span>
-                                    <span class="fw-bold">@Model.MyCurrentLoad / @Model.MyAvailableHours hrs (@loadPct%)</span>
+                            @if (sp.ProgressPercent.HasValue)
+                            {
+                                <div>
+                                    <div class="d-flex justify-content-between text-xs text-slate-600 mb-1">
+                                        <span>@sp.ProgressLabel</span>
+                                        <span class="fw-bold">@sp.ProgressText</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-success" role="progressbar" style="width: @sp.ProgressPercent%" aria-valuenow="@sp.ProgressPercent" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
                                 </div>
-                                <div class="progress" style="height: 8px;">
-                                    <div class="progress-bar bg-success" role="progressbar" style="width: @loadPct%" aria-valuenow="@loadPct" aria-valuemin="0" aria-valuemax="100"></div>
-                                </div>
-                            </div>
+                            }
                             <ul class="space-y-2 text-xs text-slate-600 mb-0 ps-0 list-unstyled">
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-calendar-check text-indigo-500"></i>
-                                    <span>@Model.MyAssignedSections course section(s) assigned this term.</span>
-                                </li>
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-clock text-emerald-500"></i>
-                                    <span>@Model.MyScheduledMeetings published weekly class meeting(s).</span>
-                                </li>
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-arrow-left-right text-amber-500"></i>
-                                    <span>@Model.MyPendingSwapRequests pending swap request(s).</span>
-                                </li>
+                                @foreach (var item in sp.Items)
+                                {
+                                    <li class="flex items-center gap-2">
+                                        <i class="bi @item.Icon"></i>
+                                        <span>@item.Text</span>
+                                    </li>
+                                }
                             </ul>
-                        </div>
-                    </div>
-                }
-                else if (string.Equals(primaryRole, "Department", StringComparison.OrdinalIgnoreCase))
-                {
-                    <div class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-                            <h2 class="flex items-center text-sm font-semibold text-slate-800 mb-0">
-                                <span class="material-icons mr-2 text-base text-indigo-500">apartment</span>
-                                Department Summary
-                            </h2>
-                            <span class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">@Model.ScopeDepartment</span>
-                        </div>
-                        <div class="px-5 py-4">
-                            <ul class="space-y-2 text-xs text-slate-600 mb-0 ps-0 list-unstyled">
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-journal-bookmark text-indigo-500"></i>
-                                    <span>@Model.DepartmentCoursesCount courses in your department catalog.</span>
-                                </li>
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-check-circle-fill text-emerald-500"></i>
-                                    <span>@Model.DepartmentApprovedOfferingsCount of @Model.DepartmentOfferingsCount offerings approved.</span>
-                                </li>
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-diagram-3-fill text-sky-500"></i>
-                                    <span>@Model.DepartmentSectionsCount sections and @Model.TotalMeetings active meetings.</span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                }
-                else if (string.Equals(primaryRole, "TopManagement", StringComparison.OrdinalIgnoreCase))
-                {
-                    <div class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-                            <h2 class="flex items-center text-sm font-semibold text-slate-800 mb-0">
-                                <span class="material-icons mr-2 text-base text-amber-500">verified_user</span>
-                                Governance Status
-                            </h2>
-                            <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">Operational</span>
-                        </div>
-                        <div class="px-5 py-4">
-                            <ul class="space-y-2 text-xs text-slate-600 mb-0 ps-0 list-unstyled">
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-clipboard-check text-amber-500"></i>
-                                    <span>@Model.PendingScheduleApprovals schedule publication(s) pending review.</span>
-                                </li>
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-check-circle-fill text-emerald-500"></i>
-                                    <span>@Model.ApprovedPublicationsCount approved publication(s) active.</span>
-                                </li>
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-shield-check text-indigo-500"></i>
-                                    <span>@Model.TotalScheduleChanges schedule change log entries recorded.</span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                }
-                else
-                {
-                    <div class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-                            <h2 class="flex items-center text-sm font-semibold text-slate-800 mb-0">
-                                <span class="material-icons mr-2 text-base text-emerald-500">health_and_safety</span>
-                                @(string.Equals(primaryRole, "ProgramOfficer", StringComparison.OrdinalIgnoreCase) ? "Scheduling Pipeline" : "System Status")
-                            </h2>
-                            <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">Operational</span>
-                        </div>
-                        <div class="px-5 py-4">
-                            <ul class="space-y-2 text-xs text-slate-600 mb-0 ps-0 list-unstyled">
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-check-circle-fill text-emerald-500"></i>
-                                    <span>@Model.TotalScheduleGrids schedule grids created.</span>
-                                </li>
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-clock-history text-indigo-500"></i>
-                                    <span>@Model.TotalMeetings scheduled meeting slots.</span>
-                                </li>
-                                <li class="flex items-center gap-2">
-                                    <i class="bi bi-diagram-3-fill text-sky-500"></i>
-                                    <span>@Model.TotalSections sections currently tracked.</span>
-                                </li>
-                            </ul>
+                            @if (!string.IsNullOrWhiteSpace(sp.CtaController) && !string.IsNullOrWhiteSpace(sp.CtaLabel))
+                            {
+                                <a asp-controller="@sp.CtaController" asp-action="@sp.CtaAction" class="btn btn-primary btn-sm w-100 fw-semibold">
+                                    <i class="bi bi-calendar-event me-1"></i> @sp.CtaLabel
+                                </a>
+                            }
                         </div>
                     </div>
                 }
@@ -918,111 +374,7 @@ else
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script id="homeOfferingsChartData" type="application/json">@Html.Raw(JsonSerializer.Serialize(Model.OfferingsByStatus ?? new Dictionary<string, int>()))</script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var canvas = document.getElementById('offeringsStatusChart');
-            if (!canvas) return;
-
-            var rawData = @Html.Raw(JsonSerializer.Serialize(Model.OfferingsByStatus ?? new Dictionary<string, int>()));
-            var labels = Object.keys(rawData);
-            var values = Object.values(rawData);
-
-            if (labels.length === 0) {
-                return;
-            }
-
-            var statusPalette = {
-                "Creation": "#94a3b8",
-                "Draft": "#9ca3af",
-                "Submitted": "#0ea5e9",
-                "InReview": "#6366f1",
-                "Approved": "#22c55e",
-                "Rejected": "#ef4444",
-                "Returned": "#f97316"
-            };
-
-            var fallbackColors = [
-                "#4f46e5", "#0ea5e9", "#22c55e", "#f97316", "#ec4899", "#6366f1"
-            ];
-
-            function hexToRgba(hex, alpha) {
-                if (!hex) return 'rgba(0,0,0,0.5)';
-                var r = parseInt(hex.slice(1, 3), 16),
-                    g = parseInt(hex.slice(3, 5), 16),
-                    b = parseInt(hex.slice(5, 7), 16);
-                return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-            }
-
-            var backgroundColors = labels.map(function (label, index) {
-                var hex = statusPalette[label] || fallbackColors[index % fallbackColors.length];
-                return hexToRgba(hex, 0.6);
-            });
-
-            var borderColors = labels.map(function (label, index) {
-                var hex = statusPalette[label] || fallbackColors[index % fallbackColors.length];
-                return hex;
-            });
-
-            var ctx = canvas.getContext('2d');
-            new Chart(ctx, {
-                type: 'polarArea',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: values,
-                        backgroundColor: backgroundColors,
-                        borderColor: borderColors,
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        r: {
-                            ticks: {
-                                display: false,
-                                backdropColor: 'transparent'
-                            },
-                            grid: {
-                                color: '#e2e8f0'
-                            },
-                            pointLabels: {
-                                display: true,
-                                centerPointLabels: true,
-                                font: {
-                                    size: 11
-                                }
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            display: true,
-                            position: 'bottom',
-                            labels: {
-                                usePointStyle: true,
-                                padding: 20,
-                                font: {
-                                    size: 11
-                                }
-                            }
-                        },
-                        tooltip: {
-                            backgroundColor: '#0f172a',
-                            padding: 12,
-                            titleFont: { size: 13 },
-                            bodyFont: { size: 12 },
-                            cornerRadius: 8,
-                            displayColors: true
-                        }
-                    },
-                    layout: {
-                        padding: 10
-                    }
-                }
-            });
-        });
-    </script>
+    <script src="~/js/home-dashboard.js" asp-append-version="true"></script>
 }

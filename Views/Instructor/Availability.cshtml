@@ -188,34 +188,6 @@
     </form>
 </div>
 
-<style>
-    /* Custom Styling for Availability Grid */
-    .btn-outline-availability {
-        transition: all 0.2s;
-        border-radius: 4px;
-    }
-    
-    /* Unavailable State */
-    .btn-outline-availability:hover {
-        background-color: #f8f9fa;
-        color: #0d6efd;
-    }
-
-    /* Selected State */
-    .btn-check:checked + .btn-outline-availability {
-        background-color: #e7f1ff;
-        color: #0d6efd;
-        border: 1px solid #0d6efd !important;
-    }
-
-    /* Locked State Styling */
-    .btn-check:disabled + .btn-outline-availability {
-        opacity: 0.6;
-        cursor: not-allowed;
-    }
-
-    .table-bordered > :not(caption) > * > * {
-        border-width: 1px;
-        border-color: #eee;
-    }
-</style>
+@section Styles {
+    <link rel="stylesheet" href="~/css/availability.css" asp-append-version="true" />
+}

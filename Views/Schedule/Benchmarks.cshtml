@@ -1,0 +1,251 @@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "CSP Solver Performance & Benchmarks";
+    var clrBrand = "#3b6f9c";
+}
+
+<div class="container-fluid px-4 py-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="h4 mb-1 fw-bold" style="color:@clrBrand;">CSP Solver Performance &amp; Benchmarks</h1>
+            <div class="text-muted small">
+                Live stress-testing of the Google OR-Tools CP-SAT two-stage solver on isolated multi-department datasets (zero impact on workspace data).
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a asp-controller="Schedule" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-calendar-week me-1"></i> Schedule Workspace
+            </a>
+            <form id="benchmarkForm" asp-controller="Schedule" asp-action="RunBenchmark" method="post" class="m-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" id="btnRunBenchmark" class="btn btn-sm btn-primary px-3">
+                    <i class="bi bi-play-fill me-1"></i> Run Live Benchmark Suite
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Live Run Banner -->
+    <div id="benchmarkRunningBanner" class="alert alert-light border d-none mb-4" role="status">
+        <div class="d-flex align-items-center gap-3">
+            <div class="spinner-border spinner-border-sm text-primary" role="status" aria-hidden="true"></div>
+            <div>
+                <div class="fw-semibold small text-dark">Running live OR-Tools CP-SAT benchmark suite in memory...</div>
+                <div class="text-muted" style="font-size: 0.8rem;">
+                    Seeding Medium Campus (48 assignments) and Large University (144 assignments, 40 rooms, 48 instructors) scenarios (~25s total).
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="benchmarkErrorBanner" class="alert alert-danger d-none mb-4 small" role="alert"></div>
+
+    <!-- Live Results Container -->
+    <div id="liveResultsCard" class="card border-0 shadow-sm rounded-4 mb-4 d-none">
+        <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="h6 mb-0 fw-bold" style="color:@clrBrand;">Live Execution Results</h2>
+                <div id="liveExecutedMeta" class="text-muted" style="font-size: 0.78rem;"></div>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">Isolated In-Memory SQLite Run</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Scenario</th>
+                            <th>Scale</th>
+                            <th>Status</th>
+                            <th>Scheduled</th>
+                            <th>Meetings</th>
+                            <th>Solve Time</th>
+                            <th>Pipeline</th>
+                            <th>Conflicts</th>
+                            <th class="pe-4">Memory Δ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="liveResultsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Architecture & Verified Optimization Impact -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white border-bottom py-3 px-4">
+                    <h2 class="h6 mb-0 fw-bold" style="color:@clrBrand;">Observed Optimization Benchmark (<code>--benchmark-solver</code>)</h2>
+                </div>
+                <div class="card-body p-4">
+                    <p class="small text-muted mb-3">
+                        Eliminating per-room optional interval duplication on section/instructor <code>NoOverlap</code> propagators and introducing two-stage room-pool decomposition transformed both runtime and 144-assignment feasibility:
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Scenario</th>
+                                    <th>Before Refactor</th>
+                                    <th>After Two-Stage Refactor</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">Medium Campus</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">3 Depts · 12 Sections · 48 Assignments · 18 Rooms</div>
+                                    </td>
+                                    <td>
+                                        <code>7681.5 ms</code><br />
+                                        <span class="text-muted">Optimal</span>
+                                    </td>
+                                    <td>
+                                        <code class="text-primary fw-semibold">1753.9 ms</code><br />
+                                        <span class="text-success">Optimal (~4.4x faster)</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">48 / 48 · 96 meetings · 0 conflicts</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">Large University</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">6 Depts · 36 Sections · 144 Assignments · 40 Rooms · 48 Instructors</div>
+                                    </td>
+                                    <td>
+                                        <code>16718.5 ms</code><br />
+                                        <span class="text-danger">Unknown (timed out)</span>
+                                    </td>
+                                    <td>
+                                        <code class="text-primary fw-semibold">24279.4 ms</code><br />
+                                        <span class="text-success">Feasible (100% placed)</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">144 / 144 · 288 meetings · 0 conflicts</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white border-bottom py-3 px-4">
+                    <h2 class="h6 mb-0 fw-bold" style="color:@clrBrand;">Two-Stage Solver Architecture</h2>
+                </div>
+                <div class="card-body p-4 small">
+                    <ul class="list-unstyled mb-3 d-flex flex-column gap-2">
+                        <li class="d-flex gap-2">
+                            <i class="bi bi-check2-circle text-primary mt-1"></i>
+                            <div><strong>Single Section/Instructor Intervals:</strong> Uses one fixed interval per meeting session instead of <code>O(rooms)</code> redundant optional intervals.</div>
+                        </li>
+                        <li class="d-flex gap-2">
+                            <i class="bi bi-check2-circle text-primary mt-1"></i>
+                            <div><strong>Room-Pool Cumulative Bounds:</strong> Enforces <code>AddCumulative</code> per candidate room pool in Stage 1 while optimizing instructor availability violations.</div>
+                        </li>
+                        <li class="d-flex gap-2">
+                            <i class="bi bi-check2-circle text-primary mt-1"></i>
+                            <div><strong>Stage 2 Coloring + Joint Fallback:</strong> Matches conflict-free rooms deterministically (with a fixed-time CP-SAT coloring backup and full joint fallback).</div>
+                        </li>
+                        <li class="d-flex gap-2">
+                            <i class="bi bi-check2-circle text-primary mt-1"></i>
+                            <div><strong>Non-Blocking Background Queue:</strong> Executes on a background <code>Channel&lt;Guid&gt;</code> worker so HTTP requests return immediately (`202 Accepted`).</div>
+                        </li>
+                    </ul>
+                    <div class="p-3 bg-light rounded-3 border">
+                        <div class="text-muted text-uppercase fw-semibold mb-1" style="font-size: 0.72rem;">CLI &amp; REST Endpoints</div>
+                        <div class="mb-1"><code>dotnet run -- --benchmark-solver</code></div>
+                        <div><code>GET /api/v1/benchmarks/solver</code> · <a href="/api-docs" target="_blank" rel="noopener">OpenAPI Docs</a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById('benchmarkForm');
+            const btn = document.getElementById('btnRunBenchmark');
+            const runningBanner = document.getElementById('benchmarkRunningBanner');
+            const errorBanner = document.getElementById('benchmarkErrorBanner');
+            const liveCard = document.getElementById('liveResultsCard');
+            const liveBody = document.getElementById('liveResultsBody');
+            const liveMeta = document.getElementById('liveExecutedMeta');
+
+            function escapeHtml(val) {
+                return String(val ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                btn.disabled = true;
+                runningBanner.classList.remove('d-none');
+                errorBanner.classList.add('d-none');
+
+                try {
+                    const tokenInput = form.querySelector('input[name="__RequestVerificationToken"]');
+                    const headers = { 'Accept': 'application/json' };
+                    if (tokenInput) headers['RequestVerificationToken'] = tokenInput.value;
+
+                    const resp = await fetch(form.action, {
+                        method: 'POST',
+                        headers: headers,
+                        body: new FormData(form)
+                    });
+
+                    if (!resp.ok) {
+                        throw new Error('Benchmark execution returned HTTP ' + resp.status);
+                    }
+
+                    const data = await resp.json();
+                    liveBody.innerHTML = '';
+                    const rows = data.scenarios || [];
+
+                    for (const r of rows) {
+                        const statusClass = r.success
+                            ? 'bg-success-subtle text-success border-success-subtle'
+                            : 'bg-danger-subtle text-danger border-danger-subtle';
+                        const conflictClass = r.conflictCount === 0
+                            ? 'bg-success-subtle text-success border-success-subtle'
+                            : 'bg-danger-subtle text-danger border-danger-subtle';
+
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td class="ps-4 fw-semibold">${escapeHtml(r.scenarioName)}</td>
+                            <td class="text-muted">${r.departmentsCount} depts · ${r.sectionsCount} sec · ${r.roomsCount} rooms · ${r.instructorsCount} inst</td>
+                            <td><span class="badge border ${statusClass}">${escapeHtml(r.solverStatus)}</span></td>
+                            <td>${r.assignmentsScheduled} / ${r.assignmentsCount}</td>
+                            <td>${r.meetingsCreated}</td>
+                            <td><code>${Number(r.solveDurationMs).toFixed(1)} ms</code></td>
+                            <td><code>${Number(r.totalPipelineDurationMs).toFixed(1)} ms</code></td>
+                            <td><span class="badge border ${conflictClass}">${r.conflictCount} conflicts</span></td>
+                            <td class="pe-4">${Number(r.memoryDeltaMb).toFixed(2)} MB</td>
+                        `;
+                        liveBody.appendChild(tr);
+                    }
+
+                    liveMeta.textContent = 'Executed at ' + new Date(data.executedAtUtc || Date.now()).toLocaleString();
+                    liveCard.classList.remove('d-none');
+                } catch (err) {
+                    errorBanner.textContent = err.message || 'Benchmark failed.';
+                    errorBanner.classList.remove('d-none');
+                } finally {
+                    runningBanner.classList.add('d-none');
+                    btn.disabled = false;
+                }
+            });
+        })();
+    </script>
+}

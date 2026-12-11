@@ -262,7 +262,7 @@ namespace ScheduleCentral.Controllers.Api
         /// Runs the built-in large-scale CSP solver benchmark suite and returns timing and zero-conflict validation metrics.
         /// </summary>
         [HttpGet("benchmarks/solver")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,ProgramOfficer")]
         [ProducesResponseType(typeof(IEnumerable<SolverBenchmarkScenarioResult>), StatusCodes.Status200OK)]
         public async Task<ActionResult<IEnumerable<SolverBenchmarkScenarioResult>>> RunSolverBenchmark()
         {

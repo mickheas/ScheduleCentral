@@ -350,6 +350,12 @@
                                 </a>
                             </li>
                             <li class="nav-item">
+                                <a class="nav-link @(Active("Schedule", "Benchmarks"))" asp-controller="Schedule" asp-action="Benchmarks">
+                                    <i class="bi bi-speedometer"></i>
+                                    <span class="sidebar-text">Solver Performance</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link @(Active("SwapRequest", "Index"))" asp-controller="SwapRequest" asp-action="Index">
                                     <i class="bi bi-arrow-left-right"></i>
                                     <span class="sidebar-text">Swap Requests</span>
@@ -422,6 +428,12 @@
                                 <a class="nav-link @(Active("Schedule", "Audit"))" asp-controller="Schedule" asp-action="Audit">
                                     <i class="bi bi-shield-check"></i>
                                     <span class="sidebar-text">Schedule Audit</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(Active("Schedule", "Benchmarks"))" asp-controller="Schedule" asp-action="Benchmarks">
+                                    <i class="bi bi-speedometer"></i>
+                                    <span class="sidebar-text">Solver Performance</span>
                                 </a>
                             </li>
                         }

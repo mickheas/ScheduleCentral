@@ -671,6 +671,42 @@ namespace ScheduleCentral.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "ProgramOfficer,TopManagement,Admin")]
+        public IActionResult Benchmarks()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "ProgramOfficer,TopManagement,Admin")]
+        public async Task<IActionResult> RunBenchmark()
+        {
+            var instId = _tenantContext.CurrentInstitutionId ?? 0;
+            var results = await SolverBenchmarkRunner.RunStandardSuiteAsync(HttpContext.RequestAborted);
+
+            if (instId > 0)
+            {
+                var summaryText = string.Join("; ", results.Select(r =>
+                    $"{r.ScenarioName}: {r.SolverStatus} ({r.AssignmentsScheduled}/{r.AssignmentsCount}, {Math.Round(r.SolveDurationMs, 1)} ms, {r.ConflictCount} conflicts)"));
+
+                await _audit.LogAsync(
+                    category: "Solver",
+                    action: "SolverBenchmarkExecuted",
+                    summary: $"Executed CSP solver benchmark suite: {summaryText}",
+                    entityType: "SolverBenchmark",
+                    entityId: "StandardSuite",
+                    institutionIdOverride: instId);
+            }
+
+            return Json(new
+            {
+                executedAtUtc = DateTime.UtcNow,
+                scenarios = results
+            });
+        }
+
+        [HttpGet]
         [Authorize(Roles = "ProgramOfficer,Admin")]
         public IActionResult JobStatus(Guid jobId)
         {

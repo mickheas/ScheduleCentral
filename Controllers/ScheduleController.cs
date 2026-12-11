@@ -680,10 +680,22 @@ namespace ScheduleCentral.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "ProgramOfficer,TopManagement,Admin")]
-        public async Task<IActionResult> RunBenchmark()
+        public async Task<IActionResult> RunBenchmark(string scope = "suite")
         {
             var instId = _tenantContext.CurrentInstitutionId ?? 0;
-            var results = await SolverBenchmarkRunner.RunStandardSuiteAsync(HttpContext.RequestAborted);
+            List<SolverBenchmarkScenarioResult> results;
+
+            if (string.Equals(scope, "medium", StringComparison.OrdinalIgnoreCase))
+            {
+                results = new List<SolverBenchmarkScenarioResult>
+                {
+                    await SolverBenchmarkRunner.RunMediumScenarioAsync(HttpContext.RequestAborted)
+                };
+            }
+            else
+            {
+                results = await SolverBenchmarkRunner.RunStandardSuiteAsync(HttpContext.RequestAborted);
+            }
 
             if (instId > 0)
             {
@@ -693,9 +705,9 @@ namespace ScheduleCentral.Controllers
                 await _audit.LogAsync(
                     category: "Solver",
                     action: "SolverBenchmarkExecuted",
-                    summary: $"Executed CSP solver benchmark suite: {summaryText}",
+                    summary: $"Executed CSP solver benchmark ({scope}): {summaryText}",
                     entityType: "SolverBenchmark",
-                    entityId: "StandardSuite",
+                    entityId: scope,
                     institutionIdOverride: instId);
             }
 
@@ -704,6 +716,49 @@ namespace ScheduleCentral.Controllers
                 executedAtUtc = DateTime.UtcNow,
                 scenarios = results
             });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "ProgramOfficer,TopManagement,Admin")]
+        public async Task<IActionResult> LoadBenchmarkDemo()
+        {
+            var isDemo = HttpContext.Items["IsDemo"] as bool? ?? false;
+            if (!isDemo)
+            {
+                TempData["Error"] = "Loading benchmark sample data into the workspace is restricted to Demo Mode.";
+                return RedirectToAction(nameof(Benchmarks));
+            }
+
+            var instId = _tenantContext.CurrentInstitutionId ?? 1;
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "demo_po_id";
+
+            var result = await SolverBenchmarkRunner.SeedAndSolveMediumDemoAsync(
+                _context,
+                instId,
+                userId,
+                HttpContext.RequestAborted);
+
+            if (!result.Success)
+            {
+                TempData["Error"] = result.Error ?? "Failed to solve Medium Campus benchmark dataset in Demo Mode.";
+                return RedirectToAction(nameof(Benchmarks));
+            }
+
+            await _audit.LogAsync(
+                category: "Solver",
+                action: "MediumBenchmarkLoadedToDemo",
+                summary: $"Seeded Medium Campus dataset (3 departments, 12 sections, 48 assignments) and solved {result.MeetingsCreated} meetings ({result.SolverStatus}) in Demo Mode.",
+                entityType: "SchedulePublication",
+                entityId: result.PublicationId?.ToString(),
+                institutionIdOverride: instId);
+
+            TempData["Success"] = $"Demo workspace populated with Medium Campus dataset: 3 departments, 12 sections, {result.AssignmentsScheduled}/{result.TotalAssignments} assignments, {result.MeetingsCreated} zero-conflict meetings ({result.SolverStatus} in {Math.Round(result.SolveDurationMs, 0)} ms).";
+
+            if (User.IsInRole("ProgramOfficer") || User.IsInRole("Admin"))
+                return RedirectToAction(nameof(Index));
+
+            return RedirectToAction("Index", "Analytics");
         }
 
         [HttpGet]

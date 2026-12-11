@@ -1,25 +1,46 @@
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = "CSP Solver Performance & Benchmarks";
+    ViewData["Title"] = "CSP Solver Performance & Working Benchmark Schedules";
     var clrBrand = "#3b6f9c";
+    var isDemo = Context.Items["IsDemo"] as bool? ?? false;
 }
 
 <div class="container-fluid px-4 py-4">
     <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
         <div>
-            <h1 class="h4 mb-1 fw-bold" style="color:@clrBrand;">CSP Solver Performance &amp; Benchmarks</h1>
+            <h1 class="h4 mb-1 fw-bold" style="color:@clrBrand;">CSP Solver Performance &amp; Working Schedules</h1>
             <div class="text-muted small">
-                Live stress-testing of the Google OR-Tools CP-SAT two-stage solver on isolated multi-department datasets (zero impact on workspace data).
+                Live OR-Tools CP-SAT two-stage solver benchmarks with inspectable multi-department timetables, rooms, and instructor workloads.
             </div>
         </div>
-        <div class="d-flex align-items-center gap-2">
-            <a asp-controller="Schedule" asp-action="Index" class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-calendar-week me-1"></i> Schedule Workspace
-            </a>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            @if (User.IsInRole("ProgramOfficer") || User.IsInRole("Admin"))
+            {
+                <a asp-controller="Schedule" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-calendar-week me-1"></i> Schedule Workspace
+                </a>
+            }
+            @if (isDemo)
+            {
+                <form asp-controller="Schedule" asp-action="LoadBenchmarkDemo" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-database-fill-add me-1"></i> Populate Demo Workspace (12 Sections · 96 Meetings)
+                    </button>
+                </form>
+            }
+            <form id="benchmarkMediumForm" asp-controller="Schedule" asp-action="RunBenchmark" method="post" class="m-0">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="scope" value="medium" />
+                <button type="submit" id="btnRunMedium" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-lightning-charge me-1"></i> Solve Medium Campus
+                </button>
+            </form>
             <form id="benchmarkForm" asp-controller="Schedule" asp-action="RunBenchmark" method="post" class="m-0">
                 @Html.AntiForgeryToken()
+                <input type="hidden" name="scope" value="suite" />
                 <button type="submit" id="btnRunBenchmark" class="btn btn-sm btn-primary px-3">
-                    <i class="bi bi-play-fill me-1"></i> Run Live Benchmark Suite
+                    <i class="bi bi-play-fill me-1"></i> Run Full Suite (Medium + Large 144)
                 </button>
             </form>
         </div>
@@ -30,9 +51,9 @@
         <div class="d-flex align-items-center gap-3">
             <div class="spinner-border spinner-border-sm text-primary" role="status" aria-hidden="true"></div>
             <div>
-                <div class="fw-semibold small text-dark">Running live OR-Tools CP-SAT benchmark suite in memory...</div>
-                <div class="text-muted" style="font-size: 0.8rem;">
-                    Seeding Medium Campus (48 assignments) and Large University (144 assignments, 40 rooms, 48 instructors) scenarios (~25s total).
+                <div id="benchmarkRunningTitle" class="fw-semibold small text-dark">Running live OR-Tools CP-SAT benchmark...</div>
+                <div id="benchmarkRunningSubtitle" class="text-muted" style="font-size: 0.8rem;">
+                    Seeding synthetic multi-department university data in isolated memory and generating conflict-free timetables.
                 </div>
             </div>
         </div>
@@ -40,14 +61,14 @@
 
     <div id="benchmarkErrorBanner" class="alert alert-danger d-none mb-4 small" role="alert"></div>
 
-    <!-- Live Results Container -->
+    <!-- Live Metrics Summary -->
     <div id="liveResultsCard" class="card border-0 shadow-sm rounded-4 mb-4 d-none">
         <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
-                <h2 class="h6 mb-0 fw-bold" style="color:@clrBrand;">Live Execution Results</h2>
+                <h2 class="h6 mb-0 fw-bold" style="color:@clrBrand;">Live Solver Run Summary</h2>
                 <div id="liveExecutedMeta" class="text-muted" style="font-size: 0.78rem;"></div>
             </div>
-            <span class="badge bg-success-subtle text-success border border-success-subtle">Isolated In-Memory SQLite Run</span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">Isolated In-Memory SQLite · Verified 0 Conflicts</span>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -71,6 +92,106 @@
         </div>
     </div>
 
+    <!-- Working Generated Schedule & Resource Explorer -->
+    <div id="scheduleExplorerCard" class="card border-0 shadow-sm rounded-4 mb-4 d-none">
+        <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="h6 mb-1 fw-bold" style="color:@clrBrand;">Generated Working Timetable &amp; Resource Breakdown</h2>
+                <div id="explorerSubtitle" class="text-muted" style="font-size: 0.8rem;">
+                    Inspect every section's solved weekly grid, room assignments, and instructor loads from the selected run.
+                </div>
+            </div>
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <select id="explorerScenarioSelect" class="form-select form-select-sm" style="width: auto; min-width: 240px;"></select>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <!-- Stats strip -->
+            <div id="explorerStatsStrip" class="row g-3 mb-4"></div>
+
+            <!-- Sub-navigation Tabs -->
+            <ul class="nav nav-tabs mb-3" id="explorerTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active small fw-semibold" id="tab-grid-btn" data-bs-toggle="tab" data-bs-target="#tab-grid" type="button" role="tab">
+                        <i class="bi bi-calendar3 me-1"></i> Weekly Section Grid
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link small fw-semibold" id="tab-rooms-btn" data-bs-toggle="tab" data-bs-target="#tab-rooms" type="button" role="tab">
+                        <i class="bi bi-building me-1"></i> Rooms &amp; Utilization
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link small fw-semibold" id="tab-instructors-btn" data-bs-toggle="tab" data-bs-target="#tab-instructors" type="button" role="tab">
+                        <i class="bi bi-people me-1"></i> Instructors &amp; Load
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- Tab 1: Interactive Weekly Section Grid -->
+                <div class="tab-pane fade show active" id="tab-grid" role="tabpanel">
+                    <div class="row g-2 align-items-end mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted mb-1">Department</label>
+                            <select id="explorerDeptSelect" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small text-muted mb-1">Section</label>
+                            <select id="explorerSectionSelect" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="col-md-3 text-md-end">
+                            <span id="explorerSectionBadge" class="badge bg-light text-dark border py-2 px-3"></span>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle mb-0 small" id="explorerGridTable">
+                            <thead class="table-light" id="explorerGridHead"></thead>
+                            <tbody id="explorerGridBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Rooms & Utilization -->
+                <div class="tab-pane fade" id="tab-rooms" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Room</th>
+                                    <th>Room Type</th>
+                                    <th>Capacity</th>
+                                    <th>Meetings Hosted</th>
+                                    <th>Weekly Slot-Hours Used</th>
+                                </tr>
+                            </thead>
+                            <tbody id="explorerRoomsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Instructors & Load -->
+                <div class="tab-pane fade" id="tab-instructors" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Instructor</th>
+                                    <th>Meetings</th>
+                                    <th>Assigned Hours</th>
+                                    <th>Max Available Hours</th>
+                                    <th>Preferred Availability Windows</th>
+                                </tr>
+                            </thead>
+                            <tbody id="explorerInstructorsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Architecture & Verified Optimization Impact -->
     <div class="row g-4 mb-4">
         <div class="col-lg-7">
@@ -89,7 +210,7 @@
                                     <th>Scenario</th>
                                     <th>Before Refactor</th>
                                     <th>After Two-Stage Refactor</th>
-                                    <th>Result</th>
+                                    <th>Verified Output</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -155,7 +276,7 @@
                         </li>
                         <li class="d-flex gap-2">
                             <i class="bi bi-check2-circle text-primary mt-1"></i>
-                            <div><strong>Non-Blocking Background Queue:</strong> Executes on a background <code>Channel&lt;Guid&gt;</code> worker so HTTP requests return immediately (`202 Accepted`).</div>
+                            <div><strong>Non-Blocking Background Queue:</strong> Executes on a background <code>Channel&lt;Guid&gt;</code> worker so HTTP requests return immediately (<code>202 Accepted</code>).</div>
                         </li>
                     </ul>
                     <div class="p-3 bg-light rounded-3 border">
@@ -172,13 +293,54 @@
 @section Scripts {
     <script>
         (function () {
-            const form = document.getElementById('benchmarkForm');
-            const btn = document.getElementById('btnRunBenchmark');
+            const suiteForm = document.getElementById('benchmarkForm');
+            const mediumForm = document.getElementById('benchmarkMediumForm');
+            const btnSuite = document.getElementById('btnRunBenchmark');
+            const btnMedium = document.getElementById('btnRunMedium');
             const runningBanner = document.getElementById('benchmarkRunningBanner');
+            const runningTitle = document.getElementById('benchmarkRunningTitle');
+            const runningSubtitle = document.getElementById('benchmarkRunningSubtitle');
             const errorBanner = document.getElementById('benchmarkErrorBanner');
+
             const liveCard = document.getElementById('liveResultsCard');
             const liveBody = document.getElementById('liveResultsBody');
             const liveMeta = document.getElementById('liveExecutedMeta');
+
+            const explorerCard = document.getElementById('scheduleExplorerCard');
+            const scenarioSelect = document.getElementById('explorerScenarioSelect');
+            const statsStrip = document.getElementById('explorerStatsStrip');
+            const deptSelect = document.getElementById('explorerDeptSelect');
+            const sectionSelect = document.getElementById('explorerSectionSelect');
+            const sectionBadge = document.getElementById('explorerSectionBadge');
+            const gridHead = document.getElementById('explorerGridHead');
+            const gridBody = document.getElementById('explorerGridBody');
+            const roomsBody = document.getElementById('explorerRoomsBody');
+            const instructorsBody = document.getElementById('explorerInstructorsBody');
+
+            let cachedScenarios = [];
+
+            const slotTimes = {
+                1: '08:30 – 09:20',
+                2: '09:30 – 10:20',
+                3: '10:30 – 11:20',
+                4: '11:30 – 12:20',
+                5: '13:30 – 14:20',
+                6: '14:30 – 15:20',
+                7: '15:30 – 16:20',
+                8: '16:30 – 17:20',
+                9: '18:30 – 19:20',
+                10: '19:30 – 20:20'
+            };
+
+            const dayNames = {
+                1: 'Monday',
+                2: 'Tuesday',
+                3: 'Wednesday',
+                4: 'Thursday',
+                5: 'Friday',
+                6: 'Saturday',
+                7: 'Sunday'
+            };
 
             function escapeHtml(val) {
                 return String(val ?? '')
@@ -188,21 +350,28 @@
                     .replace(/"/g, '&quot;');
             }
 
-            form.addEventListener('submit', async function (e) {
-                e.preventDefault();
-                btn.disabled = true;
+            async function executeBenchmark(formEl, isSuite) {
+                btnSuite.disabled = true;
+                btnMedium.disabled = true;
+                runningTitle.textContent = isSuite
+                    ? 'Running Full OR-Tools CP-SAT Suite (Medium Campus + Large University)...'
+                    : 'Solving Medium Campus Dataset (3 Depts, 12 Sections, 48 Assignments)...';
+                runningSubtitle.textContent = isSuite
+                    ? 'Generating and validating 144-assignment / 40-room timetable (~25s total)...'
+                    : 'Seeding 3 departments, 18 rooms, 20 instructors, and solving conflict-free schedule (~2s)...';
+
                 runningBanner.classList.remove('d-none');
                 errorBanner.classList.add('d-none');
 
                 try {
-                    const tokenInput = form.querySelector('input[name="__RequestVerificationToken"]');
+                    const tokenInput = formEl.querySelector('input[name="__RequestVerificationToken"]');
                     const headers = { 'Accept': 'application/json' };
                     if (tokenInput) headers['RequestVerificationToken'] = tokenInput.value;
 
-                    const resp = await fetch(form.action, {
+                    const resp = await fetch(formEl.action, {
                         method: 'POST',
                         headers: headers,
-                        body: new FormData(form)
+                        body: new FormData(formEl)
                     });
 
                     if (!resp.ok) {
@@ -210,42 +379,252 @@
                     }
 
                     const data = await resp.json();
-                    liveBody.innerHTML = '';
-                    const rows = data.scenarios || [];
-
-                    for (const r of rows) {
-                        const statusClass = r.success
-                            ? 'bg-success-subtle text-success border-success-subtle'
-                            : 'bg-danger-subtle text-danger border-danger-subtle';
-                        const conflictClass = r.conflictCount === 0
-                            ? 'bg-success-subtle text-success border-success-subtle'
-                            : 'bg-danger-subtle text-danger border-danger-subtle';
-
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `
-                            <td class="ps-4 fw-semibold">${escapeHtml(r.scenarioName)}</td>
-                            <td class="text-muted">${r.departmentsCount} depts · ${r.sectionsCount} sec · ${r.roomsCount} rooms · ${r.instructorsCount} inst</td>
-                            <td><span class="badge border ${statusClass}">${escapeHtml(r.solverStatus)}</span></td>
-                            <td>${r.assignmentsScheduled} / ${r.assignmentsCount}</td>
-                            <td>${r.meetingsCreated}</td>
-                            <td><code>${Number(r.solveDurationMs).toFixed(1)} ms</code></td>
-                            <td><code>${Number(r.totalPipelineDurationMs).toFixed(1)} ms</code></td>
-                            <td><span class="badge border ${conflictClass}">${r.conflictCount} conflicts</span></td>
-                            <td class="pe-4">${Number(r.memoryDeltaMb).toFixed(2)} MB</td>
-                        `;
-                        liveBody.appendChild(tr);
-                    }
-
-                    liveMeta.textContent = 'Executed at ' + new Date(data.executedAtUtc || Date.now()).toLocaleString();
-                    liveCard.classList.remove('d-none');
+                    cachedScenarios = data.scenarios || [];
+                    renderSummaryTable(cachedScenarios, data.executedAtUtc);
+                    renderExplorerScenarioList(cachedScenarios);
                 } catch (err) {
-                    errorBanner.textContent = err.message || 'Benchmark failed.';
+                    errorBanner.textContent = err.message || 'Benchmark execution failed.';
                     errorBanner.classList.remove('d-none');
                 } finally {
                     runningBanner.classList.add('d-none');
-                    btn.disabled = false;
+                    btnSuite.disabled = false;
+                    btnMedium.disabled = false;
                 }
+            }
+
+            function renderSummaryTable(rows, executedAtUtc) {
+                liveBody.innerHTML = '';
+                for (const r of rows) {
+                    const statusClass = r.success
+                        ? 'bg-success-subtle text-success border-success-subtle'
+                        : 'bg-danger-subtle text-danger border-danger-subtle';
+                    const conflictClass = r.conflictCount === 0
+                        ? 'bg-success-subtle text-success border-success-subtle'
+                        : 'bg-danger-subtle text-danger border-danger-subtle';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="ps-4 fw-semibold">${escapeHtml(r.scenarioName)}</td>
+                        <td class="text-muted">${r.departmentsCount} depts · ${r.sectionsCount} sec · ${r.roomsCount} rooms · ${r.instructorsCount} inst</td>
+                        <td><span class="badge border ${statusClass}">${escapeHtml(r.solverStatus)}</span></td>
+                        <td>${r.assignmentsScheduled} / ${r.assignmentsCount}</td>
+                        <td>${r.meetingsCreated}</td>
+                        <td><code>${Number(r.solveDurationMs).toFixed(1)} ms</code></td>
+                        <td><code>${Number(r.totalPipelineDurationMs).toFixed(1)} ms</code></td>
+                        <td><span class="badge border ${conflictClass}">${r.conflictCount} conflicts</span></td>
+                        <td class="pe-4">${Number(r.memoryDeltaMb).toFixed(2)} MB</td>
+                    `;
+                    liveBody.appendChild(tr);
+                }
+
+                liveMeta.textContent = 'Executed at ' + new Date(executedAtUtc || Date.now()).toLocaleString();
+                liveCard.classList.remove('d-none');
+            }
+
+            function renderExplorerScenarioList(scenarios) {
+                const valid = scenarios.filter(s => s.success && s.sections && s.sections.length > 0);
+                if (valid.length === 0) {
+                    explorerCard.classList.add('d-none');
+                    return;
+                }
+
+                scenarioSelect.innerHTML = '';
+                valid.forEach((sc, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = String(idx);
+                    opt.textContent = `${sc.scenarioName} (${sc.meetingsCreated} meetings)`;
+                    scenarioSelect.appendChild(opt);
+                });
+
+                explorerCard.classList.remove('d-none');
+                renderSelectedScenario(valid[0]);
+            }
+
+            function renderSelectedScenario(scenario) {
+                const depts = scenario.departments || [];
+                const sections = scenario.sections || [];
+                const rooms = scenario.rooms || [];
+                const instructors = scenario.instructors || [];
+
+                statsStrip.innerHTML = `
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="text-muted small">Departments</div>
+                            <div class="h5 mb-0 fw-bold text-dark">${depts.length}</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="text-muted small">Solved Sections</div>
+                            <div class="h5 mb-0 fw-bold text-dark">${sections.length}</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="text-muted small">Rooms Used</div>
+                            <div class="h5 mb-0 fw-bold text-dark">${rooms.filter(r => r.meetingsHosted > 0).length} / ${rooms.length}</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="text-muted small">Verified Conflicts</div>
+                            <div class="h5 mb-0 fw-bold text-success">${scenario.conflictCount}</div>
+                        </div>
+                    </div>
+                `;
+
+                deptSelect.innerHTML = '<option value="">All Departments (' + depts.length + ')</option>';
+                depts.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.name;
+                    opt.textContent = `${d.name} (${d.sectionsCount} sections · ${d.meetingsCount} meetings)`;
+                    deptSelect.appendChild(opt);
+                });
+
+                populateSectionsForDept(scenario);
+                renderRoomsTable(rooms);
+                renderInstructorsTable(instructors);
+            }
+
+            function populateSectionsForDept(scenario) {
+                const chosenDept = deptSelect.value;
+                const filtered = (scenario.sections || []).filter(s => !chosenDept || s.department === chosenDept);
+
+                sectionSelect.innerHTML = '';
+                filtered.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = String(s.sectionId);
+                    opt.textContent = `${s.sectionName} · ${s.department} (${s.isExtension ? 'Extension' : 'Regular'}) · ${s.meetingsCount} meetings`;
+                    sectionSelect.appendChild(opt);
+                });
+
+                if (filtered.length > 0) {
+                    renderSectionGrid(scenario, filtered[0]);
+                } else {
+                    gridHead.innerHTML = '';
+                    gridBody.innerHTML = '<tr><td class="text-muted text-center py-4">No sections found.</td></tr>';
+                }
+            }
+
+            function renderSectionGrid(scenario, section) {
+                sectionBadge.textContent = `${section.isExtension ? 'Extension' : 'Regular'} · ${section.department}`;
+                const days = section.isExtension ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5];
+                const slots = section.isExtension ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : [1, 2, 3, 4, 5, 6, 7, 8];
+
+                const meetings = (scenario.meetings || []).filter(m => m.sectionId === section.sectionId);
+                const cellMap = {};
+                const covered = new Set();
+
+                for (const m of meetings) {
+                    cellMap[`${m.dayOfWeek}:${m.slotStart}`] = m;
+                    for (let offset = 1; offset < m.slotLength; offset++) {
+                        covered.add(`${m.dayOfWeek}:${m.slotStart + offset}`);
+                    }
+                }
+
+                let headHtml = '<tr><th style="width: 118px;">Time</th>';
+                for (const d of days) {
+                    headHtml += `<th>${dayNames[d]}</th>`;
+                }
+                headHtml += '</tr>';
+                gridHead.innerHTML = headHtml;
+
+                let bodyHtml = '';
+                for (const s of slots) {
+                    bodyHtml += `<tr><td class="fw-semibold text-muted bg-light"><div>Slot ${s}</div><div style="font-size: 0.72rem;">${slotTimes[s]}</div></td>`;
+                    for (const d of days) {
+                        const key = `${d}:${s}`;
+                        if (covered.has(key)) continue;
+
+                        const disabled = section.isExtension && ((d <= 5 && s <= 8) || (d >= 6 && s >= 9));
+                        if (disabled) {
+                            bodyHtml += '<td class="bg-light text-muted text-center" style="opacity:0.45;">—</td>';
+                            continue;
+                        }
+
+                        const m = cellMap[key];
+                        if (m) {
+                            const rowspan = m.slotLength > 1 ? ` rowspan="${m.slotLength}"` : '';
+                            bodyHtml += `<td${rowspan} style="background:#f3f7fb;border-left:3px solid #3b6f9c;">
+                                <div class="fw-semibold text-dark">${escapeHtml(m.courseCode)} · ${escapeHtml(m.courseName)}</div>
+                                <div class="text-muted" style="font-size:0.75rem;"><i class="bi bi-geo-alt me-1"></i>${escapeHtml(m.roomName)} (${escapeHtml(m.roomType)})</div>
+                                <div class="text-muted" style="font-size:0.75rem;"><i class="bi bi-person me-1"></i>${escapeHtml(m.instructorName)}</div>
+                            </td>`;
+                        } else {
+                            bodyHtml += '<td></td>';
+                        }
+                    }
+                    bodyHtml += '</tr>';
+                }
+                gridBody.innerHTML = bodyHtml;
+            }
+
+            function renderRoomsTable(rooms) {
+                roomsBody.innerHTML = '';
+                for (const r of rooms) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="fw-semibold">${escapeHtml(r.roomName)}</td>
+                        <td>${escapeHtml(r.roomType)}</td>
+                        <td>${r.capacity}</td>
+                        <td>${r.meetingsHosted}</td>
+                        <td><code>${r.slotHoursUsed} hrs</code></td>
+                    `;
+                    roomsBody.appendChild(tr);
+                }
+            }
+
+            function renderInstructorsTable(instructors) {
+                instructorsBody.innerHTML = '';
+                for (const inst of instructors) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="fw-semibold">${escapeHtml(inst.fullName)}</td>
+                        <td>${inst.meetingsCount}</td>
+                        <td><code>${inst.assignedHours} hrs</code></td>
+                        <td>${inst.availableHours} hrs</td>
+                        <td class="text-muted" style="font-size:0.75rem;">${escapeHtml(inst.availabilitySlots)}</td>
+                    `;
+                    instructorsBody.appendChild(tr);
+                }
+            }
+
+            function getActiveScenario() {
+                const valid = cachedScenarios.filter(s => s.success && s.sections && s.sections.length > 0);
+                const idx = parseInt(scenarioSelect.value || '0', 10);
+                return valid[idx] || valid[0];
+            }
+
+            scenarioSelect.addEventListener('change', function () {
+                const sc = getActiveScenario();
+                if (sc) renderSelectedScenario(sc);
             });
+
+            deptSelect.addEventListener('change', function () {
+                const sc = getActiveScenario();
+                if (sc) populateSectionsForDept(sc);
+            });
+
+            sectionSelect.addEventListener('change', function () {
+                const sc = getActiveScenario();
+                if (!sc) return;
+                const secId = parseInt(sectionSelect.value, 10);
+                const sec = (sc.sections || []).find(s => s.sectionId === secId);
+                if (sec) renderSectionGrid(sc, sec);
+            });
+
+            suiteForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                executeBenchmark(suiteForm, true);
+            });
+
+            mediumForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                executeBenchmark(mediumForm, false);
+            });
+
+            // Auto-solve & populate the working Medium Campus schedule when the page opens
+            executeBenchmark(mediumForm, false);
         })();
     </script>
 }

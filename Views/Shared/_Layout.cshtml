@@ -79,10 +79,13 @@
                 <div class="container-fluid px-3 flex items-center justify-between">
 
 
-                    <!-- Sidebar Toggle -->
-                    <button id="sidebarToggle" class="btn btn-link text-dark p-0 me-3">
-                        <i class="bi bi-list fs-4"></i>
-                    </button>
+                    @if (isAuthenticated)
+                    {
+                        <!-- Sidebar Toggle -->
+                        <button id="sidebarToggle" class="btn btn-link text-dark p-0 me-3" aria-label="Toggle sidebar">
+                            <i class="bi bi-list fs-4"></i>
+                        </button>
+                    }
 
                     <!-- Brand -->
                     <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
@@ -194,32 +197,68 @@
                         }
                         else
                         {
-                            <ul class="navbar-nav">
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Institution" asp-action="Register">
-                                        <i class="bi bi-building-add me-1"></i> Sign Up Institution
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="/Account/RegisterInstructor">
-                                        <i class="bi bi-person-plus me-1"></i> Register as Instructor
-                                    </a>
-                                </li>
-                                <li class="nav-item">
+                            <div class="dropdown">
+                                <button class="btn btn-primary btn-sm dropdown-toggle d-inline-flex align-items-center gap-2 px-3" type="button" id="navbarAccountDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle"></i>
+                                    <span>@(string.IsNullOrWhiteSpace(activeInstCode) ? "Sign in" : $"Sign in ({activeInstCode})")</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border mt-2 p-2" aria-labelledby="navbarAccountDropdown" style="min-width: 260px; border-radius: 12px;">
                                     @if (string.IsNullOrWhiteSpace(activeInstCode))
                                     {
-                                        <a class="nav-link" asp-controller="Institution" asp-action="Access">
-                                            <i class="bi bi-box-arrow-in-right me-1"></i> Login
-                                        </a>
+                                        <li>
+                                            <a class="dropdown-item rounded-2 py-2 d-flex align-items-start gap-2" asp-controller="Institution" asp-action="Access">
+                                                <i class="bi bi-box-arrow-in-right text-primary mt-1"></i>
+                                                <div>
+                                                    <div class="fw-semibold text-dark small">Sign in to Institution</div>
+                                                    <div class="text-muted" style="font-size: 0.75rem;">Unlock workspace &amp; role sign-in</div>
+                                                </div>
+                                            </a>
+                                        </li>
                                     }
                                     else
                                     {
-                                        <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">
-                                            <i class="bi bi-box-arrow-in-right me-1"></i> Role Login (@activeInstCode)
-                                        </a>
+                                        <li>
+                                            <a class="dropdown-item rounded-2 py-2 d-flex align-items-start gap-2" asp-area="Identity" asp-page="/Account/Login">
+                                                <i class="bi bi-person-check text-primary mt-1"></i>
+                                                <div>
+                                                    <div class="fw-semibold text-dark small">Role Sign-In (@activeInstCode)</div>
+                                                    <div class="text-muted" style="font-size: 0.75rem;">Continue to @activeInstName</div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 small" asp-controller="Institution" asp-action="Access">
+                                                <i class="bi bi-building-gear text-muted"></i> Switch Institution
+                                            </a>
+                                        </li>
                                     }
-                                </li>
-                            </ul>
+                                    <li><hr class="dropdown-divider my-1" /></li>
+                                    <li>
+                                        <a class="dropdown-item rounded-2 py-2 d-flex align-items-start gap-2" asp-controller="Institution" asp-action="Register">
+                                            <i class="bi bi-building-add text-primary mt-1"></i>
+                                            <div>
+                                                <div class="fw-semibold text-dark small">Sign Up Institution</div>
+                                                <div class="text-muted" style="font-size: 0.75rem;">Create a new campus workspace</div>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item rounded-2 py-2 d-flex align-items-start gap-2" href="/Account/RegisterInstructor">
+                                            <i class="bi bi-person-plus text-primary mt-1"></i>
+                                            <div>
+                                                <div class="fw-semibold text-dark small">Register as Instructor</div>
+                                                <div class="text-muted" style="font-size: 0.75rem;">Request faculty portal access</div>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider my-1" /></li>
+                                    <li>
+                                        <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 small text-primary fw-medium" asp-controller="Demo" asp-action="Guide">
+                                            <i class="bi bi-compass"></i> Interactive Demo Guide
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                         }
                     </div>
                 </div>

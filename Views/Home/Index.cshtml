@@ -7,111 +7,312 @@
 
 @if (!Model.IsAuthenticated)
 {
-    <div class="container">
-        <div class="hero-section text-center">
-            <h1 class="display-4 fw-bold mb-3">Welcome to CSMS</h1>
-            <p class="lead mb-4">The comprehensive platform for academic scheduling, resource management, and conflict resolution.</p>
-            <div class="d-flex justify-content-center gap-3 align-items-center flex-wrap mb-4">
-                <a asp-controller="Institution" asp-action="Access" class="btn btn-light btn-lg px-4 fw-bold text-primary shadow-sm">
-                    <i class="bi bi-box-arrow-in-right me-2"></i> Institution Portal Sign-In
-                </a>
-                <a asp-controller="Institution" asp-action="Register" class="btn btn-outline-light btn-lg px-4 fw-bold shadow-sm">
-                    <i class="bi bi-building-add me-2"></i> Sign Up Institution
-                </a>
-                <div class="dropdown">
-                    <button class="btn btn-outline-light btn-lg px-5 fw-bold dropdown-toggle shadow-sm" type="button" id="demoDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-play-circle-fill me-2"></i> Try Demo Mode
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end p-2 border-0 shadow-lg mt-2" aria-labelledby="demoDropdown" style="min-width: 300px; border-radius: 0.75rem;">
-                        <li class="dropdown-header fw-semibold text-xs text-secondary pb-2">Select a Role to Explore</li>
-                        @foreach (var opt in Model.DemoRoleOptions)
-                        {
+    <div class="container py-2">
+        <!-- Hero Section -->
+        <div class="hero-section text-center mb-5">
+            <div class="mx-auto" style="max-width: 780px;">
+                <h1 class="display-4 fw-bold mb-3">Welcome to CSMS</h1>
+                <p class="lead mb-4">
+                    Multi-tenant academic scheduling, room allocation, and conflict-free timetable generation built for universities and colleges.
+                </p>
+
+                <div class="d-flex justify-content-center gap-3 align-items-center flex-wrap mb-4">
+                    <a asp-controller="Institution" asp-action="Register" class="btn btn-light btn-lg px-4 fw-bold text-primary shadow-sm">
+                        <i class="bi bi-building-add me-2"></i> Sign Up Institution
+                    </a>
+                    <a asp-controller="Institution" asp-action="Access" class="btn btn-outline-light btn-lg px-4 fw-bold shadow-sm">
+                        <i class="bi bi-box-arrow-in-right me-2"></i> Institution Portal Sign-In
+                    </a>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-light btn-lg px-4 fw-bold dropdown-toggle shadow-sm" type="button" id="demoDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-play-circle-fill me-2"></i> Try Demo Mode
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end p-2 border-0 shadow-lg mt-2 text-start" aria-labelledby="demoDropdown" style="min-width: 300px; border-radius: 0.75rem;">
+                            <li class="dropdown-header fw-semibold text-xs text-secondary pb-2">Select a Role to Explore</li>
+                            @foreach (var opt in Model.DemoRoleOptions)
+                            {
+                                <li>
+                                    <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2" href="/Demo?role=@opt.Role">
+                                        <i class="bi @opt.Icon @opt.ColorClass fs-5"></i>
+                                        <div>
+                                            <span class="d-block fw-bold text-dark text-sm">@opt.Title</span>
+                                            <span class="d-block text-muted text-xs">@opt.Subtitle</span>
+                                        </div>
+                                    </a>
+                                </li>
+                            }
+                            <li><hr class="dropdown-divider my-1" /></li>
                             <li>
-                                <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2" href="/Demo?role=@opt.Role">
-                                    <i class="bi @opt.Icon @opt.ColorClass fs-5"></i>
+                                <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 text-primary" href="/Demo/Guide">
+                                    <i class="bi bi-compass fs-5"></i>
                                     <div>
-                                        <span class="d-block fw-bold text-dark text-sm">@opt.Title</span>
-                                        <span class="d-block text-muted text-xs">@opt.Subtitle</span>
+                                        <span class="d-block fw-bold text-sm">Step-by-Step Demo Guide</span>
+                                        <span class="d-block text-muted text-xs">Full workflow walkthrough</span>
                                     </div>
                                 </a>
                             </li>
-                        }
-                        <li><hr class="dropdown-divider my-1" /></li>
-                        <li>
-                            <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 text-primary" href="/Demo/Guide">
-                                <i class="bi bi-compass fs-5"></i>
-                                <div>
-                                    <span class="d-block fw-bold text-sm">Step-by-Step Demo Guide</span>
-                                    <span class="d-block text-muted text-xs">Full workflow walkthrough</span>
-                                </div>
-                            </a>
-                        </li>
-                    </ul>
+                        </ul>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Functional Quick-Access Keys -->
-            <div class="d-flex justify-content-center gap-2 flex-wrap pt-2">
-                <a asp-controller="Schedule" asp-action="Public" class="btn btn-sm btn-light bg-opacity-25 border-0 text-primary fw-semibold px-3 py-2 rounded-pill shadow-sm">
-                    <i class="bi bi-calendar-event me-1"></i> Public Schedule Viewer
-                </a>
-                <a href="/Account/RegisterInstructor" class="btn btn-sm btn-outline-light fw-semibold px-3 py-2 rounded-pill">
-                    <i class="bi bi-person-plus me-1"></i> Register as Instructor
-                </a>
-                <a href="/Demo/Guide" class="btn btn-sm btn-outline-light fw-semibold px-3 py-2 rounded-pill">
-                    <i class="bi bi-compass me-1"></i> Demo Mode Guide
-                </a>
-                <a asp-controller="Home" asp-action="Feature" asp-route-slug="automated-scheduling" class="btn btn-sm btn-outline-light fw-semibold px-3 py-2 rounded-pill">
-                    <i class="bi bi-cpu me-1"></i> How CSP Scheduling Works
-                </a>
-                <a asp-controller="Home" asp-action="Feature" asp-route-slug="role-based-access" class="btn btn-sm btn-outline-light fw-semibold px-3 py-2 rounded-pill">
-                    <i class="bi bi-diagram-3 me-1"></i> Explore All Roles
-                </a>
-            </div>
-        </div>
+                <div class="d-flex justify-content-center gap-2 flex-wrap mb-4">
+                    <span class="sc-hero-metric"><i class="bi bi-layers"></i> Two-Stage Multi-Tenant SaaS</span>
+                    <span class="sc-hero-metric"><i class="bi bi-cpu"></i> Constraint Satisfaction Solver</span>
+                    <span class="sc-hero-metric"><i class="bi bi-people"></i> Six Role-Scoped Workspaces</span>
+                    <span class="sc-hero-metric"><i class="bi bi-grid-3x3-gap"></i> Regular &amp; Extension Grids</span>
+                </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div>
-                <h2 class="h4 fw-bold mb-1">Core Capabilities</h2>
-                <p class="text-muted small mb-0">Select any capability below to explore how it works in ScheduleCentral.</p>
-            </div>
-        </div>
-
-        <div class="row g-4 pb-4 row-cols-1 row-cols-md-3">
-            @foreach (var feat in Model.LandingFeatures)
-            {
-                <div class="col">
-                    <a asp-controller="Home" asp-action="Feature" asp-route-slug="@feat.Slug" class="card h-100 border-0 shadow-sm card-hover feature-link-card">
-                        <div class="card-body text-center p-4 d-flex flex-column">
-                            <div class="mb-3 @feat.ColorClass">
-                                <i class="bi @feat.Icon" style="font-size: 2.75rem;"></i>
-                            </div>
-                            <h3 class="fs-5 fw-bold text-body mb-2">@feat.Title</h3>
-                            <p class="text-muted small flex-grow-1">@feat.Description</p>
-                            <div class="mt-2 small fw-semibold @feat.ColorClass feature-cta">
-                                Learn more <i class="bi bi-arrow-right ms-1"></i>
-                            </div>
-                        </div>
+                <!-- Functional Quick-Access Keys -->
+                <div class="d-flex justify-content-center gap-2 flex-wrap pt-2 border-top border-white border-opacity-25">
+                    <a asp-controller="Schedule" asp-action="Public" class="btn btn-sm btn-light text-primary fw-semibold px-3 py-2 rounded-pill shadow-sm">
+                        <i class="bi bi-calendar-event me-1"></i> Public Schedule Viewer
+                    </a>
+                    <a href="/Account/RegisterInstructor" class="btn btn-sm btn-outline-light fw-semibold px-3 py-2 rounded-pill">
+                        <i class="bi bi-person-plus me-1"></i> Register as Instructor
+                    </a>
+                    <a href="/Demo/Guide" class="btn btn-sm btn-outline-light fw-semibold px-3 py-2 rounded-pill">
+                        <i class="bi bi-compass me-1"></i> Demo Mode Guide
+                    </a>
+                    <a asp-controller="Home" asp-action="Feature" asp-route-slug="automated-scheduling" class="btn btn-sm btn-outline-light fw-semibold px-3 py-2 rounded-pill">
+                        <i class="bi bi-cpu me-1"></i> How CSP Scheduling Works
+                    </a>
+                    <a asp-controller="Home" asp-action="Feature" asp-route-slug="role-based-access" class="btn btn-sm btn-outline-light fw-semibold px-3 py-2 rounded-pill">
+                        <i class="bi bi-diagram-3 me-1"></i> Explore All Roles
                     </a>
                 </div>
-            }
+            </div>
         </div>
 
-        <!-- GitHub Link Section Down Below -->
-        <div class="card border-0 shadow-sm rounded-4 bg-dark text-white mt-2 mb-4">
-            <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle bg-white bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                        <i class="bi bi-github fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="fw-bold fs-5">Open Source on GitHub</div>
-                        <div class="small text-white-50">Explore the ScheduleCentral repository, CSP solver implementation, and documentation.</div>
+        <!-- Desktop SaaS Product Preview & Two-Stage Onboarding -->
+        <div class="sc-saas-section">
+            <div class="row g-4 align-items-stretch">
+                <div class="col-lg-5">
+                    <div class="sc-saas-card sc-card-accent-top p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <h2 class="h4 fw-bold text-dark mb-2">Launch your campus portal in minutes</h2>
+                            <p class="text-muted small mb-4">
+                                Every institution operates inside an isolated workspace with its own departments, rooms, course catalog, and scheduling approvals.
+                            </p>
+
+                            <div class="d-flex flex-column gap-3 mb-4">
+                                <div class="sc-onboarding-step">
+                                    <span class="sc-onboarding-num">1</span>
+                                    <div>
+                                        <div class="fw-semibold text-dark small">Create your institution workspace</div>
+                                        <div class="text-muted" style="font-size: 0.82rem;">Set your campus code, shared workspace passcode, and administrator account.</div>
+                                    </div>
+                                </div>
+                                <div class="sc-onboarding-step">
+                                    <span class="sc-onboarding-num">2</span>
+                                    <div>
+                                        <div class="fw-semibold text-dark small">Coordinate offerings &amp; solve timetables</div>
+                                        <div class="text-muted" style="font-size: 0.82rem;">Department Heads submit offerings while the Program Officer runs CSP scheduling and drag-and-drop tweaks.</div>
+                                    </div>
+                                </div>
+                                <div class="sc-onboarding-step">
+                                    <span class="sc-onboarding-num">3</span>
+                                    <div>
+                                        <div class="fw-semibold text-dark small">Authorize, publish &amp; notify</div>
+                                        <div class="text-muted" style="font-size: 0.82rem;">Top Management reviews drafts and publishes live grids to instructors and students.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                            <a asp-controller="Institution" asp-action="Register" class="btn btn-primary btn-sm px-3">
+                                Get started free
+                            </a>
+                            <a href="/Demo/Guide" class="btn btn-outline-secondary btn-sm px-3">
+                                Interactive walkthrough
+                            </a>
+                        </div>
                     </div>
                 </div>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="https://github.com/mickheas/schedulecentral/" target="_blank" rel="noopener noreferrer" class="btn btn-light fw-bold px-4">
-                        <i class="bi bi-github me-2"></i> View on GitHub
+
+                <div class="col-lg-7">
+                    <div class="sc-preview-window h-100 d-flex flex-column">
+                        <div class="sc-preview-chrome">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="sc-chrome-dots" aria-hidden="true">
+                                    <span></span><span></span><span></span>
+                                </div>
+                                <span class="small fw-semibold text-dark">Schedule Workspace &middot; 2025/2026 Semester I</span>
+                            </div>
+                            <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1 fw-semibold" style="font-size: 0.72rem;">
+                                0 Conflicts &middot; CSP Solved
+                            </span>
+                        </div>
+                        <div class="p-4 flex-grow-1 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-4">
+                                        <div class="p-3 rounded-3 border bg-light-subtle">
+                                            <div class="text-muted" style="font-size: 0.75rem;">Active Workspace</div>
+                                            <div class="fw-bold text-dark">Isolated Tenant</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="p-3 rounded-3 border bg-light-subtle">
+                                            <div class="text-muted" style="font-size: 0.75rem;">Published Grids</div>
+                                            <div class="fw-bold text-primary">REG &amp; EXT</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="p-3 rounded-3 border bg-light-subtle">
+                                            <div class="text-muted" style="font-size: 0.75rem;">Approval State</div>
+                                            <div class="fw-bold text-success">Authorized</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-2 mb-2 text-muted fw-semibold" style="font-size: 0.75rem;">
+                                    <div class="col-2">Slot</div>
+                                    <div class="col-5">Monday</div>
+                                    <div class="col-5">Tuesday</div>
+                                </div>
+                                <div class="row g-2 mb-2 align-items-stretch">
+                                    <div class="col-2 d-flex align-items-center text-muted small fw-semibold">08:30</div>
+                                    <div class="col-5">
+                                        <div class="sc-preview-slot h-100">
+                                            <div class="fw-bold text-dark">CS-301 Algorithms</div>
+                                            <div class="text-muted">Hall B-204 &middot; Dr. Selam</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-5">
+                                        <div class="sc-preview-slot-alt h-100">
+                                            <div class="fw-bold text-dark">SE-305 Software Eng</div>
+                                            <div class="text-muted">Lab C-102 &middot; Sec A</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row g-2 align-items-stretch">
+                                    <div class="col-2 d-flex align-items-center text-muted small fw-semibold">10:30</div>
+                                    <div class="col-5">
+                                        <div class="sc-preview-slot-alt h-100">
+                                            <div class="fw-bold text-dark">CS-304 Operating Systems</div>
+                                            <div class="text-muted">Computer Lab 2 &middot; Sec A</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-5">
+                                        <div class="sc-preview-slot h-100">
+                                            <div class="fw-bold text-dark">MA-202 Linear Algebra</div>
+                                            <div class="text-muted">Lecture Hall 1 &middot; Dr. Dawit</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-3 mt-3 border-top small text-muted">
+                                <span><i class="bi bi-arrows-move text-primary me-1"></i> Drag-and-drop grid editing with instant room &amp; instructor checks</span>
+                                <a asp-controller="Schedule" asp-action="Public" class="text-primary fw-semibold text-decoration-none">
+                                    Open live viewer <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Core Capabilities -->
+        <div class="sc-saas-section">
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+                <div>
+                    <h2 class="h4 fw-bold mb-1">Core Capabilities</h2>
+                    <p class="text-muted small mb-0">Select any capability below to explore how it works in ScheduleCentral.</p>
+                </div>
+                <a asp-controller="Home" asp-action="Feature" asp-route-slug="automated-scheduling" class="small fw-semibold text-primary text-decoration-none">
+                    Explore architecture <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-4 row-cols-1 row-cols-md-3">
+                @foreach (var feat in Model.LandingFeatures)
+                {
+                    <div class="col">
+                        <a asp-controller="Home" asp-action="Feature" asp-route-slug="@feat.Slug" class="card h-100 border rounded-4 card-hover feature-link-card">
+                            <div class="card-body text-center p-4 d-flex flex-column">
+                                <div class="mb-3 @feat.ColorClass">
+                                    <i class="bi @feat.Icon" style="font-size: 2.5rem;"></i>
+                                </div>
+                                <h3 class="fs-5 fw-bold text-body mb-2">@feat.Title</h3>
+                                <p class="text-muted small flex-grow-1">@feat.Description</p>
+                                <div class="mt-2 small fw-semibold text-primary feature-cta">
+                                    Learn more <i class="bi bi-arrow-right ms-1"></i>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Role Portals Showcase -->
+        <div class="sc-saas-section">
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+                <div>
+                    <h2 class="h4 fw-bold mb-1">Dedicated Workspaces for Every Role</h2>
+                    <p class="text-muted small mb-0">Switch into any persona immediately inside the interactive in-memory Demo University sandbox.</p>
+                </div>
+                <a asp-controller="Demo" asp-action="Guide" class="btn btn-outline-primary btn-sm px-3">
+                    <i class="bi bi-compass me-1"></i> Follow 7-Step Guide
+                </a>
+            </div>
+
+            <div class="row g-3 row-cols-1 row-cols-md-2 row-cols-lg-3">
+                @foreach (var opt in Model.DemoRoleOptions)
+                {
+                    <div class="col">
+                        <div class="sc-role-tile d-flex flex-column justify-content-between">
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                                <span class="sc-role-icon">
+                                    <i class="bi @opt.Icon"></i>
+                                </span>
+                                <div>
+                                    <h3 class="h6 fw-bold text-dark mb-1">@opt.Title</h3>
+                                    <p class="small text-muted mb-0">@opt.Subtitle</p>
+                                </div>
+                            </div>
+                            <div class="pt-2 border-top d-flex justify-content-between align-items-center">
+                                <span class="text-muted" style="font-size: 0.78rem;">Role Demo</span>
+                                <a href="/Demo?role=@opt.Role" class="small fw-semibold text-primary text-decoration-none">
+                                    Launch workspace <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Open-Source GitHub Card -->
+        <div class="sc-github-card p-4 p-md-5 mb-4">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-start gap-3 gap-md-4">
+                        <div class="sc-github-badge-icon">
+                            <i class="bi bi-github"></i>
+                        </div>
+                        <div>
+                            <h2 class="h4 fw-bold text-dark mb-1">Open Source on GitHub</h2>
+                            <p class="text-muted small mb-3" style="max-width: 600px;">
+                                Inspect the full <code>ScheduleCentral</code> codebase on GitHub—including multi-tenant EF Core isolation, the Constraint Satisfaction Problem timetable solver, drag-and-drop grid editing, and role-scoped analytics.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="sc-github-chip"><i class="bi bi-code-slash text-primary"></i> ASP.NET Core 8 MVC</span>
+                                <span class="sc-github-chip"><i class="bi bi-database text-primary"></i> EF Core Multi-Tenancy</span>
+                                <span class="sc-github-chip"><i class="bi bi-cpu text-primary"></i> CSP Scheduling Engine</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+                    <a href="https://github.com/mickheas/schedulecentral/" target="_blank" rel="noopener noreferrer" class="btn btn-primary fw-semibold px-4 py-2 shadow-sm">
+                        <i class="bi bi-github me-2"></i> mickheas/schedulecentral <i class="bi bi-box-arrow-up-right ms-1 small"></i>
+                    </a>
+                    <a asp-controller="Demo" asp-action="Guide" class="btn btn-outline-secondary fw-medium px-3 py-2">
+                        Demo Guide
                     </a>
                 </div>
             </div>

@@ -887,3 +887,174 @@ html[data-bs-theme="dark"] .sidebar-divider {
 .sc-meeting[draggable="true"] {
   cursor: grab;
 }
+
+/* Desktop SaaS Landing & GitHub Showcase */
+.sc-saas-section {
+  margin-bottom: 2.75rem;
+}
+
+.sc-saas-card {
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-card);
+  box-shadow: var(--sc-shadow-card);
+}
+
+.sc-hero-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  border-radius: 9999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.sc-preview-window {
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-card);
+  box-shadow: var(--sc-shadow-card);
+  overflow: hidden;
+}
+
+.sc-preview-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.15rem;
+  background-color: var(--sc-surface-tint);
+  border-bottom: 1px solid var(--sc-border);
+}
+
+.sc-chrome-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.sc-chrome-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background-color: #b1cae3;
+}
+
+.sc-chrome-dots span:first-child {
+  background-color: #018ee5;
+}
+
+.sc-preview-slot {
+  background-color: var(--sc-primary-soft);
+  border: 1px solid #c5e2fb;
+  border-left: 3px solid var(--sc-primary);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.78rem;
+}
+
+.sc-preview-slot-alt {
+  background-color: #f4f9ff;
+  border: 1px solid var(--sc-border);
+  border-left: 3px solid var(--sc-sky);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.78rem;
+}
+
+.sc-onboarding-step {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+
+.sc-onboarding-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background-color: var(--sc-primary-soft);
+  border: 1px solid #c5e2fb;
+  color: var(--sc-primary);
+  font-weight: 700;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sc-role-tile {
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-card);
+  padding: 1.25rem;
+  height: 100%;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sc-role-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--sc-sky);
+  box-shadow: var(--sc-shadow-card);
+}
+
+.sc-role-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--sc-primary-soft);
+  color: var(--sc-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.sc-github-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffffff 0%, #eef6fe 100%);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-card);
+  box-shadow: var(--sc-shadow-card);
+}
+
+.sc-github-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--sc-accent-gradient);
+}
+
+.sc-github-badge-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #529eeb 0%, #018ee5 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.65rem;
+  box-shadow: 0 6px 16px rgba(1, 142, 229, 0.22);
+  flex-shrink: 0;
+}
+
+.sc-github-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  color: var(--sc-ink);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.28rem 0.7rem;
+  border-radius: 9999px;
+}

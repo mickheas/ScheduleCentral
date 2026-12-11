@@ -193,4 +193,65 @@
             </div>
         </div>
     </div>
+
+    <!-- Comprehensive Tenant Security & Activity Audit Log -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mt-4" style="border-top: 4px solid @clrCyan !important;">
+        <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="h6 fw-bold mb-0" style="color:@clrIndigo;">System &amp; Security Audit Trail</h2>
+                <div class="text-muted small">Institution-wide authentication, offering, solver, swap, and admin events (latest 100).</div>
+            </div>
+            <form method="get" class="d-flex align-items-center gap-2">
+                <input type="hidden" name="academicYear" value="@Model.AcademicYear" />
+                <input type="hidden" name="semester" value="@Model.Semester" />
+                <select class="form-select form-select-sm" name="auditCategory" onchange="this.form.submit()">
+                    <option value="">All categories</option>
+                    @foreach (var cat in Model.AuditCategories)
+                    {
+                        <option value="@cat" selected="@(string.Equals(Model.AuditCategory, cat, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@cat</option>
+                    }
+                </select>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Timestamp (UTC)</th>
+                        <th>Category / Action</th>
+                        <th>Actor</th>
+                        <th>Summary</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.SystemAuditLogs == null || Model.SystemAuditLogs.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No system audit events recorded yet.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var ev in Model.SystemAuditLogs)
+                        {
+                            <tr>
+                                <td class="ps-4 small text-muted">@ev.TimestampUtc.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td>
+                                    <span class="badge bg-primary-subtle text-primary rounded-pill">@ev.Category</span>
+                                    <div class="small fw-semibold text-dark mt-1">@ev.Action</div>
+                                </td>
+                                <td class="small">
+                                    <div class="fw-medium">@(string.IsNullOrWhiteSpace(ev.ActorEmail) ? "-" : ev.ActorEmail)</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">@ev.ActorRole</div>
+                                </td>
+                                <td class="small">@ev.Summary</td>
+                                <td class="small text-muted">@(string.IsNullOrWhiteSpace(ev.IpAddress) ? "-" : ev.IpAddress)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>

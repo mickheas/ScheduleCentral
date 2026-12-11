@@ -19,6 +19,9 @@ namespace ScheduleCentral.Controllers
         private readonly NotificationService _notifications;
         private readonly ScheduleSubscriptionService _subscriptions;
         private readonly ITenantContext _tenantContext;
+        private readonly IScheduleJobQueue _jobQueue;
+        private readonly IScheduleJobStore _jobStore;
+        private readonly IAuditService _audit;
 
         public ScheduleController(
             ApplicationDbContext context,
@@ -26,7 +29,10 @@ namespace ScheduleCentral.Controllers
             ILogger<ScheduleController> logger,
             NotificationService notifications,
             ScheduleSubscriptionService subscriptions,
-            ITenantContext tenantContext)
+            ITenantContext tenantContext,
+            IScheduleJobQueue jobQueue,
+            IScheduleJobStore jobStore,
+            IAuditService audit)
         {
             _context = context;
             _solver = solver;
@@ -34,6 +40,9 @@ namespace ScheduleCentral.Controllers
             _notifications = notifications;
             _subscriptions = subscriptions;
             _tenantContext = tenantContext;
+            _jobQueue = jobQueue;
+            _jobStore = jobStore;
+            _audit = audit;
         }
 
         [Authorize(Roles = "ProgramOfficer,Admin")]
@@ -68,6 +77,16 @@ namespace ScheduleCentral.Controllers
                 ApprovedPublicationId = approvedPub?.Id,
                 ApprovedAtUtc = approvedPub?.ReviewedAtUtc
             };
+
+            var instId = _tenantContext.CurrentInstitutionId ?? 0;
+            if (instId > 0)
+            {
+                if (TempData.Peek("ActiveSolverJobId") is string rawJobId && Guid.TryParse(rawJobId, out var tempJobId))
+                {
+                    vm.ActiveSolverJob = _jobStore.Get(tempJobId, instId);
+                }
+                vm.ActiveSolverJob ??= _jobStore.GetLatestForTerm(instId, academicYear, semester);
+            }
 
             if (workspacePub != null)
             {
@@ -292,6 +311,7 @@ namespace ScheduleCentral.Controllers
             int? publicationId,
             string? changedByUserId,
             string? changeType,
+            string? auditCategory,
             int page = 1,
             int pageSize = 50)
         {
@@ -309,6 +329,7 @@ namespace ScheduleCentral.Controllers
                 PublicationId = publicationId,
                 ChangedByUserId = changedByUserId,
                 ChangeType = changeType,
+                AuditCategory = auditCategory,
                 Page = page,
                 PageSize = pageSize
             };
@@ -404,7 +425,7 @@ namespace ScheduleCentral.Controllers
 
             var logsEnrichedQuery = from l in _context.ScheduleChangeLogs.AsNoTracking()
                                     where logIds.Contains(l.Id)
-                                    join user in _context.Users.AsNoTracking() on l.ChangedByUserId equals user.Id into userJoin
+                                    join user in _context.Users.AsNoTracking().Where(u => u.InstitutionId == instId) on l.ChangedByUserId equals user.Id into userJoin
                                     from user in userJoin.DefaultIfEmpty()
                                     join meeting in _context.ScheduleMeetings.AsNoTracking() on l.ScheduleMeetingId equals meeting.Id into meetingJoin
                                     from meeting in meetingJoin.DefaultIfEmpty()
@@ -418,7 +439,7 @@ namespace ScheduleCentral.Controllers
                                     from course in courseJoin.DefaultIfEmpty()
                                     join room in _context.Rooms.AsNoTracking() on l.RoomId equals room.Id into roomJoin
                                     from room in roomJoin.DefaultIfEmpty()
-                                    join inst in _context.Users.AsNoTracking() on l.InstructorId equals inst.Id into instJoin
+                                    join inst in _context.Users.AsNoTracking().Where(u => u.InstitutionId == instId) on l.InstructorId equals inst.Id into instJoin
                                     from inst in instJoin.DefaultIfEmpty()
                                     select new
                                     {
@@ -463,6 +484,22 @@ namespace ScheduleCentral.Controllers
                 })
                 .OrderByDescending(x => x.ChangedAtUtc)
                 .ToList();
+
+            vm.AuditCategories = await _context.AuditLogs
+                .AsNoTracking()
+                .Select(a => a.Category)
+                .Distinct()
+                .OrderBy(c => c)
+                .ToListAsync();
+
+            var sysAuditQuery = _context.AuditLogs.AsNoTracking();
+            if (!string.IsNullOrWhiteSpace(auditCategory))
+                sysAuditQuery = sysAuditQuery.Where(a => a.Category == auditCategory);
+
+            vm.SystemAuditLogs = await sysAuditQuery
+                .OrderByDescending(a => a.TimestampUtc)
+                .Take(100)
+                .ToListAsync();
 
             return View(vm);
         }
@@ -633,11 +670,39 @@ namespace ScheduleCentral.Controllers
             return false;
         }
 
+        [HttpGet]
+        [Authorize(Roles = "ProgramOfficer,Admin")]
+        public IActionResult JobStatus(Guid jobId)
+        {
+            var instId = _tenantContext.CurrentInstitutionId ?? 0;
+            if (instId <= 0) return Forbid();
+
+            var job = _jobStore.Get(jobId, instId);
+            if (job == null) return NotFound();
+
+            return Json(new
+            {
+                jobId = job.JobId,
+                status = job.Status.ToString(),
+                message = job.Message,
+                error = job.Error,
+                meetingsCreated = job.MeetingsCreated,
+                assignmentsScheduled = job.AssignmentsScheduled,
+                totalAssignments = job.TotalAssignments,
+                durationMs = Math.Round(job.DurationMs, 1),
+                solverStatus = job.SolverStatus,
+                publicationId = job.PublicationId
+            });
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "ProgramOfficer,Admin")]
         public async Task<IActionResult> Generate()
         {
+            var instId = _tenantContext.CurrentInstitutionId ?? 0;
+            if (instId <= 0) return Forbid();
+
             var (academicYear, semester) = await GetActiveAcademicYearSemesterAsync();
 
             var hasApproved = await _context.SchedulePublications
@@ -663,21 +728,43 @@ namespace ScheduleCentral.Controllers
             }
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var result = await _solver.GenerateAndSaveForActiveTermAsync(userId);
-            if (!result.Success)
+            var userEmail = User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name;
+            var isDemo = _tenantContext.IsDemoMode;
+            string? demoSessionId = isDemo ? HttpContext.Session.Id : null;
+
+            var job = await _jobQueue.EnqueueAsync(
+                instId,
+                academicYear,
+                semester,
+                userId,
+                userEmail,
+                isDemo,
+                demoSessionId);
+
+            await _audit.LogAsync(
+                "Schedule",
+                "ScheduleGenerationQueued",
+                $"Enqueued background schedule generation job {job.JobId} for {academicYear} Sem {semester}.",
+                "ScheduleGenerationJob",
+                job.JobId.ToString());
+
+            TempData["ActiveSolverJobId"] = job.JobId.ToString();
+
+            var wantsJson = string.Equals(Request.Headers["X-Requested-With"], "XMLHttpRequest", StringComparison.OrdinalIgnoreCase)
+                            || (Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase)
+                                && !Request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase));
+
+            if (wantsJson)
             {
-                TempData["Error"] = result.Error ?? "Schedule generation failed.";
-                return RedirectToAction(nameof(Index));
+                return Accepted(new
+                {
+                    jobId = job.JobId,
+                    status = job.Status.ToString(),
+                    statusUrl = Url.Action(nameof(JobStatus), new { jobId = job.JobId })
+                });
             }
 
-            await _notifications.CreateForRolesAsync(
-                new[] { "ProgramOfficer", "Admin" },
-                $"Schedule generated for {academicYear} {semester}",
-                $"Meetings: {result.MeetingsCreated}. Assignments: {result.AssignmentsScheduled}/{result.TotalAssignments}.",
-                Url.Action("Index", "Schedule", null, Request.Scheme),
-                "Schedule");
-
-            TempData["Success"] = $"Schedule generated. Meetings: {result.MeetingsCreated}, Assignments scheduled: {result.AssignmentsScheduled}/{result.TotalAssignments}.";
+            TempData["Success"] = $"Schedule generation started in background (Job {job.JobId.ToString()[..8]}). Status will update automatically.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -801,6 +888,14 @@ namespace ScheduleCentral.Controllers
                 "A draft schedule has been submitted for review.",
                 Url.Action("Review", "ScheduleApproval", new { id = workspace.Id }, Request.Scheme),
                 "Schedule");
+
+            await _audit.LogAsync(
+                "Schedule",
+                "ScheduleSubmitted",
+                $"Submitted schedule publication #{workspace.Id} ({academicYear} Sem {semester}) for approval.",
+                "SchedulePublication",
+                workspace.Id.ToString());
+
             TempData["Success"] = "Schedule submitted to TopManagement for review.";
             return RedirectToAction(nameof(Index));
         }

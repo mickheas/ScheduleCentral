@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Google.OrTools.Sat;
+using Google.OrTools.Util;
 using Microsoft.EntityFrameworkCore;
 using ScheduleCentral.Data;
 using ScheduleCentral.Models;
@@ -37,8 +38,15 @@ namespace ScheduleCentral.Services
             _context = context;
         }
 
-        public async Task<ScheduleRunResult> GenerateAndSaveForActiveTermAsync(string? generatedByUserId = null, CancellationToken cancellationToken = default)
+        public Task<ScheduleRunResult> GenerateAndSaveForActiveTermAsync(string? generatedByUserId = null, CancellationToken cancellationToken = default)
+            => GenerateAndSaveForActiveTermAsync(generatedByUserId, maxSolveSeconds: 15, cancellationToken);
+
+        public async Task<ScheduleRunResult> GenerateAndSaveForActiveTermAsync(
+            string? generatedByUserId,
+            int maxSolveSeconds,
+            CancellationToken cancellationToken = default)
         {
+            var totalSw = System.Diagnostics.Stopwatch.StartNew();
             var (academicYear, semester) = await GetActiveAcademicYearSemesterAsync(cancellationToken);
 
             var termAssignments = await _context.SemesterAssignments
@@ -265,18 +273,44 @@ namespace ScheduleCentral.Services
             };
 
             List<ScheduledMeetingRow> scheduled;
+            string solverStatusStr;
+            double solveDurationMs;
+            var solveSw = System.Diagnostics.Stopwatch.StartNew();
             try
             {
-                scheduled = SolveInternal(solverInput);
+                (scheduled, solverStatusStr) = SolveInternalWithStatus(solverInput, maxSolveSeconds);
+                solveSw.Stop();
+                solveDurationMs = solveSw.Elapsed.TotalMilliseconds;
             }
             catch (Exception ex)
             {
+                solveSw.Stop();
+                totalSw.Stop();
                 return new ScheduleRunResult
                 {
                     AcademicYear = academicYear,
                     Semester = semester,
                     Success = false,
-                    Error = ex.Message
+                    Error = ex.Message,
+                    SolverStatus = "Error",
+                    SolveDurationMs = solveSw.Elapsed.TotalMilliseconds,
+                    TotalDurationMs = totalSw.Elapsed.TotalMilliseconds
+                };
+            }
+
+            if (scheduled.Count == 0 && solverAssignments.Count > 0)
+            {
+                totalSw.Stop();
+                return new ScheduleRunResult
+                {
+                    AcademicYear = academicYear,
+                    Semester = semester,
+                    Success = false,
+                    TotalAssignments = solverAssignments.Count,
+                    Error = $"No feasible schedule found within {maxSolveSeconds}s (solver status: {solverStatusStr}). Check room availability, capacities, and instructor loads.",
+                    SolverStatus = solverStatusStr,
+                    SolveDurationMs = solveDurationMs,
+                    TotalDurationMs = totalSw.Elapsed.TotalMilliseconds
                 };
             }
 
@@ -353,6 +387,7 @@ namespace ScheduleCentral.Services
             }
 
             await _context.SaveChangesAsync(cancellationToken);
+            totalSw.Stop();
 
             return new ScheduleRunResult
             {
@@ -362,26 +397,382 @@ namespace ScheduleCentral.Services
                 MeetingsCreated = scheduled.Count,
                 AssignmentsScheduled = scheduled.Select(s => s.AssignmentId).Distinct().Count(),
                 TotalAssignments = solverAssignments.Count,
-                PublicationId = publication.Id
+                PublicationId = publication.Id,
+                SolverStatus = solverStatusStr,
+                SolveDurationMs = solveDurationMs,
+                TotalDurationMs = totalSw.Elapsed.TotalMilliseconds
             };
         }
 
         public List<ScheduledMeetingRow> Solve(ScheduleSolverInput input)
         {
-            return SolveInternal(input);
+            var (rows, _) = SolveInternalWithStatus(input, 15);
+            return rows;
         }
 
-        private static List<ScheduledMeetingRow> SolveInternal(ScheduleSolverInput input)
+        private static (List<ScheduledMeetingRow> Rows, string SolverStatus) SolveInternalWithStatus(ScheduleSolverInput input, int maxSolveSeconds = 15)
         {
             if (input == null) throw new ArgumentNullException(nameof(input));
             if (input.Assignments == null) throw new ArgumentException("Assignments is required.", nameof(input));
             if (input.Rooms == null) throw new ArgumentException("Rooms is required.", nameof(input));
 
+            // Fast two-stage decomposition: solve exact section/instructor/cumulative-room-pool times first
+            // (eliminating O(rooms) optional interval blowup), then match conflict-free rooms.
+            var decomposedBudget = Math.Max(2, maxSolveSeconds - Math.Min(6, maxSolveSeconds / 4));
+            var decomposed = SolveDecomposedWithStatus(input, decomposedBudget);
+            if (decomposed.Rows.Count > 0)
+                return decomposed;
+
+            if (string.Equals(decomposed.SolverStatus, CpSolverStatus.Infeasible.ToString(), StringComparison.Ordinal))
+                return decomposed;
+
+            // Fallback to full joint CP-SAT model for rare asymmetric cross-type Hall bottlenecks.
+            var remainingBudget = Math.Max(3, maxSolveSeconds / 2);
+            return SolveJointWithStatus(input, remainingBudget);
+        }
+
+        private sealed record DecomposedSessionPlan(
+            SolverAssignment Assignment,
+            int SessionIndex,
+            int Length,
+            string? InstructorId,
+            IntVar StartVar,
+            IReadOnlyList<int> CandidateRoomIds);
+
+        private sealed record FixedIntervalSession(
+            SolverAssignment Assignment,
+            int SessionIndex,
+            int Length,
+            string? InstructorId,
+            int FlatStart,
+            IReadOnlyList<int> CandidateRoomIds);
+
+        private static (List<ScheduledMeetingRow> Rows, string SolverStatus) SolveDecomposedWithStatus(ScheduleSolverInput input, int maxSolveSeconds)
+        {
+            var model = new CpModel();
+            var instructorIntervals = new Dictionary<string, List<IntervalVar>>(StringComparer.OrdinalIgnoreCase);
+            var sectionIntervals = new Dictionary<int, List<IntervalVar>>();
+            var fixedRoomIntervals = new Dictionary<int, List<IntervalVar>>();
+            var poolBuckets = new Dictionary<string, (HashSet<int> RoomSet, List<IntervalVar> Intervals)>();
+            var allSessionIntervals = new List<IntervalVar>();
+
+            var plans = new List<DecomposedSessionPlan>();
+            var availabilityViolationLits = new List<ILiteral>();
+
+            foreach (var a in input.Assignments)
+            {
+                if (a == null) continue;
+
+                var sessionLengths = GetSessionLengths(a);
+                var sessionInstructorIds = GetSessionInstructorIds(a, sessionLengths.Count);
+                var sessionDayVars = new List<IntVar>();
+
+                for (var s = 0; s < sessionLengths.Count; s++)
+                {
+                    var sessionInstructorId = s < sessionInstructorIds.Count ? sessionInstructorIds[s] : a.InstructorId;
+                    var length = sessionLengths[s];
+                    if (length <= 0) throw new InvalidOperationException($"Invalid session length={length} for assignment {a.AssignmentId}.");
+
+                    var candidateStarts = BuildCandidateStarts(a.IsExtension, a.IsArchitecture, length, forbiddenSlots: null);
+                    if (candidateStarts.Count == 0)
+                        throw new InvalidOperationException(
+                            $"No feasible start times for assignment {a.AssignmentId}, session {s}, length {length} (extension={a.IsExtension}).");
+
+                    var startDomain = Domain.FromValues(candidateStarts.Select(v => (long)v).Distinct().ToArray());
+                    var startVar = model.NewIntVarFromDomain(startDomain, $"d_a{a.AssignmentId}_s{s}_start");
+                    var dayVar = model.NewIntVar(1, 7, $"d_a{a.AssignmentId}_s{s}_day");
+
+                    var startChoices = candidateStarts
+                        .Select(v => model.NewBoolVar($"d_a{a.AssignmentId}_s{s}_start_{v}"))
+                        .ToArray();
+
+                    model.Add(LinearExpr.Sum(startChoices) == 1);
+
+                    var startTerms = new LinearExpr[startChoices.Length];
+                    var dayTerms = new LinearExpr[startChoices.Length];
+                    for (var i = 0; i < startChoices.Length; i++)
+                    {
+                        startTerms[i] = startChoices[i] * candidateStarts[i];
+                        DecodeFlatStart(candidateStarts[i], out var dayOfWeek, out _);
+                        dayTerms[i] = startChoices[i] * dayOfWeek;
+                    }
+                    model.Add(startVar == LinearExpr.Sum(startTerms));
+                    model.Add(dayVar == LinearExpr.Sum(dayTerms));
+
+                    var allowed = GetAllowedForInstructor(input.InstructorAllowedSlots, sessionInstructorId);
+                    if (allowed != null && allowed.Count > 0)
+                    {
+                        for (var i = 0; i < candidateStarts.Count; i++)
+                        {
+                            if (!IsAllowedRange(candidateStarts[i], length, allowed))
+                                availabilityViolationLits.Add(startChoices[i]);
+                        }
+                    }
+
+                    sessionDayVars.Add(dayVar);
+
+                    var candidateRoomIds = BuildCandidateRoomIds(a, input.Rooms);
+                    if (candidateRoomIds.Count == 0)
+                        throw new InvalidOperationException($"No candidate rooms for assignment {a.AssignmentId}.");
+
+                    var sessionInterval = model.NewFixedSizeIntervalVar(startVar, length, $"d_a{a.AssignmentId}_s{s}_int");
+                    allSessionIntervals.Add(sessionInterval);
+
+                    if (a.SectionId > 0)
+                        AddInterval(sectionIntervals, a.SectionId, sessionInterval);
+
+                    if (!string.IsNullOrWhiteSpace(sessionInstructorId))
+                        AddInterval(instructorIntervals, sessionInstructorId, sessionInterval);
+
+                    if (candidateRoomIds.Count == 1)
+                    {
+                        AddInterval(fixedRoomIntervals, candidateRoomIds[0], sessionInterval);
+                    }
+                    else
+                    {
+                        var sortedKey = string.Join(",", candidateRoomIds.OrderBy(id => id));
+                        if (!poolBuckets.TryGetValue(sortedKey, out var bucket))
+                        {
+                            bucket = (candidateRoomIds.ToHashSet(), new List<IntervalVar>());
+                            poolBuckets[sortedKey] = bucket;
+                        }
+                        bucket.Intervals.Add(sessionInterval);
+                    }
+
+                    plans.Add(new DecomposedSessionPlan(a, s, length, sessionInstructorId, startVar, candidateRoomIds));
+                }
+
+                AddDifferentDayConstraints(model, a, sessionDayVars);
+            }
+
+            foreach (var kvp in sectionIntervals)
+                model.AddNoOverlap(kvp.Value);
+
+            foreach (var kvp in instructorIntervals)
+                model.AddNoOverlap(kvp.Value);
+
+            foreach (var kvp in fixedRoomIntervals)
+                model.AddNoOverlap(kvp.Value);
+
+            // Include any fixed-room sessions whose fixed room falls inside a pool so pool capacity remains exact.
+            foreach (var bucket in poolBuckets.Values)
+            {
+                var combined = new List<IntervalVar>(bucket.Intervals);
+                foreach (var kvp in fixedRoomIntervals)
+                {
+                    if (bucket.RoomSet.Contains(kvp.Key))
+                        combined.AddRange(kvp.Value);
+                }
+                if (combined.Count > bucket.RoomSet.Count)
+                {
+                    var cum = model.AddCumulative(bucket.RoomSet.Count);
+                    foreach (var iv in combined)
+                        cum.AddDemand(iv, 1);
+                }
+            }
+
+            if (allSessionIntervals.Count > input.Rooms.Count && input.Rooms.Count > 0)
+            {
+                var totalCum = model.AddCumulative(input.Rooms.Count);
+                foreach (var iv in allSessionIntervals)
+                    totalCum.AddDemand(iv, 1);
+            }
+
+            if (availabilityViolationLits.Count > 0)
+                model.Minimize(LinearExpr.Sum(availabilityViolationLits.Select(l => (LinearExpr)l).ToArray()));
+
+            var solver = new CpSolver();
+            var cappedSeconds = Math.Clamp(maxSolveSeconds, 2, 120);
+            solver.StringParameters = $"max_time_in_seconds:{cappedSeconds},num_search_workers:0";
+
+            var status = solver.Solve(model);
+            if (status != CpSolverStatus.Feasible && status != CpSolverStatus.Optimal)
+                return (new List<ScheduledMeetingRow>(), status.ToString());
+
+            var fixedSessions = new List<FixedIntervalSession>(plans.Count);
+            foreach (var p in plans)
+            {
+                fixedSessions.Add(new FixedIntervalSession(
+                    p.Assignment,
+                    p.SessionIndex,
+                    p.Length,
+                    p.InstructorId,
+                    (int)solver.Value(p.StartVar),
+                    p.CandidateRoomIds));
+            }
+
+            var assigned = AssignRoomsToFixedIntervals(fixedSessions);
+            if (assigned == null)
+                return (new List<ScheduledMeetingRow>(), "RoomMatchingRetry");
+
+            return (assigned, status.ToString());
+        }
+
+        private static List<ScheduledMeetingRow>? AssignRoomsToFixedIntervals(List<FixedIntervalSession> sessions)
+        {
+            var assignedRooms = new int[sessions.Count];
+            var occupiedSlotsByRoom = new Dictionary<int, HashSet<int>>();
+
+            // Assign most-constrained sessions first (FixedRoomId -> smaller candidate sets -> earliest start).
+            var orderedIndices = Enumerable.Range(0, sessions.Count)
+                .OrderBy(i => sessions[i].CandidateRoomIds.Count)
+                .ThenBy(i => sessions[i].FlatStart)
+                .ToList();
+
+            var greedyOk = true;
+            foreach (var idx in orderedIndices)
+            {
+                var item = sessions[idx];
+                var chosen = 0;
+
+                foreach (var roomId in item.CandidateRoomIds)
+                {
+                    if (!occupiedSlotsByRoom.TryGetValue(roomId, out var used))
+                    {
+                        used = new HashSet<int>();
+                        occupiedSlotsByRoom[roomId] = used;
+                    }
+
+                    var free = true;
+                    for (var t = item.FlatStart; t < item.FlatStart + item.Length; t++)
+                    {
+                        if (used.Contains(t))
+                        {
+                            free = false;
+                            break;
+                        }
+                    }
+
+                    if (free)
+                    {
+                        for (var t = item.FlatStart; t < item.FlatStart + item.Length; t++)
+                            used.Add(t);
+                        chosen = roomId;
+                        break;
+                    }
+                }
+
+                if (chosen == 0)
+                {
+                    greedyOk = false;
+                    break;
+                }
+
+                assignedRooms[idx] = chosen;
+            }
+
+            if (!greedyOk)
+            {
+                // Exact Stage-2 room graph coloring using fixed start intervals.
+                var roomModel = new CpModel();
+                var roomVars = new Dictionary<int, BoolVar>[sessions.Count];
+                var roomCliques = new Dictionary<(int RoomId, int Slot), List<BoolVar>>();
+
+                for (var i = 0; i < sessions.Count; i++)
+                {
+                    var item = sessions[i];
+                    var dict = new Dictionary<int, BoolVar>(item.CandidateRoomIds.Count);
+                    foreach (var roomId in item.CandidateRoomIds)
+                    {
+                        var bv = roomModel.NewBoolVar($"rm_s{i}_r{roomId}");
+                        dict[roomId] = bv;
+
+                        for (var t = item.FlatStart; t < item.FlatStart + item.Length; t++)
+                        {
+                            var key = (roomId, t);
+                            if (!roomCliques.TryGetValue(key, out var list))
+                            {
+                                list = new List<BoolVar>();
+                                roomCliques[key] = list;
+                            }
+                            list.Add(bv);
+                        }
+                    }
+
+                    roomModel.Add(LinearExpr.Sum(dict.Values.ToArray()) == 1);
+                    roomVars[i] = dict;
+                }
+
+                foreach (var list in roomCliques.Values)
+                {
+                    if (list.Count > 1)
+                        roomModel.Add(LinearExpr.Sum(list.ToArray()) <= 1);
+                }
+
+                var roomSolver = new CpSolver
+                {
+                    StringParameters = "max_time_in_seconds:3,num_search_workers:0"
+                };
+
+                var roomStatus = roomSolver.Solve(roomModel);
+                if (roomStatus != CpSolverStatus.Feasible && roomStatus != CpSolverStatus.Optimal)
+                    return null;
+
+                for (var i = 0; i < sessions.Count; i++)
+                {
+                    assignedRooms[i] = roomVars[i]
+                        .Where(kv => roomSolver.BooleanValue(kv.Value))
+                        .Select(kv => kv.Key)
+                        .First();
+                }
+            }
+
+            var result = new List<ScheduledMeetingRow>(sessions.Count);
+            for (var i = 0; i < sessions.Count; i++)
+            {
+                var item = sessions[i];
+                DecodeFlatStart(item.FlatStart, out var dayOfWeek, out var slotStart);
+                result.Add(new ScheduledMeetingRow
+                {
+                    AssignmentId = item.Assignment.AssignmentId,
+                    SectionId = item.Assignment.SectionId,
+                    CourseId = item.Assignment.CourseId,
+                    InstructorId = item.InstructorId,
+                    RoomId = assignedRooms[i],
+                    SessionIndex = item.SessionIndex,
+                    FlatStart = item.FlatStart,
+                    DayOfWeek = dayOfWeek,
+                    SlotStart = slotStart,
+                    SlotLength = item.Length
+                });
+            }
+
+            return result;
+        }
+
+        private static void AddDifferentDayConstraints(CpModel model, SolverAssignment a, List<IntVar> sessionDayVars)
+        {
+            if (!a.IsArchitecture && sessionDayVars.Count == 2)
+            {
+                model.Add(sessionDayVars[0] != sessionDayVars[1]);
+            }
+            if (a.IsArchitecture && sessionDayVars.Count > 1)
+            {
+                var maxDistinctDays = a.IsExtension ? 7 : 5;
+                if (sessionDayVars.Count <= maxDistinctDays)
+                {
+                    for (var i = 0; i < sessionDayVars.Count; i++)
+                    {
+                        for (var j = i + 1; j < sessionDayVars.Count; j++)
+                            model.Add(sessionDayVars[i] != sessionDayVars[j]);
+                    }
+                }
+                else
+                {
+                    for (var i = 0; i < sessionDayVars.Count - 1; i++)
+                        model.Add(sessionDayVars[i] != sessionDayVars[i + 1]);
+                }
+            }
+        }
+
+        private static (List<ScheduledMeetingRow> Rows, string SolverStatus) SolveJointWithStatus(ScheduleSolverInput input, int maxSolveSeconds)
+        {
             var model = new CpModel();
 
             var instructorIntervals = new Dictionary<string, List<IntervalVar>>(StringComparer.OrdinalIgnoreCase);
             var roomIntervals = new Dictionary<int, List<IntervalVar>>();
             var sectionIntervals = new Dictionary<int, List<IntervalVar>>();
+            var roomPoolIntervals = new Dictionary<string, (int Capacity, List<IntervalVar> Intervals)>();
 
             var decisions = new List<SessionDecision>();
             var availabilityViolationLits = new List<ILiteral>();
@@ -407,7 +798,8 @@ namespace ScheduleCentral.Services
                         throw new InvalidOperationException(
                             $"No feasible start times for assignment {a.AssignmentId}, session {s}, length {length} (extension={a.IsExtension}).");
 
-                    var startVar = model.NewIntVar(TimelineMin, TimelineMax, $"a{a.AssignmentId}_s{s}_start");
+                    var startDomain = Domain.FromValues(candidateStarts.Select(v => (long)v).Distinct().ToArray());
+                    var startVar = model.NewIntVarFromDomain(startDomain, $"a{a.AssignmentId}_s{s}_start");
                     var dayVar = model.NewIntVar(1, 7, $"a{a.AssignmentId}_s{s}_day");
 
                     // Start selection (exactly one candidate start)
@@ -437,8 +829,6 @@ namespace ScheduleCentral.Services
                     }
 
                     // Availability soft constraint: penalize if any slot of the session is outside allowed blocks.
-                    // The allowed set is interpreted as "in campus only in these marked blocks".
-                    // We do NOT make it hard; we minimize violations.
                     {
                         var allowed = GetAllowedForInstructor(input.InstructorAllowedSlots, sessionInstructorId);
                         if (allowed != null && allowed.Count > 0)
@@ -462,6 +852,28 @@ namespace ScheduleCentral.Services
                     if (candidateRoomIds.Count == 0)
                         throw new InvalidOperationException($"No candidate rooms for assignment {a.AssignmentId}.");
 
+                    var sessionInterval = model.NewFixedSizeIntervalVar(
+                        startVar,
+                        length,
+                        $"a{a.AssignmentId}_s{s}_int");
+
+                    if (a.SectionId > 0)
+                        AddInterval(sectionIntervals, a.SectionId, sessionInterval);
+
+                    if (!string.IsNullOrWhiteSpace(sessionInstructorId))
+                        AddInterval(instructorIntervals, sessionInstructorId, sessionInterval);
+
+                    if (candidateRoomIds.Count > 1)
+                    {
+                        var sortedRoomKey = string.Join(",", candidateRoomIds.OrderBy(id => id));
+                        if (!roomPoolIntervals.TryGetValue(sortedRoomKey, out var pool))
+                        {
+                            pool = (candidateRoomIds.Count, new List<IntervalVar>());
+                            roomPoolIntervals[sortedRoomKey] = pool;
+                        }
+                        pool.Intervals.Add(sessionInterval);
+                    }
+
                     var roomPresence = new Dictionary<int, BoolVar>();
                     var roomOptionalIntervals = new Dictionary<int, IntervalVar>();
 
@@ -479,12 +891,6 @@ namespace ScheduleCentral.Services
                         roomOptionalIntervals[roomId] = interval;
 
                         AddInterval(roomIntervals, roomId, interval);
-
-                        if (a.SectionId > 0)
-                            AddInterval(sectionIntervals, a.SectionId, interval);
-
-                        if (!string.IsNullOrWhiteSpace(sessionInstructorId))
-                            AddInterval(instructorIntervals, sessionInstructorId, interval);
                     }
 
                     // Exactly one room selected for this session
@@ -500,29 +906,7 @@ namespace ScheduleCentral.Services
                         roomOptionalIntervals: roomOptionalIntervals));
                 }
 
-                // Session splitting: sessions must be on different days
-                // (applies as given; no extra inference)
-                if (!a.IsArchitecture && sessionDayVars.Count == 2)
-                {
-                    model.Add(sessionDayVars[0] != sessionDayVars[1]);
-                }
-                if (a.IsArchitecture && sessionDayVars.Count > 1)
-                {
-                    var maxDistinctDays = a.IsExtension ? 7 : 5;
-                    if (sessionDayVars.Count <= maxDistinctDays)
-                    {
-                        for (var i = 0; i < sessionDayVars.Count; i++)
-                        {
-                            for (var j = i + 1; j < sessionDayVars.Count; j++)
-                                model.Add(sessionDayVars[i] != sessionDayVars[j]);
-                        }
-                    }
-                    else
-                    {
-                        for (var i = 0; i < sessionDayVars.Count - 1; i++)
-                            model.Add(sessionDayVars[i] != sessionDayVars[i + 1]);
-                    }
-                }
+                AddDifferentDayConstraints(model, a, sessionDayVars);
             }
 
             // No overlap constraints
@@ -535,11 +919,22 @@ namespace ScheduleCentral.Services
             foreach (var kvp in instructorIntervals)
                 model.AddNoOverlap(kvp.Value);
 
+            foreach (var pool in roomPoolIntervals.Values)
+            {
+                if (pool.Intervals.Count > pool.Capacity)
+                {
+                    var cum = model.AddCumulative(pool.Capacity);
+                    foreach (var iv in pool.Intervals)
+                        cum.AddDemand(iv, 1);
+                }
+            }
+
             // Solve
             var solver = new CpSolver();
 
             // Cap runtime so it won't grind indefinitely when constraints are tight.
-            solver.StringParameters = "max_time_in_seconds:10";
+            var cappedSeconds = Math.Clamp(maxSolveSeconds, 2, 120);
+            solver.StringParameters = $"max_time_in_seconds:{cappedSeconds},num_search_workers:0";
 
             // Objective: minimize number of availability violations.
             if (availabilityViolationLits.Count > 0)
@@ -548,7 +943,7 @@ namespace ScheduleCentral.Services
             var status = solver.Solve(model);
 
             if (status != CpSolverStatus.Feasible && status != CpSolverStatus.Optimal)
-                return new List<ScheduledMeetingRow>();
+                return (new List<ScheduledMeetingRow>(), status.ToString());
 
             // Extract scheduled rows
             var result = new List<ScheduledMeetingRow>();
@@ -584,7 +979,7 @@ namespace ScheduleCentral.Services
                 });
             }
 
-            return result;
+            return (result, status.ToString());
         }
 
         private static HashSet<int>? GetAllowedUnion(
@@ -1134,5 +1529,8 @@ namespace ScheduleCentral.Services
         public int AssignmentsScheduled { get; init; }
         public int MeetingsCreated { get; init; }
         public int? PublicationId { get; init; }
+        public string SolverStatus { get; init; } = "";
+        public double SolveDurationMs { get; init; }
+        public double TotalDurationMs { get; init; }
     }
 }

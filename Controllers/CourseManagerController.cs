@@ -34,7 +34,8 @@ namespace ScheduleCentral.Controllers
         // 2. QUALIFICATIONS: Link Instructor to Course
         public async Task<IActionResult> ManageQualifications(int courseId)
         {
-            var course = await _context.Courses.FindAsync(courseId);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var course = await _context.Courses.FirstOrDefaultAsync(c => c.Id == courseId && c.InstitutionId == instId);
             if (course == null) return NotFound();
 
             var qualifications = await _context.InstructorQualifications
@@ -49,7 +50,6 @@ namespace ScheduleCentral.Controllers
                 }).ToListAsync();
 
             // Get all instructors for dropdown
-            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var allInstructors = await _context.Users
                 .Where(u => u.InstitutionId == instId && u.Department != null) // Assuming instructors have a dept
                 .Select(u => new { u.Id, Name = $"{u.FirstName} {u.LastName} ({u.Department})" })

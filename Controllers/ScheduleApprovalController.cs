@@ -14,15 +14,18 @@ namespace ScheduleCentral.Controllers
         private readonly ApplicationDbContext _context;
         private readonly NotificationService _notifications;
         private readonly ScheduleSubscriptionService _subscriptions;
+        private readonly IAuditService _audit;
 
         public ScheduleApprovalController(
             ApplicationDbContext context,
             NotificationService notifications,
-            ScheduleSubscriptionService subscriptions)
+            ScheduleSubscriptionService subscriptions,
+            IAuditService audit)
         {
             _context = context;
             _notifications = notifications;
             _subscriptions = subscriptions;
+            _audit = audit;
         }
 
         [HttpGet]
@@ -154,6 +157,12 @@ namespace ScheduleCentral.Controllers
             }
 
             TempData["Success"] = "Schedule approved and published.";
+            await _audit.LogAsync(
+                "Schedule",
+                "ScheduleApproved",
+                $"Approved and published schedule publication #{pub.Id} ({pub.AcademicYear} Sem {pub.Semester}).",
+                "SchedulePublication",
+                pub.Id.ToString());
             return RedirectToAction(nameof(Index));
         }
 
@@ -186,6 +195,12 @@ namespace ScheduleCentral.Controllers
                 Url.Action("Index", "Schedule", null, Request.Scheme),
                 "Schedule");
             TempData["Success"] = "Schedule rejected. Feedback saved.";
+            await _audit.LogAsync(
+                "Schedule",
+                "ScheduleRejected",
+                $"Rejected schedule publication #{pub.Id} ({pub.AcademicYear} Sem {pub.Semester}). Feedback: {feedback}",
+                "SchedulePublication",
+                pub.Id.ToString());
             return RedirectToAction(nameof(Index));
         }
     }

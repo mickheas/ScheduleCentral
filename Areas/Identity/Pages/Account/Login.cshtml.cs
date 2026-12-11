@@ -27,17 +27,20 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account
         private readonly ILogger<LoginModel> _logger;
         private readonly ITenantContext _tenantContext;
         private readonly ApplicationDbContext _context;
+        private readonly IAuditService _audit;
 
         public LoginModel(
             SignInManager<ApplicationUser> signInManager,
             ILogger<LoginModel> logger,
             ITenantContext tenantContext,
-            ApplicationDbContext context)
+            ApplicationDbContext context,
+            IAuditService audit)
         {
             _signInManager = signInManager;
             _logger = logger;
             _tenantContext = tenantContext;
             _context = context;
+            _audit = audit;
         }
 
         public string ActiveInstitutionCode { get; set; } = "";
@@ -157,6 +160,7 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account
                     var user = await _signInManager.UserManager.FindByEmailAsync(Input.Email);
                     if (user != null && user.InstitutionId != activeInstId)
                     {
+                        await _audit.LogAsync("Security", "CrossTenantSignInBlocked", $"Blocked cross-tenant login attempt for {Input.Email} against workspace {ActiveInstitutionCode}.", "ApplicationUser", user.Id, institutionIdOverride: activeInstId, actorEmailOverride: Input.Email);
                         ModelState.AddModelError(string.Empty, "This account does not belong to the active institution workspace.");
                         return Page();
                     }
@@ -172,6 +176,7 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account
                     var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
                     if (result.Succeeded)
                     {
+                        await _audit.LogAsync("Security", "UserSignedIn", $"User {Input.Email} signed in to {ActiveInstitutionCode}.", "ApplicationUser", user?.Id, institutionIdOverride: activeInstId, actorUserIdOverride: user?.Id, actorEmailOverride: Input.Email);
                         _logger.LogInformation("User logged in.");
                         return LocalRedirect(Url.Content("~/"));
                     }
@@ -181,11 +186,13 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account
                     }
                     if (result.IsLockedOut)
                     {
+                        await _audit.LogAsync("Security", "UserAccountLockedOut", $"Locked out login attempt for {Input.Email}.", "ApplicationUser", user?.Id, institutionIdOverride: activeInstId, actorEmailOverride: Input.Email);
                         _logger.LogWarning("User account locked out.");
                         return RedirectToPage("./Lockout");
                     }
                     else
                     {
+                        await _audit.LogAsync("Security", "UserSignInFailed", $"Failed password login attempt for {Input.Email}.", "ApplicationUser", user?.Id, institutionIdOverride: activeInstId, actorEmailOverride: Input.Email);
                         ModelState.AddModelError(string.Empty, "Invalid login attempt.");
                         return Page();
                     }

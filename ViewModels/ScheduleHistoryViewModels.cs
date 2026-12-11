@@ -101,5 +101,9 @@ namespace ScheduleCentral.Models.ViewModels
         public int TotalCount { get; set; }
 
         public List<ScheduleAuditLogItem> Logs { get; set; } = new();
+
+        public string? AuditCategory { get; set; }
+        public List<string> AuditCategories { get; set; } = new();
+        public List<AuditLog> SystemAuditLogs { get; set; } = new();
     }
 }

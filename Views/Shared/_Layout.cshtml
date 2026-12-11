@@ -36,7 +36,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="@(useMobileViewport ? "width=device-width, initial-scale=1.0" : "width=1200, initial-scale=0.35, maximum-scale=2.0")" />
-    <title>@ViewData["Title"] - SC ScheduleCentral</title>
+    <title>@ViewData["Title"] - ScheduleCentral</title>
 
     <!-- Bootstrap 5 CSS -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -67,7 +67,7 @@
             <div class="warning-card">
                 <div class="warning-icon"><i class="bi bi-laptop"></i></div>
                 <h4 class="fw-bold mb-2">Desktop Recommended</h4>
-                <p class="text-muted small mb-3">SC - ScheduleCentral is optimized for desktop screens to properly view full timetable matrices and planning boards.</p>
+                <p class="text-muted small mb-3">ScheduleCentral is optimized for desktop screens to properly view full timetable matrices and planning boards.</p>
                 <button type="button" id="btnDismissMobileWarning" class="btn btn-primary btn-sm w-100">Continue Anyway</button>
             </div>
         </div>
@@ -462,8 +462,13 @@
     @if (!hideNav)
     {
         <footer class="border-top footer mt-auto py-1 small position-relative bg-white">
-            <div class="container-fluid px-4">
-                &copy; 2026 - SC - ScheduleCentral - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="container-fluid px-4 d-flex justify-content-between align-items-center">
+                <div>
+                    &copy; 2026 ScheduleCentral &middot; <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                </div>
+                <a href="https://github.com/mickheas/schedulecentral/" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="text-muted opacity-50 text-decoration-none">
+                    <i class="bi bi-github"></i>
+                </a>
             </div>
         </footer>
     }

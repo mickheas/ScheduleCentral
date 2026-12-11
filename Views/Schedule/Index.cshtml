@@ -26,6 +26,33 @@
                 </div>
                 <div class="card-body p-4">
                     <div class="mb-4">
+                        @if (Model.ActiveSolverJob != null)
+                        {
+                            var job = Model.ActiveSolverJob;
+                            var isRunning = job.Status == ScheduleCentral.Models.ScheduleJobStatus.Queued || job.Status == ScheduleCentral.Models.ScheduleJobStatus.Running;
+                            var alertClass = job.Status == ScheduleCentral.Models.ScheduleJobStatus.Failed
+                                ? "alert-danger"
+                                : isRunning ? "alert-info" : "alert-success";
+                            <div id="solverJobBanner"
+                                 class="alert @alertClass border-0 shadow-sm mb-3 d-flex align-items-center justify-content-between gap-2"
+                                 data-job-id="@job.JobId"
+                                 data-job-status="@job.Status"
+                                 data-status-url="@Url.Action("JobStatus", "Schedule", new { jobId = job.JobId })">
+                                <div class="d-flex align-items-center gap-2 small">
+                                    @if (isRunning)
+                                    {
+                                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                    }
+                                    <div>
+                                        <strong>Background Solver (@job.Status):</strong>
+                                        <span id="solverJobMessage">@job.Message</span>
+                                    </div>
+                                </div>
+                                <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">
+                                    @job.JobId.ToString()[..8]
+                                </span>
+                            </div>
+                        }
                         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
                             <div>
                                 <div class="fw-bold">Workspace Status</div>
@@ -240,3 +267,30 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const banner = document.getElementById('solverJobBanner');
+            if (!banner) return;
+            const status = banner.getAttribute('data-job-status');
+            if (status !== 'Queued' && status !== 'Running') return;
+            const statusUrl = banner.getAttribute('data-status-url');
+            const msgEl = document.getElementById('solverJobMessage');
+            if (!statusUrl) return;
+
+            const timer = setInterval(async () => {
+                try {
+                    const res = await fetch(statusUrl, { headers: { 'Accept': 'application/json' } });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (msgEl && data.message) msgEl.textContent = data.message;
+                    if (data.status === 'Succeeded' || data.status === 'Failed') {
+                        clearInterval(timer);
+                        window.location.reload();
+                    }
+                } catch {}
+            }, 1000);
+        })();
+    </script>
+}

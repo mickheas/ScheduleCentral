@@ -194,6 +194,9 @@ namespace ScheduleCentral.Data
                     .HasForeignKey(u => u.InstitutionId)
                     .OnDelete(DeleteBehavior.Restrict);
 
+                builder.Entity<AuditLog>()
+                    .HasIndex(a => new { a.InstitutionId, a.TimestampUtc });
+
                 ApplyTenantFilters(builder);
         }
 
@@ -223,6 +226,7 @@ namespace ScheduleCentral.Data
             builder.Entity<SectionRoomRequirement>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
             builder.Entity<YearLevel>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
             builder.Entity<YearBatch>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<AuditLog>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
         }
 
         private void StampTenantOnAddedEntities()
@@ -282,5 +286,6 @@ namespace ScheduleCentral.Data
         public DbSet<SectionRoomRequirement> SectionRoomRequirements { get; set; }
         public DbSet<YearLevel> YearLevels { get; set; }
         public DbSet<YearBatch> YearBatches { get; set; }
+        public DbSet<AuditLog> AuditLogs { get; set; }
     }
 }

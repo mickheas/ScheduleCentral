@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ScheduleCentral.Data;
 using ScheduleCentral.Models;
+using ScheduleCentral.Services;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -15,6 +16,7 @@ namespace ScheduleCentral.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ITenantContext _tenantContext;
 
         private static readonly string[] SharedDepartmentVisibilityGroup = new[]
         {
@@ -34,10 +36,11 @@ namespace ScheduleCentral.Controllers
             return new[] { dept, "Common" };
         }
 
-        public CourseCatalogController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public CourseCatalogController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, ITenantContext tenantContext)
         {
             _context = context;
             _userManager = userManager;
+            _tenantContext = tenantContext;
         }
 
         private async Task<string?> GetDepartmentNameAsync()
@@ -125,7 +128,8 @@ namespace ScheduleCentral.Controllers
             var deptName = await GetDepartmentNameAsync();
             if (deptName == null) return Forbid();
 
-            var course = await _context.Courses.FindAsync(id);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var course = await _context.Courses.FirstOrDefaultAsync(c => c.Id == id && c.InstitutionId == instId);
             if (course == null || course.Department != deptName) return NotFound();
 
             ViewBag.DepartmentName = deptName;
@@ -139,7 +143,8 @@ namespace ScheduleCentral.Controllers
             var deptName = await GetDepartmentNameAsync();
             if (deptName == null) return Forbid();
 
-            var course = await _context.Courses.FindAsync(id);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var course = await _context.Courses.FirstOrDefaultAsync(c => c.Id == id && c.InstitutionId == instId);
             if (course == null || course.Department != deptName) return NotFound();
 
             ModelState.Remove(nameof(Course.Department));

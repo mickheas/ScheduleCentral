@@ -2,6 +2,7 @@
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "View Schedule";
+    ViewData["MobileViewport"] = true;
     
     // Custom Palette
     var clrIndigo = "#3b6f9c"; // Primary
@@ -17,7 +18,7 @@
     <link rel="stylesheet" href="~/css/schedule-print.css" asp-append-version="true" />
 }
 
-<div class="container-fluid px-4 py-3">
+<div class="container-fluid px-2 px-md-4 py-3">
     
     <div class="print-header">
         <h1 style="color: @clrIndigo; margin: 0;">Schedule Report</h1>
@@ -171,6 +172,7 @@
                     <h6 class="mb-0 fw-bold" style="color: @clrIndigo;"><i class="bi bi-list-stars me-2"></i>Course Summary</h6>
                 </div>
                 <div class="card-body p-0">
+                    <div class="table-responsive">
                     <table class="table table-hover mb-0">
                         <thead style="background-color: @lightBg;">
                             <tr>
@@ -195,6 +197,7 @@
                             }
                         </tbody>
                     </table>
+                    </div>
                 </div>
            
 

@@ -51,14 +51,18 @@ namespace ScheduleCentral.Controllers
         private readonly InstructorService _instructorService;
         private readonly ILogger<CourseOfferingController> _logger;
         private readonly NotificationService _notifications;
+        private readonly ITenantContext _tenantContext;
+        private readonly IAuditService _audit;
 
-        public CourseOfferingController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, InstructorService instructorService, ILogger<CourseOfferingController> logger, NotificationService notifications)
+        public CourseOfferingController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, InstructorService instructorService, ILogger<CourseOfferingController> logger, NotificationService notifications, ITenantContext tenantContext, IAuditService audit)
         {
             _context = context;
             _userManager = userManager;
             _instructorService = instructorService;
             _logger = logger;
             _notifications = notifications;
+            _tenantContext = tenantContext;
+            _audit = audit;
         }
 
         public class UpdateBatchSettingsRequest
@@ -523,7 +527,8 @@ namespace ScheduleCentral.Controllers
         [HttpPost]
         public async Task<IActionResult> AddBatch(int offeringId, int yearLevel, string semester, string? batchName = null)
         {
-            var offering = await _context.CourseOfferings.FindAsync(offeringId);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var offering = await _context.CourseOfferings.FirstOrDefaultAsync(o => o.Id == offeringId && o.InstitutionId == instId);
             if (offering == null) return NotFound("Offering not found");
 
             if (IsOfferingLocked(offering.Status))
@@ -849,7 +854,8 @@ namespace ScheduleCentral.Controllers
         [Authorize(Roles = "Department,Admin")]
         public async Task<IActionResult> Feedback(int offeringId)
         {
-            var offering = await _context.CourseOfferings.FindAsync(offeringId);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var offering = await _context.CourseOfferings.FirstOrDefaultAsync(o => o.Id == offeringId && o.InstitutionId == instId);
             if (offering == null) return NotFound();
 
             if (offering.Status != OfferingStatus.Rejected || string.IsNullOrWhiteSpace(offering.RejectionReason))
@@ -873,7 +879,8 @@ namespace ScheduleCentral.Controllers
         [Authorize(Roles = "Department,Admin")]
         public async Task<IActionResult> AcknowledgeFeedback(int offeringId)
         {
-            var offering = await _context.CourseOfferings.FindAsync(offeringId);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var offering = await _context.CourseOfferings.FirstOrDefaultAsync(o => o.Id == offeringId && o.InstitutionId == instId);
             if (offering == null) return NotFound();
 
             // Move from Rejected → Draft (editable) but keep the reason visible
@@ -938,7 +945,8 @@ namespace ScheduleCentral.Controllers
             if (duplicateExists)
                 return BadRequest(new { error = "This course is already booked for the selected batch." });
 
-            var course = await _context.Courses.FindAsync(dto.CourseId);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var course = await _context.Courses.FirstOrDefaultAsync(c => c.Id == dto.CourseId && c.InstitutionId == instId);
             if (course == null) return NotFound(new { error = "Course not found" });
 
             var multiplier = batch.SectionCount > 0 ? batch.SectionCount : 1;
@@ -1128,7 +1136,8 @@ namespace ScheduleCentral.Controllers
             var resolvedOfferingId = offeringId > 0 ? offeringId : (id ?? 0);
             if (resolvedOfferingId <= 0) return BadRequest("Missing offeringId.");
 
-            var offering = await _context.CourseOfferings.FindAsync(resolvedOfferingId);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var offering = await _context.CourseOfferings.FirstOrDefaultAsync(o => o.Id == resolvedOfferingId && o.InstitutionId == instId);
             if (offering == null) return NotFound();
 
             var user = await _userManager.GetUserAsync(User);
@@ -1164,6 +1173,8 @@ namespace ScheduleCentral.Controllers
                 $"{offering.Department} submitted an offering for {offering.AcademicYear} {offering.Semester}.",
                 Url.Action("Index1", "ProgramOfficer", new { academicYear = offering.AcademicYear, semester = offering.Semester }, Request.Scheme),
                 "Offering");
+
+            await _audit.LogAsync("Offering", "OfferingSubmitted", $"Submitted offering #{offering.Id} ({offering.Department}, {offering.AcademicYear} Sem {offering.Semester}).", "CourseOffering", offering.Id.ToString());
 
             return RedirectToAction(nameof(Index));
         }

@@ -15,15 +15,18 @@ namespace ScheduleCentral.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ITenantContext _tenantContext;
+        private readonly IAuditService _audit;
 
         public PlatformController(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
-            ITenantContext tenantContext)
+            ITenantContext tenantContext,
+            IAuditService audit)
         {
             _context = context;
             _userManager = userManager;
             _tenantContext = tenantContext;
+            _audit = audit;
         }
 
         private async Task<bool> IsPlatformSuperAdminAsync()
@@ -104,6 +107,14 @@ namespace ScheduleCentral.Controllers
 
             inst.IsActive = !inst.IsActive;
             await _context.SaveChangesAsync();
+
+            await _audit.LogAsync(
+                "Platform",
+                inst.IsActive ? "TenantActivated" : "TenantDeactivated",
+                $"Platform SuperAdmin set institution {inst.Name} ({inst.Code}) status to {(inst.IsActive ? "Active" : "Inactive")}.",
+                "Institution",
+                inst.Id.ToString(),
+                institutionIdOverride: inst.Id);
 
             TempData["Success"] = $"{inst.Name} ({inst.Code}) is now {(inst.IsActive ? "Active" : "Inactive")}.";
             return RedirectToAction(nameof(Tenants));

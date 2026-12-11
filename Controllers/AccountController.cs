@@ -18,19 +18,22 @@ namespace ScheduleCentral.Controllers
         private readonly IEmailSender _emailSender;
         private readonly NotificationService _notifications;
         private readonly ITenantContext _tenantContext;
+        private readonly IAuditService _audit;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
             ILogger<AccountController> logger,
             IEmailSender emailSender,
             NotificationService notifications,
-            ITenantContext tenantContext)
+            ITenantContext tenantContext,
+            IAuditService audit)
         {
             _userManager = userManager;
             _logger = logger;
             _emailSender = emailSender;
             _notifications = notifications;
             _tenantContext = tenantContext;
+            _audit = audit;
         }
 
         // GET: /Account/RegisterInstructor
@@ -93,6 +96,17 @@ namespace ScheduleCentral.Controllers
 
                     // Add user to the "Instructor" role
                     await _userManager.AddToRoleAsync(user, "Instructor");
+
+                    await _audit.LogAsync(
+                        "Security",
+                        "InstructorRegistered",
+                        $"Self-registered instructor {user.FirstName} {user.LastName} ({user.Email}) queued for approval.",
+                        "ApplicationUser",
+                        user.Id,
+                        institutionIdOverride: instId.Value,
+                        actorUserIdOverride: user.Id,
+                        actorEmailOverride: user.Email,
+                        actorRoleOverride: "Instructor");
 
                     await _notifications.CreateForRolesAsync(
                         new[] { "ProgramOfficer", "Admin" },

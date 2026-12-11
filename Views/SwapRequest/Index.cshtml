@@ -2,13 +2,14 @@
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Swap Requests";
+    ViewData["MobileViewport"] = true;
 
     var clrIndigo = "#3b6f9c";
     var clrAmber = "#f59e0b";
     var lightBg = "#f8fafc";
 }
 
-<div class="container-fluid px-4 py-4">
+<div class="container-fluid px-2 px-md-4 py-3 py-md-4">
     <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
         <div>
             <h1 class="h4 mb-1 fw-bold" style="color:@clrIndigo;">Swap Requests</h1>

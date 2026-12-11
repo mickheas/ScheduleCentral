@@ -337,7 +337,7 @@ namespace ScheduleCentral.Migrations
                             Id = "b1f8e5d0-8b1e-45a7-86f2-8c9a6d0c73e0",
                             AccessFailedCount = 0,
                             AvailableHours = 12,
-                            ConcurrencyStamp = "bfc597ee-cc81-45f1-9a06-15550d71050f",
+                            ConcurrencyStamp = "8fbead72-dedc-44f5-917e-4fea224cce7e",
                             Email = "mikyasabebe76@gmail.com",
                             EmailConfirmed = true,
                             FirstName = "Mikyas",
@@ -348,12 +348,79 @@ namespace ScheduleCentral.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "MIKYASABEBE76@GMAIL.COM",
                             NormalizedUserName = "MIKYASABEBE76@GMAIL.COM",
-                            PasswordHash = "AQAAAAIAAYagAAAAEJPsOhCmAJEhuQ469bFNhrH4Aap+OMaotRxXlrjV14L35gsw19L3BD1uqjrG6xo/bQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELjTXrMUWuqw54ONuYAuaj782vuTp/TUR87Jx3oaBXkYsAZg2PX7y2jBfRelTGn8UQ==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
                             TwoFactorEnabled = false,
                             UserName = "mikyasabebe76@gmail.com"
                         });
+                });
+
+            modelBuilder.Entity("ScheduleCentral.Models.AuditLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(96)
+                        .HasColumnType("character varying(96)");
+
+                    b.Property<string>("ActorEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ActorName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("ActorRole")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("ActorUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("DetailsJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("EntityId")
+                        .HasMaxLength(96)
+                        .HasColumnType("character varying(96)");
+
+                    b.Property<string>("EntityType")
+                        .HasMaxLength(96)
+                        .HasColumnType("character varying(96)");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)");
+
+                    b.Property<DateTime>("TimestampUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId", "TimestampUtc");
+
+                    b.ToTable("AuditLogs");
                 });
 
             modelBuilder.Entity("ScheduleCentral.Models.Batch", b =>

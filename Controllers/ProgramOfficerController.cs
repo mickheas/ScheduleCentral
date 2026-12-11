@@ -85,14 +85,16 @@ namespace ScheduleCentral.Controllers
         private readonly ILogger<ProgramOfficerController> _logger;
         private readonly NotificationService _notifications;
         private readonly ITenantContext _tenantContext;
+        private readonly IAuditService _audit;
 
-        public ProgramOfficerController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, ILogger<ProgramOfficerController> logger, NotificationService notifications, ITenantContext tenantContext)
+        public ProgramOfficerController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, ILogger<ProgramOfficerController> logger, NotificationService notifications, ITenantContext tenantContext, IAuditService audit)
         {
             _context = context;
             _userManager = userManager;
             _logger = logger;
             _notifications = notifications;
             _tenantContext = tenantContext;
+            _audit = audit;
         }
 
         public IActionResult Index()
@@ -179,7 +181,8 @@ namespace ScheduleCentral.Controllers
         [HttpPost]
         public async Task<IActionResult> SetActiveSemester(int id)
         {
-            var period = await _context.AcademicPeriods.FindAsync(id);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var period = await _context.AcademicPeriods.FirstOrDefaultAsync(p => p.Id == id && p.InstitutionId == instId);
             if (period == null) return NotFound();
             var actives = await _context.AcademicPeriods.Where(p => p.IsActive).ToListAsync();
             foreach (var p in actives)
@@ -505,6 +508,7 @@ namespace ScheduleCentral.Controllers
             }
 
             TempData["Success"] = "Instructor approved.";
+            await _audit.LogAsync("Security", "InstructorApproved", $"Approved instructor account {user.Email}.", "ApplicationUser", user.Id);
             return RedirectToAction(nameof(Instructors));
         }
 
@@ -1255,7 +1259,8 @@ namespace ScheduleCentral.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Approve(int offeringId)
         {
-            var offering = await _context.CourseOfferings.FindAsync(offeringId);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var offering = await _context.CourseOfferings.FirstOrDefaultAsync(o => o.Id == offeringId && o.InstitutionId == instId);
             if (offering == null) return NotFound();
             if (offering.Status != OfferingStatus.Submitted)
                 return BadRequest("Only submitted offerings can be approved.");
@@ -1277,7 +1282,8 @@ namespace ScheduleCentral.Controllers
 
                 await tx.CommitAsync();
 
-                var instId = _tenantContext.CurrentInstitutionId ?? -1;
+                await _audit.LogAsync("Offering", "OfferingApproved", $"Approved offering #{offering.Id} ({offering.Department}, {offering.AcademicYear} Sem {offering.Semester}).", "CourseOffering", offering.Id.ToString());
+
                 var deptUsers = await _userManager.GetUsersInRoleAsync("Department");
                 var deptUserIds = deptUsers
                     .Where(u => u.InstitutionId == instId
@@ -1822,7 +1828,8 @@ namespace ScheduleCentral.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reject(int offeringId, string reason)
         {
-            var offering = await _context.CourseOfferings.FindAsync(offeringId);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var offering = await _context.CourseOfferings.FirstOrDefaultAsync(o => o.Id == offeringId && o.InstitutionId == instId);
             if (offering == null) return NotFound();
             if (offering.Status != OfferingStatus.Submitted)
                 return BadRequest("Only submitted offerings can be rejected.");
@@ -1834,7 +1841,8 @@ namespace ScheduleCentral.Controllers
             offering.RejectionReason = reason;
             await _context.SaveChangesAsync();
 
-            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            await _audit.LogAsync("Offering", "OfferingRejected", $"Rejected offering #{offering.Id} ({offering.Department}). Reason: {reason}", "CourseOffering", offering.Id.ToString());
+
             var deptUsers = await _userManager.GetUsersInRoleAsync("Department");
             var deptUserIds = deptUsers
                 .Where(u => u.InstitutionId == instId
@@ -1873,7 +1881,8 @@ namespace ScheduleCentral.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditCourse(int id, string code, string name, int creditHours, int lectureHours, int labHours)
         {
-            var course = await _context.Courses.FindAsync(id);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var course = await _context.Courses.FirstOrDefaultAsync(c => c.Id == id && c.InstitutionId == instId);
             if (course == null) return NotFound();
 
             code = (code ?? "").Trim();
@@ -1907,7 +1916,8 @@ namespace ScheduleCentral.Controllers
         [HttpPost]
         public async Task<IActionResult> EditRoom(int id, string name, int capacity, int roomTypeId)
         {
-            var room = await _context.Rooms.FindAsync(id);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var room = await _context.Rooms.FirstOrDefaultAsync(r => r.Id == id && r.InstitutionId == instId);
             if (room == null) return NotFound();
 
             room.Name = name;
@@ -1921,7 +1931,8 @@ namespace ScheduleCentral.Controllers
         [HttpPost]
         public async Task<IActionResult> EditRoomType(int id, string name, string? description)
         {
-            var type = await _context.RoomTypes.FindAsync(id);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var type = await _context.RoomTypes.FirstOrDefaultAsync(t => t.Id == id && t.InstitutionId == instId);
             if (type == null) return NotFound();
 
             type.Name = name;

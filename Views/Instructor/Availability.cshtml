@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "My Availability";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["MobileViewport"] = true;
 
     var allowed = ScheduleCentral.Controllers.InstructorController.GetAllowedSlots().ToList();
 
@@ -83,6 +84,7 @@
 @{
     ViewData["Title"] = "My Availability";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["MobileViewport"] = true;
 
     var days = new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
     var periods = new[] { "AM", "PM", "Night" };

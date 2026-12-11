@@ -18,6 +18,7 @@ namespace ScheduleCentral.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IPasswordHasher<Institution> _institutionHasher;
         private readonly ITenantContext _tenantContext;
+        private readonly IAuditService _audit;
         private readonly ILogger<InstitutionController> _logger;
 
         public InstitutionController(
@@ -26,6 +27,7 @@ namespace ScheduleCentral.Controllers
             SignInManager<ApplicationUser> signInManager,
             IPasswordHasher<Institution> institutionHasher,
             ITenantContext tenantContext,
+            IAuditService audit,
             ILogger<InstitutionController> logger)
         {
             _context = context;
@@ -33,6 +35,7 @@ namespace ScheduleCentral.Controllers
             _signInManager = signInManager;
             _institutionHasher = institutionHasher;
             _tenantContext = tenantContext;
+            _audit = audit;
             _logger = logger;
         }
 
@@ -83,6 +86,7 @@ namespace ScheduleCentral.Controllers
             var verify = _institutionHasher.VerifyHashedPassword(institution, institution.WorkspacePasscodeHash, model.Passcode ?? "");
             if (verify == PasswordVerificationResult.Failed)
             {
+                await _audit.LogAsync("Security", "WorkspaceAccessDenied", $"Failed workspace passcode attempt for {institution.Code}.", "Institution", institution.Id.ToString(), institutionIdOverride: institution.Id);
                 ModelState.AddModelError(string.Empty, "Invalid institution code or workspace passcode.");
                 return View(model);
             }
@@ -97,6 +101,7 @@ namespace ScheduleCentral.Controllers
             }
 
             _tenantContext.SetWorkspaceSession(institution);
+            await _audit.LogAsync("Institution", "WorkspaceUnlocked", $"Unlocked Stage-1 workspace for {institution.Name} ({institution.Code}).", "Institution", institution.Id.ToString(), institutionIdOverride: institution.Id);
             TempData["Success"] = $"Workspace unlocked for {institution.Name} ({institution.Code}). Continue to Stage 2 to sign in with your role account.";
 
             if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
@@ -210,6 +215,7 @@ namespace ScheduleCentral.Controllers
             }
 
             _tenantContext.SetWorkspaceSession(institution);
+            await _audit.LogAsync("Institution", "InstitutionRegistered", $"Registered new institution {institution.Name} ({institution.Code}) with admin {adminEmail}.", "Institution", institution.Id.ToString(), institutionIdOverride: institution.Id, actorUserIdOverride: adminUser.Id, actorEmailOverride: adminEmail, actorRoleOverride: "Admin");
             _logger.LogInformation("Registered new SaaS institution {Code} ({Name})", institution.Code, institution.Name);
 
             TempData["Success"] = $"Institution '{institution.Name}' ({institution.Code}) is now active! Stage 1 workspace is unlocked — sign in below as {adminEmail} to configure your users and departments.";
@@ -220,9 +226,17 @@ namespace ScheduleCentral.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ExitWorkspace(string? returnUrl = null)
         {
+            var prevInstId = _tenantContext.CurrentInstitutionId;
+            var prevCode = _tenantContext.CurrentInstitutionCode;
+
             if (User?.Identity?.IsAuthenticated == true)
             {
                 await _signInManager.SignOutAsync();
+            }
+
+            if (prevInstId.HasValue)
+            {
+                await _audit.LogAsync("Institution", "WorkspaceExited", $"Exited institution workspace ({prevCode}).", "Institution", prevInstId.Value.ToString(), institutionIdOverride: prevInstId.Value);
             }
 
             _tenantContext.ClearWorkspaceSession();

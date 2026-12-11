@@ -143,14 +143,16 @@ namespace ScheduleCentral.Controllers
         private readonly ApplicationDbContext _context;
         private readonly ILogger<AdminController> _logger;
         private readonly ITenantContext _tenantContext;
+        private readonly IAuditService _audit;
 
-        public AdminController(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, ApplicationDbContext context, ILogger<AdminController> logger, ITenantContext tenantContext)
+        public AdminController(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, ApplicationDbContext context, ILogger<AdminController> logger, ITenantContext tenantContext, IAuditService audit)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _context = context;
             _logger = logger;
             _tenantContext = tenantContext;
+            _audit = audit;
         }
         // GET: /Admin/ListUsers
         public async Task<IActionResult> ListUsers(string? searchQuery, string? roleFilter)
@@ -734,11 +736,11 @@ namespace ScheduleCentral.Controllers
         [HttpGet]
         public async Task<IActionResult> GetEditDepartmentPartial(int id)
         {
-            var dept = await _context.Departments.FindAsync(id);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var dept = await _context.Departments.FirstOrDefaultAsync(d => d.Id == id && d.InstitutionId == instId);
             if (dept == null) return NotFound();
 
             // Populate potential heads again
-            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var deptHeads = (await _userManager.GetUsersInRoleAsync("Department")).Where(u => u.InstitutionId == instId);
             var users = deptHeads.Select(u => new { u.Id, Name = u.FullName }).ToList();
             ViewBag.PotentialHeads = new SelectList(users, "Id", "Name", dept.HeadId);
@@ -753,15 +755,14 @@ namespace ScheduleCentral.Controllers
         {
             if (ModelState.IsValid)
             {
-                var existing = await _context.Departments.FindAsync(department.Id);
+                var instId = _tenantContext.CurrentInstitutionId ?? -1;
+                var existing = await _context.Departments.FirstOrDefaultAsync(d => d.Id == department.Id && d.InstitutionId == instId);
                 if (existing == null) return NotFound();
 
                 var oldName = existing.Name;
 
                 existing.Name = department.Name;
                 existing.Code = department.Code;
-
-                var instId = _tenantContext.CurrentInstitutionId ?? -1;
                 // If the department name changes, keep string-based references in sync.
                 if (!string.Equals(oldName, existing.Name, StringComparison.Ordinal))
                 {
@@ -811,6 +812,7 @@ namespace ScheduleCentral.Controllers
 
                 _context.Update(existing);
                 await _context.SaveChangesAsync();
+                await _audit.LogAsync("Admin", "DepartmentUpdated", $"Updated department {existing.Name} ({existing.Code}).", "Department", existing.Id.ToString());
 
                 //TempData["Success"] = "Department updated successfully.";
                 //return RedirectToAction(nameof(ManageDepartments));
@@ -851,13 +853,15 @@ namespace ScheduleCentral.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteDepartment(int id)
         {
-            var dept = await _context.Departments.FindAsync(id);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var dept = await _context.Departments.FirstOrDefaultAsync(d => d.Id == id && d.InstitutionId == instId);
             if (dept != null)
             {
                 // Optional: Check for dependencies before delete to prevent FK errors
                 // For now, we assume cascade delete or let EF handle the exception
                 _context.Departments.Remove(dept);
                 await _context.SaveChangesAsync();
+                await _audit.LogAsync("Admin", "DepartmentDeleted", $"Deleted department {dept.Name} ({dept.Code}).", "Department", dept.Id.ToString());
                 // RETURN JSON FOR AJAX
                 return Json(new { success = true });
             }

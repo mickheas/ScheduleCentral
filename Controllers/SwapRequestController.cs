@@ -19,6 +19,7 @@ namespace ScheduleCentral.Controllers
         private readonly ILogger<SwapRequestController> _logger;
         private readonly NotificationService _notifications;
         private readonly ScheduleSubscriptionService _subscriptions;
+        private readonly IAuditService _audit;
 
         private sealed class MeetingOverlapRow
         {
@@ -35,13 +36,15 @@ namespace ScheduleCentral.Controllers
             UserManager<ApplicationUser> userManager,
             ILogger<SwapRequestController> logger,
             NotificationService notifications,
-            ScheduleSubscriptionService subscriptions)
+            ScheduleSubscriptionService subscriptions,
+            IAuditService audit)
         {
             _context = context;
             _userManager = userManager;
             _logger = logger;
             _notifications = notifications;
             _subscriptions = subscriptions;
+            _audit = audit;
         }
 
         private async Task<SelectList> BuildPeerMeetingsSelectListAsync(ScheduleMeeting meeting)
@@ -1006,6 +1009,7 @@ namespace ScheduleCentral.Controllers
             }
 
             TempData["Success"] = "Swap approved. Schedule has been updated.";
+            await _audit.LogAsync("Swap", "SwapApproved", $"Approved swap request #{req.Id} and updated publication #{newDraft.Id}.", "ScheduleSwapRequest", req.Id.ToString());
             return RedirectToAction(nameof(Index));
 
             static bool HasOverlap(

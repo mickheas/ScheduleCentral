@@ -5,11 +5,34 @@ using ScheduleCentral.Models;
 using ScheduleCentral.Services;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using System.Threading.RateLimiting;
+using Microsoft.OpenApi.Models;
+using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "ScheduleCentral Public & Operations API",
+        Version = "v1",
+        Description = "Multi-tenant academic scheduling public endpoints and background timetable solver status API."
+    });
+
+    options.DocInclusionPredicate((_, apiDesc) =>
+        apiDesc.ActionDescriptor is Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor cad
+        && cad.ControllerTypeInfo.IsDefined(typeof(Microsoft.AspNetCore.Mvc.ApiControllerAttribute), inherit: true));
+
+    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        options.IncludeXmlComments(xmlPath);
+    }
+});
 // 1. Add the distributed memory cache (required for session state storage)
 builder.Services.AddDistributedMemoryCache();
 
@@ -79,6 +102,11 @@ builder.Services.AddRateLimiter(options =>
 // Register Tenant Context, DataSeeder and other services
 builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
 builder.Services.AddSingleton<IPasswordHasher<Institution>, PasswordHasher<Institution>>();
+builder.Services.AddScoped<IAuditService, AuditService>();
+builder.Services.AddSingleton<IScheduleJobStore, InMemoryScheduleJobStore>();
+builder.Services.AddSingleton<ScheduleJobQueue>();
+builder.Services.AddSingleton<IScheduleJobQueue>(sp => sp.GetRequiredService<ScheduleJobQueue>());
+builder.Services.AddHostedService<ScheduleSolverBackgroundService>();
 builder.Services.AddScoped<DataSeeder>();
 builder.Services.AddScoped<InstructorService>();
 builder.Services.AddScoped<ScheduleSolverService>();
@@ -152,6 +180,13 @@ else
 
 var app = builder.Build();
 
+if (args.Contains("--benchmark-solver", StringComparer.OrdinalIgnoreCase))
+{
+    var results = await SolverBenchmarkRunner.RunStandardSuiteAsync();
+    Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(results, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+    return;
+}
+
 // Run Seeding
 using (var scope = app.Services.CreateScope())
 {
@@ -184,6 +219,14 @@ app.UseExceptionHandler("/Home/Error/500");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseStatusCodePagesWithReExecute("/Home/Error/{0}");
+
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "ScheduleCentral API v1");
+    options.RoutePrefix = "api-docs";
+    options.DocumentTitle = "ScheduleCentral OpenAPI Documentation";
+});
 
 app.UseRouting();
 

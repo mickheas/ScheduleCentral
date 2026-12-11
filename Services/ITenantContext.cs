@@ -10,6 +10,7 @@ namespace ScheduleCentral.Services
         string? CurrentInstitutionName { get; }
         bool IsDemoMode { get; }
         bool BypassTenantFilter { get; set; }
+        int? BackgroundInstitutionId { get; set; }
 
         void SetWorkspaceSession(Institution institution);
         void ClearWorkspaceSession();
@@ -37,6 +38,7 @@ namespace ScheduleCentral.Services
         }
 
         public bool BypassTenantFilter { get; set; }
+        public int? BackgroundInstitutionId { get; set; }
 
         public bool IsDemoMode
         {
@@ -59,6 +61,9 @@ namespace ScheduleCentral.Services
         {
             get
             {
+                if (BackgroundInstitutionId.HasValue && BackgroundInstitutionId.Value > 0)
+                    return BackgroundInstitutionId.Value;
+
                 var ctx = _httpContextAccessor.HttpContext;
                 if (ctx == null) return null;
 

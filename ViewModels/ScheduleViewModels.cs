@@ -37,6 +37,8 @@ namespace ScheduleCentral.Models.ViewModels
 
         public int? ApprovedPublicationId { get; set; }
         public DateTime? ApprovedAtUtc { get; set; }
+
+        public ScheduleGenerationJob? ActiveSolverJob { get; set; }
     }
 
     public class ScheduleWorkspaceSectionLink

@@ -1,36 +1,40 @@
 @using System.Text.Json
 @model ScheduleCentral.Models.ViewModels.DashboardViewModel
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = Model.IsAuthenticated ? "Dashboard" : "SC - ScheduleCentral";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    if (!Model.IsAuthenticated)
+    {
+        ViewData["MobileViewport"] = true;
+    }
 }
 
 @if (!Model.IsAuthenticated)
 {
-    <div class="container py-4">
-        <!-- Open, Unboxed Desktop SaaS Hero -->
-        <section class="py-4 py-lg-5 mb-5">
-            <div class="row align-items-center g-5">
+    <div class="container py-2 py-lg-4">
+        <!-- Open, Unboxed Responsive SaaS Hero -->
+        <section class="py-3 py-lg-5 mb-4 mb-lg-5">
+            <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-lg-6">
                     <h1 class="display-5 fw-bold lh-sm mb-3" style="letter-spacing: -0.025em;">
-                        Academic scheduling <span class="text-primary">without the conflicts.</span>
+                        <span class="text-primary">SC &mdash; ScheduleCentral:</span> Academic scheduling without conflicts.
                     </h1>
-                    <p class="lead text-muted mb-4" style="font-size: 1.08rem; max-width: 520px;">
-                        Launch an isolated multi-tenant workspace for your university, solve timetables with our CSP engine, and coordinate approvals across every academic role.
+                    <p class="lead text-muted mb-4" style="font-size: 1.05rem; max-width: 520px;">
+                        Create an isolated workspace for your institution, generate conflict-free timetables with our CSP solver, and manage approvals across every academic role.
                     </p>
 
-                    <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
-                        <a asp-controller="Institution" asp-action="Register" class="btn btn-primary btn-lg px-4 fw-semibold shadow-sm">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+                        <a asp-controller="Institution" asp-action="Register" class="btn btn-primary px-3.5 py-2 fw-semibold shadow-sm">
                             Sign Up Institution
                         </a>
-                        <a asp-controller="Institution" asp-action="Access" class="btn btn-outline-primary btn-lg px-4 fw-semibold">
+                        <a asp-controller="Institution" asp-action="Access" class="btn btn-outline-primary px-3.5 py-2 fw-semibold">
                             Institution Sign-In
                         </a>
                         <div class="dropdown">
-                            <button class="btn btn-link text-decoration-none fw-semibold px-2 dropdown-toggle" type="button" id="demoDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-play-circle me-1"></i> Try Demo
+                            <button class="btn btn-outline-secondary px-3 py-2 fw-medium dropdown-toggle" type="button" id="demoDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-play-circle me-1 text-primary"></i> Try Demo
                             </button>
-                            <ul class="dropdown-menu p-2 border shadow-lg mt-2 text-start" aria-labelledby="demoDropdown" style="min-width: 290px; border-radius: 0.75rem;">
+                            <ul class="dropdown-menu p-2 border shadow-lg mt-2 text-start" aria-labelledby="demoDropdown" style="min-width: 280px; border-radius: 0.75rem;">
                                 <li class="dropdown-header fw-semibold text-xs text-secondary pb-2">Select a Role to Explore</li>
                                 @foreach (var opt in Model.DemoRoleOptions)
                                 {
@@ -75,8 +79,8 @@
 
                 <div class="col-lg-6">
                     <div class="sc-preview-window">
-                        <div class="sc-preview-chrome">
-                            <div class="d-flex align-items-center gap-3">
+                        <div class="sc-preview-chrome flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-2 gap-sm-3">
                                 <div class="sc-chrome-dots" aria-hidden="true">
                                     <span></span><span></span><span></span>
                                 </div>
@@ -86,42 +90,42 @@
                                 0 Conflicts &middot; CSP Solved
                             </span>
                         </div>
-                        <div class="p-4">
+                        <div class="p-3 p-sm-4">
                             <div class="row g-2 mb-3 text-center">
                                 <div class="col-4">
-                                    <div class="p-2.5 rounded-3 border">
+                                    <div class="p-2 rounded-3 border bg-white">
                                         <div class="text-muted" style="font-size: 0.72rem;">Workspace</div>
-                                        <div class="fw-bold small">Isolated Tenant</div>
+                                        <div class="fw-bold small text-truncate">Isolated</div>
                                     </div>
                                 </div>
                                 <div class="col-4">
-                                    <div class="p-2.5 rounded-3 border">
+                                    <div class="p-2 rounded-3 border bg-white">
                                         <div class="text-muted" style="font-size: 0.72rem;">Formats</div>
                                         <div class="fw-bold small text-primary">REG &amp; EXT</div>
                                     </div>
                                 </div>
                                 <div class="col-4">
-                                    <div class="p-2.5 rounded-3 border">
-                                        <div class="text-muted" style="font-size: 0.72rem;">Approval</div>
+                                    <div class="p-2 rounded-3 border bg-white">
+                                        <div class="text-muted" style="font-size: 0.72rem;">Status</div>
                                         <div class="fw-bold small text-success">Authorized</div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="row g-2 mb-2 text-muted fw-semibold" style="font-size: 0.74rem;">
-                                <div class="col-2">Slot</div>
-                                <div class="col-5">Monday</div>
-                                <div class="col-5">Tuesday</div>
+                            <div class="row g-2 mb-2 text-muted fw-semibold d-none d-sm-flex" style="font-size: 0.74rem;">
+                                <div class="col-sm-2">Slot</div>
+                                <div class="col-sm-5">Monday</div>
+                                <div class="col-sm-5">Tuesday</div>
                             </div>
                             <div class="row g-2 mb-2 align-items-stretch">
-                                <div class="col-2 d-flex align-items-center text-muted small fw-semibold">08:30</div>
-                                <div class="col-5">
+                                <div class="col-12 col-sm-2 d-flex align-items-center text-muted small fw-semibold">08:30</div>
+                                <div class="col-12 col-sm-5">
                                     <div class="sc-preview-slot h-100">
                                         <div class="fw-bold">CS-301 Algorithms</div>
                                         <div class="text-muted">Hall B-204 &middot; Dr. Selam</div>
                                     </div>
                                 </div>
-                                <div class="col-5">
+                                <div class="col-12 col-sm-5">
                                     <div class="sc-preview-slot-alt h-100">
                                         <div class="fw-bold">SE-305 Software Eng</div>
                                         <div class="text-muted">Lab C-102 &middot; Sec A</div>
@@ -129,14 +133,14 @@
                                 </div>
                             </div>
                             <div class="row g-2 align-items-stretch">
-                                <div class="col-2 d-flex align-items-center text-muted small fw-semibold">10:30</div>
-                                <div class="col-5">
+                                <div class="col-12 col-sm-2 d-flex align-items-center text-muted small fw-semibold">10:30</div>
+                                <div class="col-12 col-sm-5">
                                     <div class="sc-preview-slot-alt h-100">
                                         <div class="fw-bold">CS-304 Operating Systems</div>
                                         <div class="text-muted">Computer Lab 2 &middot; Sec A</div>
                                     </div>
                                 </div>
-                                <div class="col-5">
+                                <div class="col-12 col-sm-5">
                                     <div class="sc-preview-slot h-100">
                                         <div class="fw-bold">MA-202 Linear Algebra</div>
                                         <div class="text-muted">Lecture Hall 1 &middot; Dr. Dawit</div>

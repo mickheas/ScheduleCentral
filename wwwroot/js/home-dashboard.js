@@ -18,14 +18,14 @@
         const statusPalette = {
             Creation: '#94a3b8',
             Draft: '#9ca3af',
-            Submitted: '#0ea5e9',
-            InReview: '#018ee5',
+            Submitted: '#5b87ad',
+            InReview: '#3b6f9c',
             Approved: '#22c55e',
             Rejected: '#ef4444',
             Returned: '#f97316'
         };
 
-        const fallbackColors = ['#018ee5', '#0ea5e9', '#22c55e', '#f97316', '#ec4899', '#529eeb'];
+        const fallbackColors = ['#3b6f9c', '#5b87ad', '#22c55e', '#f97316', '#ec4899', '#6b96bc'];
 
         function hexToRgba(hex, alpha) {
             if (!hex) return 'rgba(0,0,0,0.5)';

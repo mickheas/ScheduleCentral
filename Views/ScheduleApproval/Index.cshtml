@@ -3,8 +3,8 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Schedule Approvals";
 
-    var clrIndigo = "#018ee5";
-    var clrCyan = "#06b6d4";
+    var clrIndigo = "#3b6f9c";
+    var clrCyan = "#5b87ad";
 }
 
 <div class="container-fluid px-4 py-4">
@@ -50,7 +50,7 @@
                                         <span class="text-muted small">@(p.SubmittedAtUtc?.ToString("yyyy-MM-dd HH:mm") ?? "-")</span>
                                     </td>
                                     <td>
-                                        <span class="badge rounded-pill px-3 py-2" style="background-color:#e6f3fc; color:@clrIndigo; border:1px solid #d2e8fb;">@p.MeetingsCount</span>
+                                        <span class="badge rounded-pill px-3 py-2" style="background-color:#ecf2f8; color:@clrIndigo; border:1px solid #d5e2ee;">@p.MeetingsCount</span>
                                     </td>
                                     <td class="text-end pe-4">
                                         <a class="btn btn-sm btn-outline-primary fw-bold" asp-controller="ScheduleApproval" asp-action="Review" asp-route-id="@p.PublicationId">

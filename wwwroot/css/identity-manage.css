@@ -43,7 +43,7 @@ html, body.claude-page {
     width: 30px;
     height: 30px;
     border-radius: 8px;
-    background: linear-gradient(135deg, #529eeb 0%, #018ee5 100%);
+    background: linear-gradient(135deg, #6b96bc 0%, #3b6f9c 100%);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
@@ -543,7 +543,7 @@ html, body.claude-page {
 .settings-nav .nav-link.active {
     color: var(--sc-primary);
     background-color: var(--sc-primary-soft);
-    border-color: #c5e2fb;
+    border-color: #cadbeb;
     font-weight: 600;
 }
 
@@ -629,7 +629,7 @@ html, body.claude-page {
     width: 52px;
     height: 52px;
     border-radius: 9999px;
-    background: linear-gradient(135deg, #529eeb 0%, #018ee5 100%);
+    background: linear-gradient(135deg, #6b96bc 0%, #3b6f9c 100%);
     color: #ffffff;
     font-size: 1.25rem;
     font-weight: 700;

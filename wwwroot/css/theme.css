@@ -1,54 +1,54 @@
 :root {
-  /* ScheduleCentral Harmonized Light-Blue & White Design System */
-  --sc-bg: #f4f8fd;
+  /* ScheduleCentral Silent Light-Blue & White Design System */
+  --sc-bg: #f6f8fb;
   --sc-surface: #ffffff;
-  --sc-surface-tint: #eef5fc;
-  --sc-surface-hover: #f5f9fe;
-  --sc-border: #d9e7f5;
-  --sc-border-strong: #bfd5ec;
-  --sc-ink: #0f2537;
-  --sc-muted: #5a7188;
+  --sc-surface-tint: #eff4f9;
+  --sc-surface-hover: #f5f8fc;
+  --sc-border: #dce5ef;
+  --sc-border-strong: #c2d0df;
+  --sc-ink: #1a2836;
+  --sc-muted: #5c6f82;
 
-  /* Brand Light-Blue / Azure Accents (Preserving Original Signature) */
-  --sc-primary: #018ee5;
-  --sc-primary-hover: #0276bf;
-  --sc-primary-soft: #e6f3fc;
-  --sc-sky: #529eeb;
-  --sc-light-blue: #9ec5fe;
-  --sc-mist-blue: #b1cae3;
-  --sc-hero-gradient: linear-gradient(180deg, #b1cae3 0%, #018ee5 100%);
-  --sc-accent-gradient: linear-gradient(90deg, #b1cae3 0%, #018ee5 100%);
-  --sc-banner-gradient: linear-gradient(90deg, #529eeb 0%, #9ec5fe 100%);
-  --sc-focus-ring: 0 0 0 3px rgba(1, 142, 229, 0.16);
+  /* Silent Muted Light-Blue & Steel-Blue Accents */
+  --sc-primary: #3b6f9c;
+  --sc-primary-hover: #2f5b82;
+  --sc-primary-soft: #ecf2f8;
+  --sc-sky: #6b96bc;
+  --sc-light-blue: #b8cde0;
+  --sc-mist-blue: #cbdbe9;
+  --sc-hero-gradient: linear-gradient(180deg, #b8cde0 0%, #5b87ad 100%);
+  --sc-accent-gradient: linear-gradient(90deg, #b8cde0 0%, #5b87ad 100%);
+  --sc-banner-gradient: linear-gradient(90deg, #6b96bc 0%, #b8cde0 100%);
+  --sc-focus-ring: 0 0 0 3px rgba(59, 111, 156, 0.16);
 
-  /* Semantic Status Colors */
-  --sc-success: #0f9f6e;
-  --sc-warning: #d97706;
-  --sc-danger: #dc2626;
+  /* Semantic Status Colors (Restrained) */
+  --sc-success: #2a7b5c;
+  --sc-warning: #b7791f;
+  --sc-danger: #b83232;
   --sc-radius-card: 14px;
   --sc-radius-control: 10px;
-  --sc-shadow-card: 0 2px 10px rgba(15, 37, 55, 0.04), 0 8px 24px rgba(1, 142, 229, 0.04);
+  --sc-shadow-card: 0 2px 10px rgba(26, 40, 54, 0.04), 0 6px 20px rgba(59, 111, 156, 0.04);
 
   /* Compatibility Aliases Across Existing Views */
   --sc-text-main: var(--sc-ink);
   --sc-text-muted: var(--sc-muted);
-  --theme-emerald: #10b981;
-  --theme-amber: #f59e0b;
+  --theme-emerald: #2a7b5c;
+  --theme-amber: #b7791f;
   --theme-indigo: var(--sc-primary);
-  --theme-cyan: #0ea5e9;
+  --theme-cyan: var(--sc-sky);
   --glass-bg: rgba(255, 255, 255, 0.96);
   --accent-indigo: var(--sc-primary);
   --soft-slate: var(--sc-muted);
   --border-color: var(--sc-border);
 
   /* Bootstrap 5 Variable Alignment */
-  --bs-primary: #018ee5;
-  --bs-primary-rgb: 1, 142, 229;
-  --bs-link-color: #018ee5;
-  --bs-link-hover-color: #0276bf;
-  --bs-body-bg: #f4f8fd;
-  --bs-body-color: #0f2537;
-  --bs-border-color: #d9e7f5;
+  --bs-primary: #3b6f9c;
+  --bs-primary-rgb: 59, 111, 156;
+  --bs-link-color: #3b6f9c;
+  --bs-link-hover-color: #2f5b82;
+  --bs-body-bg: #f6f8fb;
+  --bs-body-color: #1a2836;
+  --bs-border-color: #dce5ef;
   --bs-font-sans-serif: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -117,7 +117,7 @@ html, body {
 }
 
 .border-primary-subtle {
-  border-color: #c5e2fb !important;
+  border-color: #cadbeb !important;
 }
 
 .form-control,

@@ -397,10 +397,10 @@ namespace ScheduleCentral.Controllers
 
         private static void BuildPresentation(AnalyticsDashboardViewModel vm)
         {
-            const string clrIndigo = "#018ee5";
+            const string clrIndigo = "#3b6f9c";
             const string clrEmerald = "#10b981";
             const string clrAmber = "#f59e0b";
-            const string clrCyan = "#06b6d4";
+            const string clrCyan = "#5b87ad";
             const string bgIndigo = "rgba(99, 102, 241, 0.1)";
             const string bgEmerald = "rgba(16, 185, 129, 0.1)";
             const string bgAmber = "rgba(245, 158, 11, 0.1)";
@@ -418,7 +418,7 @@ namespace ScheduleCentral.Controllers
                 _ => "Analytics Dashboard"
             };
 
-            var statusColors = new[] { "#10b981", "#ef4444", "#06b6d4", "#94a3b8" };
+            var statusColors = new[] { "#10b981", "#ef4444", "#5b87ad", "#94a3b8" };
 
             if (string.Equals(role, "Student", StringComparison.OrdinalIgnoreCase))
             {
@@ -431,10 +431,10 @@ namespace ScheduleCentral.Controllers
                 };
                 vm.Charts = new List<AnalyticsChartConfig>
                 {
-                    new() { CanvasId = "chartSlot1", Title = "Weekly Campus Schedule Density", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.MeetingsByDayLabelsJson), Data = ParseData(vm.MeetingsByDayDataJson), ColorStart = "#9ec5fe", ColorEnd = "#018ee5", EmptyMessage = "No published classes for this term yet." },
+                    new() { CanvasId = "chartSlot1", Title = "Weekly Campus Schedule Density", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.MeetingsByDayLabelsJson), Data = ParseData(vm.MeetingsByDayDataJson), ColorStart = "#b8cde0", ColorEnd = "#3b6f9c", EmptyMessage = "No published classes for this term yet." },
                     new() { CanvasId = "chartSlot2", Title = "Classes by Department", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.MeetingsByDepartmentLabelsJson), Data = ParseData(vm.MeetingsByDepartmentDataJson), ColorStart = "#34d399", ColorEnd = "#059669", EmptyMessage = "No department schedules published yet." },
                     new() { CanvasId = "chartSlot3", Title = "Room Types Used", Type = "doughnut", Labels = ParseLabels(vm.RoomTypesLabelsJson), Data = ParseData(vm.RoomTypesDataJson), EmptyMessage = "No room type usage available yet." },
-                    new() { CanvasId = "chartSlot4", Title = "Program Mode Split (Regular vs Extension)", Type = "doughnut", Labels = ParseLabels(vm.ProgramSplitLabelsJson), Data = ParseData(vm.ProgramSplitDataJson), Colors = new[] { "#018ee5", "#f59e0b" }, EmptyMessage = "No Regular or Extension sections published yet." }
+                    new() { CanvasId = "chartSlot4", Title = "Program Mode Split (Regular vs Extension)", Type = "doughnut", Labels = ParseLabels(vm.ProgramSplitLabelsJson), Data = ParseData(vm.ProgramSplitDataJson), Colors = new[] { "#3b6f9c", "#f59e0b" }, EmptyMessage = "No Regular or Extension sections published yet." }
                 };
             }
             else if (string.Equals(role, "Instructor", StringComparison.OrdinalIgnoreCase))
@@ -448,7 +448,7 @@ namespace ScheduleCentral.Controllers
                 };
                 vm.Charts = new List<AnalyticsChartConfig>
                 {
-                    new() { CanvasId = "chartSlot1", Title = "My Weekly Teaching Load", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.MeetingsByDayLabelsJson), Data = ParseData(vm.MeetingsByDayDataJson), ColorStart = "#9ec5fe", ColorEnd = "#018ee5", EmptyMessage = "No published weekly classes assigned to you for this term yet." },
+                    new() { CanvasId = "chartSlot1", Title = "My Weekly Teaching Load", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.MeetingsByDayLabelsJson), Data = ParseData(vm.MeetingsByDayDataJson), ColorStart = "#b8cde0", ColorEnd = "#3b6f9c", EmptyMessage = "No published weekly classes assigned to you for this term yet." },
                     new() { CanvasId = "chartSlot2", Title = "My Courses Distribution", Type = "doughnut", Labels = ParseLabels(vm.InstructorCoursesLabelsJson), Data = ParseData(vm.InstructorCoursesDataJson), EmptyMessage = "No course meetings assigned to you yet." },
                     new() { CanvasId = "chartSlot3", Title = "My Assigned Rooms", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.TopRoomsLabelsJson), Data = ParseData(vm.TopRoomsDataJson), ColorStart = "#34d399", ColorEnd = "#059669", EmptyMessage = "No room assignments published yet." },
                     new() { CanvasId = "chartSlot4", Title = "My Schedule Changes (14 Days)", Type = "line", SeriesLabel = "Changes", Labels = ParseLabels(vm.ChangesOverTimeLabelsJson), Data = ParseData(vm.ChangesOverTimeDataJson), EmptyMessage = "No schedule changes recorded for your classes." }
@@ -467,7 +467,7 @@ namespace ScheduleCentral.Controllers
                 {
                     new() { CanvasId = "chartSlot1", Title = "Department Offerings Status", Type = "doughnut", Labels = ParseLabels(vm.OfferingsStatusLabelsJson), Data = ParseData(vm.OfferingsStatusDataJson), Colors = statusColors, EmptyMessage = "No department offerings found for this term." },
                     new() { CanvasId = "chartSlot2", Title = "Department Instructor Workload (Hours)", Type = "bar", SeriesLabel = "Hours", Labels = ParseLabels(vm.InstructorWorkloadLabelsJson), Data = ParseData(vm.InstructorWorkloadDataJson), ColorStart = "#fbbf24", ColorEnd = "#d97706", EmptyMessage = "No instructor workload data available for this term." },
-                    new() { CanvasId = "chartSlot3", Title = "Department Weekly Schedule", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.MeetingsByDayLabelsJson), Data = ParseData(vm.MeetingsByDayDataJson), ColorStart = "#9ec5fe", ColorEnd = "#018ee5", EmptyMessage = "No published department classes for this term yet." },
+                    new() { CanvasId = "chartSlot3", Title = "Department Weekly Schedule", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.MeetingsByDayLabelsJson), Data = ParseData(vm.MeetingsByDayDataJson), ColorStart = "#b8cde0", ColorEnd = "#3b6f9c", EmptyMessage = "No published department classes for this term yet." },
                     new() { CanvasId = "chartSlot4", Title = "Rooms Used by Department", Type = "bar", SeriesLabel = "Slots", Labels = ParseLabels(vm.TopRoomsLabelsJson), Data = ParseData(vm.TopRoomsDataJson), ColorStart = "#34d399", ColorEnd = "#059669", EmptyMessage = "No room utilization data for this term yet." }
                 };
             }

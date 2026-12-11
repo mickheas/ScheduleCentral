@@ -90,7 +90,7 @@ namespace ScheduleCentral.Models.ViewModels
         public string Value { get; set; } = "";
         public string Subtitle { get; set; } = "";
         public string Icon { get; set; } = "";
-        public string AccentColor { get; set; } = "#018ee5";
+        public string AccentColor { get; set; } = "#3b6f9c";
         public string BadgeBgRgba { get; set; } = "rgba(99, 102, 241, 0.1)";
     }
 
@@ -103,8 +103,8 @@ namespace ScheduleCentral.Models.ViewModels
         public List<string> Labels { get; set; } = new();
         public List<int> Data { get; set; } = new();
         public string[]? Colors { get; set; }
-        public string ColorStart { get; set; } = "#9ec5fe";
-        public string ColorEnd { get; set; } = "#018ee5";
+        public string ColorStart { get; set; } = "#b8cde0";
+        public string ColorEnd { get; set; } = "#3b6f9c";
         public string EmptyMessage { get; set; } = "No data available.";
     }
 }

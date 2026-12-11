@@ -1,6 +1,7 @@
 @{
     ViewData["Title"] = "Demo Mode Guide";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["MobileViewport"] = true;
 
     var isDemo = Context.Items["IsDemo"] as bool? ?? false;
     var activeRole = isDemo ? (Context.Session.GetString("DemoRole") ?? "Student") : "";

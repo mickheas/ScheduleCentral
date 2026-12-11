@@ -44,6 +44,10 @@
     }
 
     function checkMobileWarning() {
+        var viewportMeta = document.querySelector('meta[name="viewport"]');
+        if (viewportMeta && viewportMeta.content && viewportMeta.content.indexOf('width=device-width') !== -1) {
+            return;
+        }
         var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
         var isSmallScreen = window.screen.width < 992 || window.innerWidth < 992;
         var wasDismissed = sessionStorage.getItem('dismissedMobileWarning');
@@ -61,10 +65,8 @@
         var themeToggleBtn = document.getElementById('themeToggle');
         var themeIcon = document.getElementById('themeIcon');
 
-        var mql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
         var getStoredTheme = function () { return localStorage.getItem('theme'); };
         var setStoredTheme = function (theme) { localStorage.setItem('theme', theme); };
-        var getSystemTheme = function () { return mql && mql.matches ? 'dark' : 'light'; };
 
         var applyTheme = function (theme) {
             htmlElement.setAttribute('data-bs-theme', theme);
@@ -79,20 +81,7 @@
             }
         };
 
-        applyTheme(getStoredTheme() || getSystemTheme());
-
-        if (mql) {
-            var onSystemThemeChange = function () {
-                if (!getStoredTheme()) {
-                    applyTheme(getSystemTheme());
-                }
-            };
-            if (mql.addEventListener) {
-                mql.addEventListener('change', onSystemThemeChange);
-            } else if (mql.addListener) {
-                mql.addListener(onSystemThemeChange);
-            }
-        }
+        applyTheme(getStoredTheme() || 'light');
 
         if (themeToggleBtn) {
             themeToggleBtn.addEventListener('click', function () {

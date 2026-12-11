@@ -1,0 +1,20 @@
+@{
+    var showFull = ViewData["BrandCompact"] as bool? != true;
+}
+<span class="d-inline-flex align-items-center gap-2">
+    <svg width="30" height="30" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="flex-shrink: 0;">
+        <rect width="64" height="64" rx="14" fill="#3b6f9c"/>
+        <rect x="11" y="13" width="42" height="38" rx="7" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+        <rect x="17" y="21" width="13" height="8" rx="2.5" fill="#ffffff"/>
+        <rect x="34" y="21" width="13" height="8" rx="2.5" fill="#cbdbe9"/>
+        <rect x="17" y="33" width="19" height="8" rx="2.5" fill="#cbdbe9"/>
+        <rect x="40" y="33" width="7" height="8" rx="2.5" fill="#ffffff"/>
+    </svg>
+    <span class="d-inline-flex align-items-baseline gap-1.5" style="letter-spacing: -0.015em;">
+        <span class="fw-bold" style="color: var(--sc-primary); font-size: 0.98rem;">SC</span>
+        @if (showFull)
+        {
+            <span class="fw-semibold text-dark d-none d-sm-inline" style="font-size: 0.95rem;">ScheduleCentral</span>
+        }
+    </span>
+</span>

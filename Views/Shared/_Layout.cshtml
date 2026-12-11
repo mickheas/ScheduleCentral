@@ -8,7 +8,9 @@
 
 @{
     var hideNav = ViewData["HideNav"] as bool? ?? false;
+    var useMobileViewport = ViewData["MobileViewport"] as bool? ?? false;
     var isAuthenticated = User?.Identity?.IsAuthenticated ?? false;
+    var hasSidebar = !hideNav && isAuthenticated;
     var user = isAuthenticated ? await UserManager.GetUserAsync(User!) : null;
     var userName = user?.FirstName ?? User?.Identity?.Name;
     var activeInstCode = TenantContext.CurrentInstitutionCode;
@@ -30,19 +32,11 @@
 }
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="viewport" content="width=1200, initial-scale=0.35, maximum-scale=2.0" />
-    <script>
-        (function () {
-            var stored = localStorage.getItem('theme');
-            var osDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.setAttribute('data-bs-theme', stored || (osDark ? 'dark' : 'light'));
-        })();
-    </script>
-    <title>@ViewData["Title"] Class Schedule Management </title>
+    <meta name="viewport" content="@(useMobileViewport ? "width=device-width, initial-scale=1.0" : "width=1200, initial-scale=0.35, maximum-scale=2.0")" />
+    <title>@ViewData["Title"] - SC ScheduleCentral</title>
 
     <!-- Bootstrap 5 CSS -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -66,15 +60,18 @@
     <link rel="stylesheet" href="~/ScheduleCentral.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
+<body class="@(!hasSidebar ? "no-sidebar" : "")">
+    @if (!useMobileViewport)
+    {
         <div id="mobile-desktop-warning" class="mobile-warning-overlay" style="display: none;">
             <div class="warning-card">
                 <div class="warning-icon"><i class="bi bi-laptop"></i></div>
                 <h4 class="fw-bold mb-2">Desktop Recommended</h4>
-                <p class="text-muted small mb-3">CSMS Schedule Central is optimized for desktop screens to properly view full timetable matrices and planning boards.</p>
+                <p class="text-muted small mb-3">SC - ScheduleCentral is optimized for desktop screens to properly view full timetable matrices and planning boards.</p>
                 <button type="button" id="btnDismissMobileWarning" class="btn btn-primary btn-sm w-100">Continue Anyway</button>
             </div>
         </div>
+    }
 
     <partial name="_DemoBanner" />
 
@@ -95,8 +92,8 @@
                     }
 
                     <!-- Brand -->
-                    <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
-                        <span style="letter-spacing:2px;">CSMS</span>
+                    <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" asp-controller="Home" asp-action="Index">
+                        <partial name="_BrandLogo" />
                         @if (!string.IsNullOrWhiteSpace(activeInstCode))
                         {
                             <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-semibold" style="font-size: 0.7rem; letter-spacing: 0;" title="@activeInstName">
@@ -107,12 +104,12 @@
 
 
                     <!-- Theme Toggle, Public Schedule, and Profile/Login Menu -->
-                    <div class="d-flex align-items-center ms-auto gap-3">
+                    <div class="d-flex align-items-center ms-auto gap-2 gap-sm-3">
 
 
                         <!-- Public Schedule Viewer (always available) -->
                         <a class="btn btn-outline-primary btn-sm @(Active("Schedule", "Public"))" asp-controller="Schedule" asp-action="Public">
-                            <i class="bi bi-calendar-event me-1"></i> View Schedule
+                            <i class="bi bi-calendar-event me-1"></i><span class="d-none d-sm-inline">View Schedule</span><span class="d-inline d-sm-none">Schedule</span>
                         </a>
 
                         @if (isAuthenticated)
@@ -454,7 +451,7 @@
         }
 
         <!-- MAIN CONTENT -->
-        <div id="content" class="p-4">
+        <div id="content" class="@(hasSidebar ? "p-4" : "")">
             <main role="main">
                 <partial name="_TempDataAlerts" />
                 @RenderBody()
@@ -466,7 +463,7 @@
     {
         <footer class="border-top footer mt-auto py-1 small position-relative bg-white">
             <div class="container-fluid px-4">
-                &copy; 2026 - CSMS - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                &copy; 2026 - SC - ScheduleCentral - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
             </div>
         </footer>
     }

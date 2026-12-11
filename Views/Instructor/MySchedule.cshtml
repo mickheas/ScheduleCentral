@@ -3,8 +3,8 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "My Weekly Schedule";
 
-    var clrIndigo = "#018ee5";
-    var clrCyan = "#06b6d4";
+    var clrIndigo = "#3b6f9c";
+    var clrCyan = "#5b87ad";
     var clrAmber = "#f59e0b";
     var lightBg = "#f8fafc";
 }
@@ -102,7 +102,7 @@
                                             <td style="height:90px; vertical-align: top;" class="p-2">
                                                 @if (cell != null && !string.IsNullOrWhiteSpace(cell.Course))
                                                 {
-                                                    <div class="rounded p-2 h-100 shadow-sm text-start" style="background-color:#e6f3fc; border-left: 3px solid @clrCyan;">
+                                                    <div class="rounded p-2 h-100 shadow-sm text-start" style="background-color:#ecf2f8; border-left: 3px solid @clrCyan;">
                                                         <div class="fw-bold mb-1" style="color:@clrIndigo; font-size:0.75rem;">@cell.Course</div>
                                                         <div class="text-muted" style="font-size:0.65rem;"><i class="bi bi-geo-alt"></i> @cell.Room</div>
                                                     </div>

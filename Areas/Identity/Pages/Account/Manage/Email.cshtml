@@ -1,43 +1,49 @@
-﻿@page
+@page
 @model EmailModel
 @{
-    ViewData["Title"] = "Manage Email";
+    ViewData["Title"] = "Email";
     ViewData["ActivePage"] = ManageNavPages.Email;
 }
 
-<h3>@ViewData["Title"]</h3>
+<h3>Email</h3>
+<p class="settings-section-sub">Update the email address associated with your account.</p>
+
 <partial name="_StatusMessage" for="StatusMessage" />
-<div class="row">
-    <div class="col-md-6">
-        <form id="email-form" method="post">
-            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+<form id="email-form" method="post" style="max-width: 540px;">
+    <div asp-validation-summary="All" class="text-danger small mb-3" role="alert"></div>
+
+    <div class="claude-field">
+        <div class="claude-label-row">
+            <label asp-for="Email" class="claude-label">Current email</label>
             @if (Model.IsEmailConfirmed)
             {
-                <div class="form-floating mb-3 input-group">
-                    <input asp-for="Email" class="form-control" placeholder="Please enter your email." disabled />
-                        <div class="input-group-append">
-                            <span class="h-100 input-group-text text-success font-weight-bold">✓</span>
-                        </div>
-                    <label asp-for="Email" class="form-label"></label>
-                </div>
+                <span class="profile-meta-chip text-success"><i class="bi bi-check-circle-fill"></i> Verified</span>
             }
             else
             {
-                <div class="form-floating mb-3">
-                    <input asp-for="Email" class="form-control" placeholder="Please enter your email." disabled />
-                    <label asp-for="Email" class="form-label"></label>
-                    <button id="email-verification" type="submit" asp-page-handler="SendVerificationEmail" class="btn btn-link">Send verification email</button>
-                </div>
+                <span class="profile-meta-chip text-warning-emphasis">Unverified</span>
             }
-            <div class="form-floating mb-3">
-                <input asp-for="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder="Please enter new email." />
-                <label asp-for="Input.NewEmail" class="form-label"></label>
-                <span asp-validation-for="Input.NewEmail" class="text-danger"></span>
-            </div>
-            <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="w-100 btn btn-lg btn-primary">Change email</button>
-        </form>
+        </div>
+        <input asp-for="Email" class="form-control claude-input" disabled />
+        @if (!Model.IsEmailConfirmed)
+        {
+            <button id="email-verification" type="submit" asp-page-handler="SendVerificationEmail" class="claude-link btn btn-link p-0 mt-2">
+                Send verification email
+            </button>
+        }
     </div>
-</div>
+
+    <div class="claude-field">
+        <label asp-for="Input.NewEmail" class="claude-label">New email</label>
+        <input asp-for="Input.NewEmail" class="form-control claude-input" autocomplete="email" aria-required="true" placeholder="Enter new email address" />
+        <span asp-validation-for="Input.NewEmail" class="text-danger small"></span>
+    </div>
+
+    <div class="mt-4">
+        <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="btn-claude-primary">Change email</button>
+    </div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

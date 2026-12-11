@@ -1,8 +1,17 @@
-﻿@page
+@page
 @model ConfirmEmailModel
 @{
-    ViewData["Title"] = "Confirm email";
+    ViewData["Title"] = "Email confirmation";
 }
 
-<h1>@ViewData["Title"]</h1>
-<partial name="_StatusMessage" model="Model.StatusMessage" />
+<div class="claude-auth-heading">
+    <h1 class="claude-display-title">Email confirmation</h1>
+    <p class="claude-subtitle">Verification status for your ScheduleCentral account.</p>
+</div>
+
+<div class="claude-card">
+    <partial name="_StatusMessage" model="Model.StatusMessage" />
+    <div class="d-grid mt-3">
+        <a asp-page="./Login" class="btn-claude-primary">Continue to sign in</a>
+    </div>
+</div>

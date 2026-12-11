@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "Demo Mode Step-by-Step Guide";
+    ViewData["Title"] = "Demo Mode Guide";
     Layout = "~/Views/Shared/_Layout.cshtml";
 
     var isDemo = Context.Items["IsDemo"] as bool? ?? false;
@@ -12,307 +12,245 @@
     }
 }
 
-    <div class="container py-3">
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb small">
-            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none">Home</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Demo Mode Guide</li>
-        </ol>
-    </nav>
+<div class="guide-shell">
+    <div class="guide-topbar">
+        <a asp-controller="Home" asp-action="Index" class="guide-back-link">
+            <i class="bi bi-arrow-left me-1"></i> Back to Home
+        </a>
+        @if (isDemo)
+        {
+            <span class="guide-status-pill">
+                <span class="guide-status-dot"></span>
+                Active role: <strong>@activeRole</strong>
+            </span>
+        }
+    </div>
 
-    <div class="guide-hero mb-4">
-        <div class="row align-items-center g-4">
-            <div class="col-lg-8">
-                <span class="badge bg-white text-primary fw-semibold px-3 py-2 rounded-pill mb-3">
-                    <i class="bi bi-compass me-1"></i> Interactive Walkthrough
-                </span>
-                <h1 class="display-6 fw-bold mb-2">Step-by-Step Demo Mode Guide</h1>
-                <p class="mb-3 opacity-90">
-                    Follow the complete ScheduleCentral lifecycle from Department Head course offerings to Program Officer CSP scheduling, drag-and-drop tweaking, Top Management authorization, Instructor swaps &amp; registration approval, and Student schedule subscriptions.
+    <div class="guide-header-card">
+        <div class="guide-header-main">
+            <div>
+                <h1 class="guide-title">Demo Mode Guide</h1>
+                <p class="guide-subtitle">
+                    Walk through the end-to-end academic scheduling lifecycle inside a pre-seeded sandbox (<strong>Demo University</strong>), or try the two-stage institution sign-in flow.
                 </p>
-                <div class="d-flex flex-wrap gap-2 align-items-center">
-                    @if (isDemo)
-                    {
-                        <span class="badge bg-warning text-dark px-3 py-2">
-                            <i class="bi bi-broadcast me-1"></i> Active Demo Role: <strong>@activeRole</strong>
-                        </span>
-                        <a asp-controller="Home" asp-action="Index" class="btn btn-light btn-sm fw-bold text-primary px-3">
-                            <i class="bi bi-speedometer2 me-1"></i> Return to Dashboard
-                        </a>
-                    }
-                    else
-                    {
-                        <a href="@DemoAction("Department", "/CourseOffering")" class="btn btn-light fw-bold text-primary px-4 shadow-sm">
-                            <i class="bi bi-play-circle-fill me-1"></i> Start Guided Demo (Step 1)
-                        </a>
-                    }
-                    <button type="button" id="btnResetGuideChecklist" class="btn btn-outline-light btn-sm px-3">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Checklist
-                    </button>
-                </div>
             </div>
-            <div class="col-lg-4">
-                <div class="bg-white bg-opacity-10 rounded-4 p-3">
-                    <div class="d-flex justify-content-between small fw-semibold mb-2">
-                        <span>Walkthrough Progress</span>
-                        <span id="guideProgressText">0 / 7 steps</span>
-                    </div>
-                    <div class="progress bg-white bg-opacity-25 mb-2" style="height: 10px;">
-                        <div id="guideProgressBar" class="progress-bar bg-warning" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                    <div class="small opacity-90">
-                        <i class="bi bi-info-circle me-1"></i> Role switches preserve your in-memory demo database changes across steps. Use <strong>Reset State</strong> in the top bar anytime to start fresh.
-                    </div>
-                </div>
+            <div class="guide-header-actions">
+                @if (isDemo)
+                {
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-dark btn-sm px-3">
+                        Return to Dashboard
+                    </a>
+                }
+                else
+                {
+                    <a href="@DemoAction("Department", "/CourseOffering")" class="btn btn-dark btn-sm px-3">
+                        Start Step 1
+                    </a>
+                }
+                <button type="button" id="btnResetGuideChecklist" class="btn btn-outline-secondary btn-sm px-3">
+                    Reset checklist
+                </button>
             </div>
+        </div>
+
+        <div class="guide-progress-row">
+            <div class="guide-progress-meta">
+                <span>Walkthrough progress</span>
+                <span id="guideProgressText" class="fw-semibold text-dark">0 / 7 steps</span>
+            </div>
+            <div class="guide-progress-track">
+                <div id="guideProgressBar" class="guide-progress-fill" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <p class="guide-progress-note">
+                Switching roles keeps your in-memory demo changes intact across steps. Use <strong>Reset State</strong> in the demo banner at any time to restore defaults.
+            </p>
         </div>
     </div>
 
-    <div class="d-flex flex-column gap-4 mb-4">
+    <div class="guide-steps">
 
-        <!-- STEP 1 -->
-        <div class="card border-0 shadow-sm rounded-4 guide-step-card @(activeRole == "Department" ? "step-active" : "")" data-step-id="step-1">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="step-number bg-success-subtle text-success">1</span>
-                        <div>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <h2 class="h5 fw-bold mb-0">Department Head Submits Course Offerings to the PO</h2>
-                                <span class="badge bg-success-subtle text-success rounded-pill">Role: Department Head</span>
-                            </div>
-                            <div class="text-muted small">Curate courses, configure year batches &amp; sections, assign instructors, and submit to the Program Officer.</div>
-                        </div>
+        <!-- Step 1 -->
+        <section class="guide-step-card @(activeRole == "Department" ? "step-active" : "")" data-step-id="step-1">
+            <div class="guide-step-rail">
+                <span class="step-number">1</span>
+            </div>
+            <div class="guide-step-content">
+                <div class="guide-step-head">
+                    <div>
+                        <h2 class="guide-step-title">Submit course offerings to the Program Officer</h2>
+                        <div class="guide-step-role">Department Head</div>
                     </div>
-                    <div class="form-check">
+                    <label class="guide-check-label" for="chk-step-1">
                         <input class="form-check-input guide-step-check" type="checkbox" id="chk-step-1" data-step="step-1" />
-                        <label class="form-check-label small fw-semibold" for="chk-step-1">Mark Done</label>
-                    </div>
+                        <span>Done</span>
+                    </label>
                 </div>
-                <ul class="small text-muted mb-3 ps-4">
-                    <li>Open <strong>Course Catalog</strong> to inspect or add department courses (credit, lecture, and lab hours).</li>
-                    <li>Open <strong>Course Offerings</strong> to create/manage an offering, add year batches, assign instructors and room requirements, and click <strong>Submit</strong> to forward it to the Program Officer.</li>
-                    <li><em>Tip:</em> Demo Mode pre-seeds an approved Computer Science offering for <code>2024/2025 Sem I</code> so you can either create a new offering or continue directly to Step 2.</li>
-                </ul>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="@DemoAction("Department", "/CourseOffering")" class="btn btn-sm btn-success fw-semibold">
-                        <i class="bi bi-calendar-week me-1"></i> Open Course Offerings (as Department Head)
-                    </a>
-                    <a href="@DemoAction("Department", "/CourseCatalog")" class="btn btn-sm btn-outline-success">
-                        <i class="bi bi-journal-bookmark me-1"></i> Open Course Catalog
-                    </a>
+                <p class="guide-step-desc">
+                    Review courses in the catalog, configure year batches and section room requirements, assign instructors, and click <strong>Submit</strong> to forward the offering for review.
+                </p>
+                <div class="guide-step-actions">
+                    <a href="@DemoAction("Department", "/CourseOffering")" class="btn btn-sm btn-dark">Open Course Offerings</a>
+                    <a href="@DemoAction("Department", "/CourseCatalog")" class="btn btn-sm btn-link text-secondary text-decoration-none">View Course Catalog</a>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- STEP 2 -->
-        <div class="card border-0 shadow-sm rounded-4 guide-step-card @(activeRole == "ProgramOfficer" ? "step-active" : "")" data-step-id="step-2">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="step-number bg-primary-subtle text-primary">2</span>
-                        <div>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <h2 class="h5 fw-bold mb-0">Program Officer Reviews Offerings, Generates Schedule &amp; Tweaks by Drag-and-Drop</h2>
-                                <span class="badge bg-primary-subtle text-primary rounded-pill">Role: Program Officer</span>
-                            </div>
-                            <div class="text-muted small">Approve submitted offerings, run the CSP solver, and fine-tune draft grids before submission.</div>
-                        </div>
+        <!-- Step 2 -->
+        <section class="guide-step-card @(activeRole == "ProgramOfficer" ? "step-active" : "")" data-step-id="step-2">
+            <div class="guide-step-rail">
+                <span class="step-number">2</span>
+            </div>
+            <div class="guide-step-content">
+                <div class="guide-step-head">
+                    <div>
+                        <h2 class="guide-step-title">Approve offerings, generate &amp; drag-and-drop tweak</h2>
+                        <div class="guide-step-role">Program Officer</div>
                     </div>
-                    <div class="form-check">
+                    <label class="guide-check-label" for="chk-step-2">
                         <input class="form-check-input guide-step-check" type="checkbox" id="chk-step-2" data-step="step-2" />
-                        <label class="form-check-label small fw-semibold" for="chk-step-2">Mark Done</label>
-                    </div>
+                        <span>Done</span>
+                    </label>
                 </div>
-                <ul class="small text-muted mb-3 ps-4">
-                    <li>Open <strong>Review Offering</strong> to inspect and approve Department Head submissions (or view <strong>Approved History</strong> to generate/manage section assignments).</li>
-                    <li>Open <strong>Generate Schedule</strong> and click <strong>Run Engine</strong> to run the CSP solver and produce a draft schedule workspace.</li>
-                    <li>Before submitting or publishing, click any section under <strong>Quick Links</strong> to open its <strong>Schedule Grid</strong> and <strong>drag and drop</strong> course meetings into empty slots to tweak the timetable (conflicts are checked automatically).</li>
-                </ul>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="@DemoAction("ProgramOfficer", "/ProgramOfficer/Index1")" class="btn btn-sm btn-outline-primary">
-                        <i class="bi bi-eye me-1"></i> Review Offerings (as PO)
-                    </a>
-                    <a href="@DemoAction("ProgramOfficer", "/Schedule")" class="btn btn-sm btn-primary fw-semibold">
-                        <i class="bi bi-cpu me-1"></i> Generate &amp; Tweak Schedule (as PO)
-                    </a>
+                <p class="guide-step-desc">
+                    Approve pending department submissions, run the CSP solver from the Schedule Workspace, and open any section grid to drag and drop sessions with live conflict checks.
+                </p>
+                <div class="guide-step-actions">
+                    <a href="@DemoAction("ProgramOfficer", "/Schedule")" class="btn btn-sm btn-dark">Open Schedule Workspace</a>
+                    <a href="@DemoAction("ProgramOfficer", "/ProgramOfficer/Index1")" class="btn btn-sm btn-link text-secondary text-decoration-none">Review Offerings</a>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- STEP 3 -->
-        <div class="card border-0 shadow-sm rounded-4 guide-step-card @(activeRole == "ProgramOfficer" ? "step-active" : "")" data-step-id="step-3">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="step-number bg-info-subtle text-info">3</span>
-                        <div>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <h2 class="h5 fw-bold mb-0">Program Officer Submits Schedule to Top Management</h2>
-                                <span class="badge bg-primary-subtle text-primary rounded-pill">Role: Program Officer</span>
-                            </div>
-                            <div class="text-muted small">Lock the draft workspace and send it to Top Management for institutional authorization.</div>
-                        </div>
+        <!-- Step 3 -->
+        <section class="guide-step-card @(activeRole == "ProgramOfficer" ? "step-active" : "")" data-step-id="step-3">
+            <div class="guide-step-rail">
+                <span class="step-number">3</span>
+            </div>
+            <div class="guide-step-content">
+                <div class="guide-step-head">
+                    <div>
+                        <h2 class="guide-step-title">Submit draft schedule for authorization</h2>
+                        <div class="guide-step-role">Program Officer</div>
                     </div>
-                    <div class="form-check">
+                    <label class="guide-check-label" for="chk-step-3">
                         <input class="form-check-input guide-step-check" type="checkbox" id="chk-step-3" data-step="step-3" />
-                        <label class="form-check-label small fw-semibold" for="chk-step-3">Mark Done</label>
-                    </div>
+                        <span>Done</span>
+                    </label>
                 </div>
-                <ul class="small text-muted mb-3 ps-4">
-                    <li>Return to the <strong>Schedule Workspace</strong> (<code>/Schedule</code>) after finishing any drag-and-drop adjustments.</li>
-                    <li>Click <strong>Submit</strong> under <em>Submit for Approval</em> to send the draft publication to Top Management.</li>
-                </ul>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="@DemoAction("ProgramOfficer", "/Schedule")" class="btn btn-sm btn-info text-white fw-semibold">
-                        <i class="bi bi-send me-1"></i> Open Schedule Workspace to Submit
-                    </a>
+                <p class="guide-step-desc">
+                    Once draft tweaks look balanced, open the Schedule Workspace and click <strong>Submit</strong> under <em>Submit for Approval</em> to send it to Top Management.
+                </p>
+                <div class="guide-step-actions">
+                    <a href="@DemoAction("ProgramOfficer", "/Schedule")" class="btn btn-sm btn-dark">Submit Draft Schedule</a>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- STEP 4 -->
-        <div class="card border-0 shadow-sm rounded-4 guide-step-card @(activeRole == "TopManagement" ? "step-active" : "")" data-step-id="step-4">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="step-number bg-warning-subtle text-warning">4</span>
-                        <div>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <h2 class="h5 fw-bold mb-0">Top Management Authorizes &amp; Publishes the Schedule</h2>
-                                <span class="badge bg-warning-subtle text-warning rounded-pill">Role: Top Management</span>
-                            </div>
-                            <div class="text-muted small">Inspect submitted section timetables, grant executive approval to publish, or return with feedback.</div>
-                        </div>
+        <!-- Step 4 -->
+        <section class="guide-step-card @(activeRole == "TopManagement" ? "step-active" : "")" data-step-id="step-4">
+            <div class="guide-step-rail">
+                <span class="step-number">4</span>
+            </div>
+            <div class="guide-step-content">
+                <div class="guide-step-head">
+                    <div>
+                        <h2 class="guide-step-title">Authorize &amp; publish the schedule</h2>
+                        <div class="guide-step-role">Top Management</div>
                     </div>
-                    <div class="form-check">
+                    <label class="guide-check-label" for="chk-step-4">
                         <input class="form-check-input guide-step-check" type="checkbox" id="chk-step-4" data-step="step-4" />
-                        <label class="form-check-label small fw-semibold" for="chk-step-4">Mark Done</label>
-                    </div>
+                        <span>Done</span>
+                    </label>
                 </div>
-                <ul class="small text-muted mb-3 ps-4">
-                    <li>Open <strong>Schedule Approvals</strong> and click <strong>Review</strong> on the submitted schedule publication.</li>
-                    <li>Click <strong>Approve</strong> to authorize and publish the schedule across the Public Schedule Viewer and instructor timetables (or <strong>Reject</strong> with feedback so the PO can tweak and resubmit).</li>
-                    <li>Once authorized, both Top Management and the PO can review changes in <strong>Schedule Audit</strong> and <strong>Schedule History</strong>, and the PO can manage published grids.</li>
-                </ul>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="@DemoAction("TopManagement", "/ScheduleApproval")" class="btn btn-sm btn-warning text-dark fw-semibold">
-                        <i class="bi bi-clipboard-check me-1"></i> Open Schedule Approvals (as Top Management)
-                    </a>
-                    <a href="@DemoAction("TopManagement", "/Schedule/Audit")" class="btn btn-sm btn-outline-secondary">
-                        <i class="bi bi-shield-check me-1"></i> View Schedule Audit
-                    </a>
+                <p class="guide-step-desc">
+                    Review the submitted publication and click <strong>Approve</strong> to publish timetables to students and instructors, or reject with feedback for revision.
+                </p>
+                <div class="guide-step-actions">
+                    <a href="@DemoAction("TopManagement", "/ScheduleApproval")" class="btn btn-sm btn-dark">Open Schedule Approvals</a>
+                    <a href="@DemoAction("TopManagement", "/Schedule/Audit")" class="btn btn-sm btn-link text-secondary text-decoration-none">View Schedule Audit</a>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- STEP 5 -->
-        <div class="card border-0 shadow-sm rounded-4 guide-step-card @(activeRole == "Instructor" ? "step-active" : "")" data-step-id="step-5">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="step-number bg-info-subtle text-info">5</span>
-                        <div>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <h2 class="h5 fw-bold mb-0">Instructors Request Schedule Swaps or Changes to the PO</h2>
-                                <span class="badge bg-info-subtle text-info rounded-pill">Role: Instructor &rarr; PO</span>
-                            </div>
-                            <div class="text-muted small">Instructors view their published schedule, set availability, and submit swap/move requests for PO approval.</div>
-                        </div>
+        <!-- Step 5 -->
+        <section class="guide-step-card @(activeRole == "Instructor" ? "step-active" : "")" data-step-id="step-5">
+            <div class="guide-step-rail">
+                <span class="step-number">5</span>
+            </div>
+            <div class="guide-step-content">
+                <div class="guide-step-head">
+                    <div>
+                        <h2 class="guide-step-title">Manage availability &amp; request schedule swaps</h2>
+                        <div class="guide-step-role">Instructor &rarr; Program Officer</div>
                     </div>
-                    <div class="form-check">
+                    <label class="guide-check-label" for="chk-step-5">
                         <input class="form-check-input guide-step-check" type="checkbox" id="chk-step-5" data-step="step-5" />
-                        <label class="form-check-label small fw-semibold" for="chk-step-5">Mark Done</label>
-                    </div>
+                        <span>Done</span>
+                    </label>
                 </div>
-                <ul class="small text-muted mb-3 ps-4">
-                    <li>As <strong>Instructor</strong>, update preferred teaching blocks in <strong>My Availability</strong> or view published classes in <strong>My Schedule</strong>.</li>
-                    <li>From <strong>My Schedule</strong> or <strong>Swap Requests</strong>, request either a <em>Move to Empty Slot</em> or a <em>Swap with Another Instructor</em>.</li>
-                    <li>Switch to <strong>Program Officer</strong> &rarr; <strong>Swap Requests</strong> to approve/reject the request; approved swaps automatically update the published timetable and notify subscribers.</li>
-                </ul>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="@DemoAction("Instructor", "/Instructor/MySchedule")" class="btn btn-sm btn-info text-white fw-semibold">
-                        <i class="bi bi-calendar3 me-1"></i> My Schedule (as Instructor)
-                    </a>
-                    <a href="@DemoAction("Instructor", "/SwapRequest")" class="btn btn-sm btn-outline-info">
-                        <i class="bi bi-arrow-left-right me-1"></i> Request Swap (as Instructor)
-                    </a>
-                    <a href="@DemoAction("ProgramOfficer", "/SwapRequest")" class="btn btn-sm btn-outline-primary">
-                        <i class="bi bi-check2-square me-1"></i> Review Swaps (as PO)
-                    </a>
+                <p class="guide-step-desc">
+                    Update preferred teaching hours, inspect assigned classes, and propose empty-slot moves or peer instructor swaps for Program Officer approval.
+                </p>
+                <div class="guide-step-actions">
+                    <a href="@DemoAction("Instructor", "/Instructor/MySchedule")" class="btn btn-sm btn-dark">Open My Schedule</a>
+                    <a href="@DemoAction("Instructor", "/SwapRequest")" class="btn btn-sm btn-outline-secondary">Request Swap</a>
+                    <a href="@DemoAction("ProgramOfficer", "/SwapRequest")" class="btn btn-sm btn-link text-secondary text-decoration-none">Review Swaps (as PO)</a>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- STEP 6 -->
-        <div class="card border-0 shadow-sm rounded-4 guide-step-card @(activeRole == "Student" ? "step-active" : "")" data-step-id="step-6">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="step-number bg-secondary-subtle text-secondary">6</span>
-                        <div>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <h2 class="h5 fw-bold mb-0">Students Browse &amp; Subscribe to Published Schedules</h2>
-                                <span class="badge bg-secondary-subtle text-secondary rounded-pill">Role: Student / Public</span>
-                            </div>
-                            <div class="text-muted small">Filter published timetables by academic year, program, and section, export PDF, and subscribe for updates.</div>
-                        </div>
+        <!-- Step 6 -->
+        <section class="guide-step-card @(activeRole == "Student" ? "step-active" : "")" data-step-id="step-6">
+            <div class="guide-step-rail">
+                <span class="step-number">6</span>
+            </div>
+            <div class="guide-step-content">
+                <div class="guide-step-head">
+                    <div>
+                        <h2 class="guide-step-title">Browse published schedules &amp; subscribe</h2>
+                        <div class="guide-step-role">Student / Public Viewer</div>
                     </div>
-                    <div class="form-check">
+                    <label class="guide-check-label" for="chk-step-6">
                         <input class="form-check-input guide-step-check" type="checkbox" id="chk-step-6" data-step="step-6" />
-                        <label class="form-check-label small fw-semibold" for="chk-step-6">Mark Done</label>
-                    </div>
+                        <span>Done</span>
+                    </label>
                 </div>
-                <ul class="small text-muted mb-3 ps-4">
-                    <li>Open <strong>View Schedule</strong> (<code>/Schedule/Public</code>) as a Student or guest.</li>
-                    <li>Select your <strong>Academic Year</strong>, <strong>Program</strong>, <strong>Program Type</strong>, and <strong>Section</strong> to see the published grid and course summary.</li>
-                    <li>Enter an email in the <strong>Subscribe</strong> panel on the right to receive notifications whenever that section's schedule is published or updated.</li>
-                </ul>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="@DemoAction("Student", "/Schedule/Public")" class="btn btn-sm btn-secondary fw-semibold">
-                        <i class="bi bi-calendar-event me-1"></i> Open Public Schedule &amp; Subscribe (as Student)
-                    </a>
-                    <a href="@DemoAction("Student", "/Analytics")" class="btn btn-sm btn-outline-secondary">
-                        <i class="bi bi-graph-up me-1"></i> Student Schedule Analytics
-                    </a>
+                <p class="guide-step-desc">
+                    Filter published timetables by academic year, program, and section, export to PDF, or subscribe with an email address for automatic schedule change alerts.
+                </p>
+                <div class="guide-step-actions">
+                    <a href="@DemoAction("Student", "/Schedule/Public")" class="btn btn-sm btn-dark">Open Public Schedule</a>
+                    <a href="@DemoAction("Student", "/Analytics")" class="btn btn-sm btn-link text-secondary text-decoration-none">View Student Analytics</a>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- STEP 7 -->
-        <div class="card border-0 shadow-sm rounded-4 guide-step-card" data-step-id="step-7">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="step-number bg-danger-subtle text-danger">7</span>
-                        <div>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <h2 class="h5 fw-bold mb-0">Instructor Registration &amp; PO Authentication / Sign-In Approval</h2>
-                                <span class="badge bg-danger-subtle text-danger rounded-pill">Roles: Guest &rarr; Program Officer</span>
-                            </div>
-                            <div class="text-muted small">Self-registered instructors wait in a pending queue until authenticated and approved by the Program Officer.</div>
-                        </div>
+        <!-- Step 7 -->
+        <section class="guide-step-card" data-step-id="step-7">
+            <div class="guide-step-rail">
+                <span class="step-number">7</span>
+            </div>
+            <div class="guide-step-content">
+                <div class="guide-step-head">
+                    <div>
+                        <h2 class="guide-step-title">Approve instructors &amp; explore multi-tenant portals</h2>
+                        <div class="guide-step-role">Guest &rarr; Program Officer</div>
                     </div>
-                    <div class="form-check">
+                    <label class="guide-check-label" for="chk-step-7">
                         <input class="form-check-input guide-step-check" type="checkbox" id="chk-step-7" data-step="step-7" />
-                        <label class="form-check-label small fw-semibold" for="chk-step-7">Mark Done</label>
-                    </div>
+                        <span>Done</span>
+                    </label>
                 </div>
-                <ul class="small text-muted mb-3 ps-4">
-                    <li>New instructors fill out <strong>Register as Instructor</strong> (<code>/Account/RegisterInstructor</code>). Their account is created with <code>IsApproved = false</code> and a password-setup email link is generated.</li>
-                    <li>They cannot sign in until a <strong>Program Officer</strong> (or Admin) verifies them in <strong>Instructor Approvals</strong> (<code>/ProgramOfficer/InstructorApprovals</code>), assigns their department/hours, and approves them.</li>
-                    <li>Once approved, the instructor can sign in via <strong>Login</strong> (<code>/Identity/Account/Login</code>) and manage their availability and schedule.</li>
-                </ul>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="/Account/RegisterInstructor" class="btn btn-sm btn-outline-danger">
-                        <i class="bi bi-person-plus me-1"></i> Instructor Registration Form
-                    </a>
-                    <a href="@DemoAction("ProgramOfficer", "/ProgramOfficer/InstructorApprovals")" class="btn btn-sm btn-primary fw-semibold">
-                        <i class="bi bi-person-check me-1"></i> Approve Registrations (as PO)
-                    </a>
+                <p class="guide-step-desc">
+                    In live SaaS mode, users first enter their institution workspace (Stage 1) and then sign in or self-register as an instructor (Stage 2) for Program Officer approval.
+                </p>
+                <div class="guide-step-actions">
+                    <a href="@DemoAction("ProgramOfficer", "/ProgramOfficer/InstructorApprovals")" class="btn btn-sm btn-dark">Review Instructor Queue</a>
+                    <a asp-controller="Institution" asp-action="Access" class="btn btn-sm btn-outline-secondary">Institution Portal</a>
+                    <a asp-controller="Institution" asp-action="Register" class="btn btn-sm btn-link text-secondary text-decoration-none">Sign Up Institution</a>
                 </div>
             </div>
-        </div>
+        </section>
 
     </div>
 </div>
@@ -320,4 +258,3 @@
 @section Scripts {
     <script src="~/js/demo-guide.js" asp-append-version="true"></script>
 }
-

@@ -1,44 +1,45 @@
 @page
 @model LoginWith2faModel
 @{
-    ViewData["Title"] = "Two-factor authentication";
+    ViewData["Title"] = "Two-factor verification";
 }
 
-<partial name="_StatusMessage" model="Model.StatusMessage" />
+<div class="claude-auth-heading">
+    <h1 class="claude-display-title">Verify your identity</h1>
+    <p class="claude-subtitle">Enter the 6-digit verification code sent to you or shown in your authenticator app.</p>
+</div>
 
-<h2>@ViewData["Title"]</h2>
-<hr />
-<p>
-    Please check your email for the code and enter it below.
-</p>
-<div class="row">
-    <div class="col-md-8 offset-md-2">
-        <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
-            <input asp-for="RememberMe" type="hidden" />
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="mb-3">
-                <label asp-for="Input.TwoFactorCode" class="form-label"><b>Authentication Code</b></label>
-                <div class="d-flex gap-2 justify-content-center">
-                    <input type="text" maxlength="1" class="form-control text-center" style="width: 50px; height: 50px; font-size: 1.5rem;" />
-                    <input type="text" maxlength="1" class="form-control text-center" style="width: 50px; height: 50px; font-size: 1.5rem;" />
-                    <input type="text" maxlength="1" class="form-control text-center" style="width: 50px; height: 50px; font-size: 1.5rem;" />
-                    <input type="text" maxlength="1" class="form-control text-center" style="width: 50px; height: 50px; font-size: 1.5rem;" />
-                    <input type="text" maxlength="1" class="form-control text-center" style="width: 50px; height: 50px; font-size: 1.5rem;" />
-                    <input type="text" maxlength="1" class="form-control text-center" style="width: 50px; height: 50px; font-size: 1.5rem;" />
-                </div>
-                <input asp-for="Input.TwoFactorCode" type="hidden" />
-                <span asp-validation-for="Input.TwoFactorCode" class="text-danger"></span>
+<div class="claude-card">
+    <partial name="_StatusMessage" model="Model.StatusMessage" />
+
+    <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+        <input asp-for="RememberMe" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+
+        <div class="claude-field">
+            <label asp-for="Input.TwoFactorCode" class="claude-label text-center mb-3">Authentication code</label>
+            <div class="d-flex gap-2 justify-content-center mb-2">
+                <input type="text" maxlength="1" inputmode="numeric" class="form-control claude-input otp-digit" />
+                <input type="text" maxlength="1" inputmode="numeric" class="form-control claude-input otp-digit" />
+                <input type="text" maxlength="1" inputmode="numeric" class="form-control claude-input otp-digit" />
+                <input type="text" maxlength="1" inputmode="numeric" class="form-control claude-input otp-digit" />
+                <input type="text" maxlength="1" inputmode="numeric" class="form-control claude-input otp-digit" />
+                <input type="text" maxlength="1" inputmode="numeric" class="form-control claude-input otp-digit" />
             </div>
-                    <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-gradient-primary btn-lg fw-bold fs-6">Log in</button>
-                    </div>
-        </form>
+            <input asp-for="Input.TwoFactorCode" type="hidden" />
+            <span asp-validation-for="Input.TwoFactorCode" class="text-danger small d-block text-center"></span>
+        </div>
+
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn-claude-primary">Verify and sign in</button>
+        </div>
+    </form>
+
+    <div class="text-center mt-4 pt-3 border-top">
+        <span class="small text-muted">Lost access to your verification device?</span>
+        <a asp-page="./LoginWithRecoveryCode" asp-route-returnUrl="@Model.ReturnUrl" class="claude-link ms-1">Use a recovery code</a>
     </div>
 </div>
-<p>
-    If you don't have access to your code generator device or email, you can
-    <a asp-page="./LoginWithRecoveryCode" asp-route-returnUrl="@Model.ReturnUrl">log in with a recovery code</a>.
-</p>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

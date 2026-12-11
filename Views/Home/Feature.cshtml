@@ -15,9 +15,6 @@
     <div class="feature-hero mb-4" style="background: @Model.AccentGradient;">
         <div class="row align-items-center g-4">
             <div class="col-lg-8">
-                <span class="badge bg-white text-dark fw-semibold px-3 py-2 rounded-pill mb-3">
-                    <i class="bi @Model.Icon me-1"></i> @Model.BadgeText
-                </span>
                 <h1 class="display-5 fw-bold mb-3">@Model.Title</h1>
                 <p class="lead mb-4 opacity-90">@Model.Subtitle</p>
 
@@ -56,7 +53,7 @@
                     </h2>
                     <p class="text-muted mb-4" style="line-height: 1.7;">@Model.Overview</p>
 
-                    <h3 class="h6 fw-bold text-uppercase text-muted mb-3">Key Capabilities</h3>
+                    <h3 class="h6 fw-bold text-dark mb-3">Key Capabilities</h3>
                     <div class="row g-3">
                         @foreach (var item in Model.Highlights)
                         {
@@ -96,7 +93,7 @@
                     @if (string.Equals(Model.Slug, "role-based-access", StringComparison.OrdinalIgnoreCase))
                     {
                         <hr class="my-4" />
-                        <h3 class="h6 fw-bold text-uppercase text-muted mb-2">Quick Role Demos</h3>
+                        <h3 class="h6 fw-bold text-dark mb-2">Quick Role Demos</h3>
                         <div class="d-flex flex-wrap gap-2">
                             <a href="/Demo?role=Admin" class="btn btn-sm btn-outline-danger">Admin</a>
                             <a href="/Demo?role=ProgramOfficer" class="btn btn-sm btn-outline-primary">Program Officer</a>

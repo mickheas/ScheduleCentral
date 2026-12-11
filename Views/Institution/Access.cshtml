@@ -1,89 +1,77 @@
 @model ScheduleCentral.Models.ViewModels.InstitutionAccessViewModel
 @{
-    ViewData["Title"] = "Institution Access";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Sign in to institution";
+    Layout = "~/Areas/Identity/Pages/Account/_Layout.cshtml";
     var activeCode = ViewBag.ActiveInstitutionCode as string;
     var activeName = ViewBag.ActiveInstitutionName as string;
     var isAuthenticated = ViewBag.IsAuthenticated as bool? ?? false;
 }
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/identity-manage.css" asp-append-version="true" />
-}
+<div class="claude-auth-heading">
+    <h1 class="claude-display-title">Sign in to your institution</h1>
+    <p class="claude-subtitle">Enter your institution code and workspace passcode to continue.</p>
+</div>
 
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6 col-xl-5">
-            <div class="auth-card bg-white">
-                <div class="auth-header">
-                    <span class="badge bg-white text-primary fw-semibold px-3 py-1 rounded-pill mb-2">
-                        Stage 1 of 2 · Institution Workspace
-                    </span>
-                    <h3 class="fw-bold mb-1">Enter Your Institution Portal</h3>
-                    <p class="mb-0 opacity-75 small">Verify your institution credentials first, then sign in with your role account.</p>
-                </div>
-
-                <div class="p-4 p-md-5">
-                    @if (!string.IsNullOrWhiteSpace(activeCode))
-                    {
-                        <div class="alert alert-info border-0 shadow-sm small mb-4">
-                            <div class="fw-bold mb-1">
-                                <i class="bi bi-building-check me-1"></i> Active Workspace: @activeName (@activeCode)
-                            </div>
-                            <div class="d-flex flex-wrap gap-2 mt-2">
-                                @if (!isAuthenticated)
-                                {
-                                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-sm btn-primary fw-semibold">
-                                        Continue to Stage 2 Sign-In
-                                    </a>
-                                }
-                                else
-                                {
-                                    <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-primary fw-semibold">
-                                        Go to Dashboard
-                                    </a>
-                                }
-                                <form asp-controller="Institution" asp-action="ExitWorkspace" method="post" class="m-0">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Exit Workspace</button>
-                                </form>
-                            </div>
-                        </div>
-                    }
-
-                    <form asp-action="Access" method="post">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" asp-for="ReturnUrl" />
-                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
-
-                        <div class="form-floating mb-3">
-                            <input asp-for="Code" class="form-control text-uppercase" autocomplete="organization" placeholder="INST-CODE" />
-                            <label asp-for="Code">Institution Code (e.g. DEFAULT, ACME)</label>
-                            <span asp-validation-for="Code" class="text-danger small"></span>
-                        </div>
-
-                        <div class="form-floating mb-4">
-                            <input asp-for="Passcode" class="form-control" autocomplete="current-password" placeholder="Workspace Passcode" />
-                            <label asp-for="Passcode">Workspace Passcode</label>
-                            <span asp-validation-for="Passcode" class="text-danger small"></span>
-                        </div>
-
-                        <div class="d-grid mb-3">
-                            <button type="submit" class="btn btn-gradient-primary btn-lg fw-bold fs-6">
-                                Continue to Role Sign-In <i class="bi bi-arrow-right ms-1"></i>
-                            </button>
-                        </div>
-
-                        <div class="text-center border-top pt-3 mt-3">
-                            <span class="small text-muted d-block mb-1">New university or college?</span>
-                            <a asp-controller="Institution" asp-action="Register" class="small text-decoration-none text-primary fw-bold">
-                                <i class="bi bi-building-add me-1"></i> Sign Up Your Institution
-                            </a>
-                        </div>
-                    </form>
+<div class="claude-card">
+    @if (!string.IsNullOrWhiteSpace(activeCode))
+    {
+        <div class="workspace-strip">
+            <div class="workspace-strip-info">
+                <span class="workspace-strip-icon"><i class="bi bi-building-check"></i></span>
+                <div class="min-w-0">
+                    <div class="workspace-strip-name">@activeName</div>
+                    <div class="workspace-strip-code">Active workspace (@activeCode)</div>
                 </div>
             </div>
+            <div class="d-flex align-items-center gap-2">
+                @if (!isAuthenticated)
+                {
+                    <a asp-area="Identity" asp-page="/Account/Login" class="workspace-switch-btn">Continue</a>
+                }
+                else
+                {
+                    <a asp-area="" asp-controller="Home" asp-action="Index" class="workspace-switch-btn">Dashboard</a>
+                }
+                <form asp-area="" asp-controller="Institution" asp-action="ExitWorkspace" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="workspace-switch-btn">Exit</button>
+                </form>
+            </div>
         </div>
+    }
+
+    <form asp-area="" asp-controller="Institution" asp-action="Access" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+
+        <div class="claude-field">
+            <label asp-for="Code" class="claude-label">Institution code</label>
+            <input asp-for="Code" class="form-control claude-input text-uppercase" autocomplete="organization" placeholder="e.g. DEFAULT or AASU" />
+            <span asp-validation-for="Code" class="text-danger small"></span>
+        </div>
+
+        <div class="claude-field">
+            <label asp-for="Passcode" class="claude-label">Workspace passcode</label>
+            <div class="password-wrap">
+                <input asp-for="Passcode" type="password" class="form-control claude-input" autocomplete="current-password" placeholder="Enter workspace passcode" />
+                <button type="button" class="password-toggle-btn" aria-label="Show password">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+            <span asp-validation-for="Passcode" class="text-danger small"></span>
+        </div>
+
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn-claude-primary">Continue</button>
+        </div>
+    </form>
+
+    <div class="claude-divider">or</div>
+
+    <div class="text-center">
+        <span class="small text-muted">New university or college?</span>
+        <a asp-area="" asp-controller="Institution" asp-action="Register" class="claude-link ms-1">Create institution workspace</a>
     </div>
 </div>
 

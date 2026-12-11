@@ -1,21 +1,25 @@
-﻿@page
+@page
 @model LogoutModel
 @{
-    ViewData["Title"] = "Log out";
+    ViewData["Title"] = "Sign out";
 }
 
-<header>
-    <h1>@ViewData["Title"]</h1>
-    @{
-        if (User.Identity?.IsAuthenticated ?? false)
-        {
-            <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
-                <button type="submit" class="nav-link btn btn-link text-dark">Click here to Logout</button>
-            </form>
-        }
-        else
-        {
-            <p>You have successfully logged out of the application.</p>
-        }
+<div class="claude-auth-heading">
+    <h1 class="claude-display-title">Sign out</h1>
+    <p class="claude-subtitle">End your current ScheduleCentral session.</p>
+</div>
+
+<div class="claude-card text-center">
+    @if (User.Identity?.IsAuthenticated ?? false)
+    {
+        <p class="small text-muted mb-4">Click below to confirm signing out of your account.</p>
+        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post" class="d-grid">
+            <button type="submit" class="btn-claude-primary">Sign out</button>
+        </form>
     }
-</header>
+    else
+    {
+        <p class="small text-muted mb-4">You have successfully signed out.</p>
+        <a asp-area="" asp-controller="Institution" asp-action="Access" class="btn-claude-primary d-flex">Return to portal sign-in</a>
+    }
+</div>

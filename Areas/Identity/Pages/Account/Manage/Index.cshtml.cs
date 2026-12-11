@@ -4,12 +4,12 @@
 
 using System;
 using System.ComponentModel.DataAnnotations;
-using System.Text.Encodings.Web;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using ScheduleCentral.Models;
+using ScheduleCentral.Services;
 
 namespace ScheduleCentral.Areas.Identity.Pages.Account.Manage
 {
@@ -17,45 +17,39 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account.Manage
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly ITenantContext _tenantContext;
 
         public IndexModel(
             UserManager<ApplicationUser> userManager,
-            SignInManager<ApplicationUser> signInManager)
+            SignInManager<ApplicationUser> signInManager,
+            ITenantContext tenantContext)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _tenantContext = tenantContext;
         }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         public string Username { get; set; }
+        public string Email { get; set; }
+        public string Department { get; set; }
+        public string InstitutionDisplay { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         [TempData]
         public string StatusMessage { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         [BindProperty]
         public InputModel Input { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         public class InputModel
         {
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
+            [StringLength(100)]
+            [Display(Name = "First name")]
+            public string FirstName { get; set; }
+
+            [StringLength(100)]
+            [Display(Name = "Last name")]
+            public string LastName { get; set; }
+
             [Phone]
             [Display(Name = "Phone number")]
             public string PhoneNumber { get; set; }
@@ -63,14 +57,20 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account.Manage
 
         private async Task LoadAsync(ApplicationUser user)
         {
-            var userName = await _userManager.GetUserNameAsync(user);
-            var phoneNumber = await _userManager.GetPhoneNumberAsync(user);
-
-            Username = userName;
+            Username = await _userManager.GetUserNameAsync(user);
+            Email = await _userManager.GetEmailAsync(user);
+            Department = user.Department;
+            var instName = _tenantContext.CurrentInstitutionName;
+            var instCode = _tenantContext.CurrentInstitutionCode;
+            InstitutionDisplay = !string.IsNullOrWhiteSpace(instName)
+                ? (!string.IsNullOrWhiteSpace(instCode) ? $"{instName} ({instCode})" : instName)
+                : "";
 
             Input = new InputModel
             {
-                PhoneNumber = phoneNumber
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                PhoneNumber = await _userManager.GetPhoneNumberAsync(user)
             };
         }
 
@@ -100,6 +100,30 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account.Manage
                 return Page();
             }
 
+            var updatedName = false;
+            var trimmedFirst = Input.FirstName?.Trim();
+            var trimmedLast = Input.LastName?.Trim();
+            if (!string.Equals(user.FirstName, trimmedFirst, StringComparison.Ordinal))
+            {
+                user.FirstName = trimmedFirst;
+                updatedName = true;
+            }
+            if (!string.Equals(user.LastName, trimmedLast, StringComparison.Ordinal))
+            {
+                user.LastName = trimmedLast;
+                updatedName = true;
+            }
+
+            if (updatedName)
+            {
+                var updateResult = await _userManager.UpdateAsync(user);
+                if (!updateResult.Succeeded)
+                {
+                    StatusMessage = "Unexpected error when trying to update your name.";
+                    return RedirectToPage();
+                }
+            }
+
             var phoneNumber = await _userManager.GetPhoneNumberAsync(user);
             if (Input.PhoneNumber != phoneNumber)
             {
@@ -112,7 +136,7 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account.Manage
             }
 
             await _signInManager.RefreshSignInAsync(user);
-            StatusMessage = "Your profile has been updated";
+            StatusMessage = "Your profile has been updated.";
             return RedirectToPage();
         }
     }

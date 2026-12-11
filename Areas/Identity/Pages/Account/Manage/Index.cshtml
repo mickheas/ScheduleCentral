@@ -1,50 +1,71 @@
-﻿@page
+@page
 @model IndexModel
 @{
     ViewData["Title"] = "Profile";
     ViewData["ActivePage"] = ManageNavPages.Index;
+    var fullName = $"{Model.Input?.FirstName} {Model.Input?.LastName}".Trim();
+    if (string.IsNullOrWhiteSpace(fullName))
+    {
+        fullName = Model.Username ?? "User";
+    }
+    var initial = string.IsNullOrWhiteSpace(fullName) ? "U" : fullName[..1].ToUpperInvariant();
 }
 
-<h4 class="text-center fw-bold mb-2 text-secondary">My Profile</h4>
-<p class="text-center text-muted small mb-4">Update your account details.</p>
+<h3>Profile</h3>
+<p class="settings-section-sub">Your personal information and workspace identity.</p>
 
 <partial name="_StatusMessage" for="StatusMessage" />
 
-<form id="profile-form" method="post">
+<div class="profile-identity-banner">
+    <div class="profile-avatar-lg" aria-hidden="true">@initial</div>
+    <div class="min-w-0">
+        <div class="fw-semibold text-dark">@fullName</div>
+        <div class="small text-muted">@(Model.Email ?? Model.Username)</div>
+        @if (!string.IsNullOrWhiteSpace(Model.InstitutionDisplay) || !string.IsNullOrWhiteSpace(Model.Department))
+        {
+            <div class="profile-meta-pills">
+                @if (!string.IsNullOrWhiteSpace(Model.InstitutionDisplay))
+                {
+                    <span class="profile-meta-chip"><i class="bi bi-building"></i> @Model.InstitutionDisplay</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Department))
+                {
+                    <span class="profile-meta-chip"><i class="bi bi-diagram-3"></i> @Model.Department</span>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<form id="profile-form" method="post" style="max-width: 540px;">
     <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
-    
-    <!-- Username (Read Only) -->
-    <div class="form-floating mb-3">
-        <input asp-for="Username" class="form-control bg-light" placeholder="Username" disabled />
-        <label asp-for="Username" class="form-label">Username</label>
+
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+            <label asp-for="Input.FirstName" class="claude-label">First name</label>
+            <input asp-for="Input.FirstName" class="form-control claude-input" placeholder="First name" />
+            <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Input.LastName" class="claude-label">Last name</label>
+            <input asp-for="Input.LastName" class="form-control claude-input" placeholder="Last name" />
+            <span asp-validation-for="Input.LastName" class="text-danger small"></span>
+        </div>
     </div>
 
-    <!-- Phone Number -->
-    <div class="form-floating mb-4">
-        <input asp-for="Input.PhoneNumber" class="form-control" placeholder="Phone Number" />
-        <label asp-for="Input.PhoneNumber" class="form-label">Phone Number</label>
+    <div class="claude-field">
+        <label asp-for="Username" class="claude-label">Username</label>
+        <input asp-for="Username" class="form-control claude-input" disabled />
+    </div>
+
+    <div class="claude-field">
+        <label asp-for="Input.PhoneNumber" class="claude-label">Phone number</label>
+        <input asp-for="Input.PhoneNumber" class="form-control claude-input" placeholder="+251 ..." />
         <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
     </div>
-    
-    <!-- Save Button -->
-    <div class="d-grid gap-2 mb-3">
-        <button id="update-profile-button" type="submit" class="btn btn-gradient-primary btn-lg fw-bold fs-6">Save Changes</button>
-    </div>
-    
-    <!-- Navigation Links (Since we hid the sidebar in this layout context) -->
-    <div class="d-flex justify-content-between border-top pt-3 mt-3">
-        <a asp-page="./ChangePassword" class="text-decoration-none small fw-bold text-secondary">
-            <i class="bi bi-key"></i> Change Password
-        </a>
-        <a asp-page="./Email" class="text-decoration-none small fw-bold text-secondary">
-            <i class="bi bi-envelope"></i> Update Email
-        </a>
-    </div>
-    
-    <div class="text-center mt-3">
-        <a href="/" class="text-decoration-none small text-muted">
-            <i class="bi bi-arrow-left"></i> Back to Dashboard
-        </a>
+
+    <div class="mt-4">
+        <button id="update-profile-button" type="submit" class="btn-claude-primary">Save changes</button>
     </div>
 </form>
 

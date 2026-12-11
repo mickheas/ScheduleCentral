@@ -1,108 +1,108 @@
 @model ScheduleCentral.Models.ViewModels.InstitutionRegisterViewModel
 @{
-    ViewData["Title"] = "Sign Up Institution";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Register institution";
+    ViewData["AuthMaxWidth"] = "640px";
+    Layout = "~/Areas/Identity/Pages/Account/_Layout.cshtml";
 }
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/identity-manage.css" asp-append-version="true" />
-}
+<div class="claude-auth-heading">
+    <h1 class="claude-display-title">Create your institution</h1>
+    <p class="claude-subtitle">Set up an isolated scheduling workspace and an initial administrator account.</p>
+</div>
 
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-8 col-xl-7">
-            <div class="auth-card bg-white">
-                <div class="auth-header">
-                    <span class="badge bg-white text-primary fw-semibold px-3 py-1 rounded-pill mb-2">
-                        SaaS Onboarding · New Tenant
-                    </span>
-                    <h3 class="fw-bold mb-1">Register Your Institution</h3>
-                    <p class="mb-0 opacity-75 small">Create your institution workspace passcode and initial Institution Administrator account.</p>
+<div class="claude-card">
+    <form asp-area="" asp-controller="Institution" asp-action="Register" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+
+        <h2 class="claude-form-section-title">Institution details</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-md-8">
+                <label asp-for="InstitutionName" class="claude-label">Institution name</label>
+                <input asp-for="InstitutionName" class="form-control claude-input" placeholder="e.g. Addis Ababa Science University" />
+                <span asp-validation-for="InstitutionName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="InstitutionCode" class="claude-label">Code</label>
+                <input asp-for="InstitutionCode" class="form-control claude-input text-uppercase" placeholder="e.g. AASU" />
+                <span asp-validation-for="InstitutionCode" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="ContactEmail" class="claude-label">Official contact email</label>
+                <input asp-for="ContactEmail" class="form-control claude-input" placeholder="scheduling@university.edu" />
+                <span asp-validation-for="ContactEmail" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="WorkspacePasscode" class="claude-label">Workspace passcode</label>
+                <div class="password-wrap">
+                    <input asp-for="WorkspacePasscode" type="password" class="form-control claude-input" autocomplete="new-password" placeholder="Create shared passcode" />
+                    <button type="button" class="password-toggle-btn" aria-label="Show password">
+                        <i class="bi bi-eye"></i>
+                    </button>
                 </div>
-
-                <div class="p-4 p-md-5">
-                    <form asp-action="Register" method="post">
-                        @Html.AntiForgeryToken()
-                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
-
-                        <h6 class="text-uppercase text-muted small fw-bold mb-3 border-bottom pb-2">
-                            1. Institution Workspace Details (Stage 1)
-                        </h6>
-                        <div class="row g-3 mb-4">
-                            <div class="col-md-7">
-                                <label asp-for="InstitutionName" class="form-label small fw-semibold"></label>
-                                <input asp-for="InstitutionName" class="form-control" placeholder="e.g. Addis Ababa Science University" />
-                                <span asp-validation-for="InstitutionName" class="text-danger small"></span>
-                            </div>
-                            <div class="col-md-5">
-                                <label asp-for="InstitutionCode" class="form-label small fw-semibold"></label>
-                                <input asp-for="InstitutionCode" class="form-control text-uppercase" placeholder="e.g. AASU" />
-                                <span asp-validation-for="InstitutionCode" class="text-danger small"></span>
-                            </div>
-                            <div class="col-md-12">
-                                <label asp-for="ContactEmail" class="form-label small fw-semibold"></label>
-                                <input asp-for="ContactEmail" class="form-control" placeholder="scheduling@university.edu" />
-                                <span asp-validation-for="ContactEmail" class="text-danger small"></span>
-                            </div>
-                            <div class="col-md-6">
-                                <label asp-for="WorkspacePasscode" class="form-label small fw-semibold"></label>
-                                <input asp-for="WorkspacePasscode" class="form-control" autocomplete="new-password" />
-                                <span asp-validation-for="WorkspacePasscode" class="text-danger small"></span>
-                            </div>
-                            <div class="col-md-6">
-                                <label asp-for="ConfirmWorkspacePasscode" class="form-label small fw-semibold"></label>
-                                <input asp-for="ConfirmWorkspacePasscode" class="form-control" autocomplete="new-password" />
-                                <span asp-validation-for="ConfirmWorkspacePasscode" class="text-danger small"></span>
-                            </div>
-                        </div>
-
-                        <h6 class="text-uppercase text-muted small fw-bold mb-3 border-bottom pb-2">
-                            2. Initial Institution Admin Account (Stage 2)
-                        </h6>
-                        <div class="row g-3 mb-4">
-                            <div class="col-md-6">
-                                <label asp-for="AdminFirstName" class="form-label small fw-semibold"></label>
-                                <input asp-for="AdminFirstName" class="form-control" />
-                                <span asp-validation-for="AdminFirstName" class="text-danger small"></span>
-                            </div>
-                            <div class="col-md-6">
-                                <label asp-for="AdminLastName" class="form-label small fw-semibold"></label>
-                                <input asp-for="AdminLastName" class="form-control" />
-                                <span asp-validation-for="AdminLastName" class="text-danger small"></span>
-                            </div>
-                            <div class="col-md-12">
-                                <label asp-for="AdminEmail" class="form-label small fw-semibold"></label>
-                                <input asp-for="AdminEmail" class="form-control" placeholder="admin@university.edu" />
-                                <span asp-validation-for="AdminEmail" class="text-danger small"></span>
-                            </div>
-                            <div class="col-md-6">
-                                <label asp-for="AdminPassword" class="form-label small fw-semibold"></label>
-                                <input asp-for="AdminPassword" class="form-control" autocomplete="new-password" />
-                                <span asp-validation-for="AdminPassword" class="text-danger small"></span>
-                            </div>
-                            <div class="col-md-6">
-                                <label asp-for="ConfirmAdminPassword" class="form-label small fw-semibold"></label>
-                                <input asp-for="ConfirmAdminPassword" class="form-control" autocomplete="new-password" />
-                                <span asp-validation-for="ConfirmAdminPassword" class="text-danger small"></span>
-                            </div>
-                        </div>
-
-                        <div class="d-grid mb-3">
-                            <button type="submit" class="btn btn-gradient-primary btn-lg fw-bold fs-6">
-                                <i class="bi bi-check-circle me-1"></i> Create Institution Workspace
-                            </button>
-                        </div>
-
-                        <div class="text-center">
-                            <span class="small text-muted">Already registered?</span>
-                            <a asp-controller="Institution" asp-action="Access" class="small text-decoration-none text-primary fw-bold ms-1">
-                                Sign in to Institution (Stage 1)
-                            </a>
-                        </div>
-                    </form>
+                <span asp-validation-for="WorkspacePasscode" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ConfirmWorkspacePasscode" class="claude-label">Confirm passcode</label>
+                <div class="password-wrap">
+                    <input asp-for="ConfirmWorkspacePasscode" type="password" class="form-control claude-input" autocomplete="new-password" placeholder="Repeat passcode" />
+                    <button type="button" class="password-toggle-btn" aria-label="Show password">
+                        <i class="bi bi-eye"></i>
+                    </button>
                 </div>
+                <span asp-validation-for="ConfirmWorkspacePasscode" class="text-danger small"></span>
             </div>
         </div>
+
+        <h2 class="claude-form-section-title">Administrator account</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label asp-for="AdminFirstName" class="claude-label">First name</label>
+                <input asp-for="AdminFirstName" class="form-control claude-input" placeholder="First name" />
+                <span asp-validation-for="AdminFirstName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="AdminLastName" class="claude-label">Last name</label>
+                <input asp-for="AdminLastName" class="form-control claude-input" placeholder="Last name" />
+                <span asp-validation-for="AdminLastName" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="AdminEmail" class="claude-label">Administrator email</label>
+                <input asp-for="AdminEmail" class="form-control claude-input" placeholder="admin@university.edu" />
+                <span asp-validation-for="AdminEmail" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="AdminPassword" class="claude-label">Password</label>
+                <div class="password-wrap">
+                    <input asp-for="AdminPassword" type="password" class="form-control claude-input" autocomplete="new-password" placeholder="At least 6 characters" />
+                    <button type="button" class="password-toggle-btn" aria-label="Show password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="AdminPassword" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ConfirmAdminPassword" class="claude-label">Confirm password</label>
+                <div class="password-wrap">
+                    <input asp-for="ConfirmAdminPassword" type="password" class="form-control claude-input" autocomplete="new-password" placeholder="Repeat password" />
+                    <button type="button" class="password-toggle-btn" aria-label="Show password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="ConfirmAdminPassword" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="d-grid">
+            <button type="submit" class="btn-claude-primary">Create institution workspace</button>
+        </div>
+    </form>
+
+    <div class="claude-divider">or</div>
+
+    <div class="text-center">
+        <span class="small text-muted">Already registered?</span>
+        <a asp-area="" asp-controller="Institution" asp-action="Access" class="claude-link ms-1">Sign in to your institution</a>
     </div>
 </div>
 

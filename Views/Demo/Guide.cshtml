@@ -37,13 +37,13 @@
             <div class="guide-header-actions">
                 @if (isDemo)
                 {
-                    <a asp-controller="Home" asp-action="Index" class="btn btn-dark btn-sm px-3">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-sm px-3">
                         Return to Dashboard
                     </a>
                 }
                 else
                 {
-                    <a href="@DemoAction("Department", "/CourseOffering")" class="btn btn-dark btn-sm px-3">
+                    <a href="@DemoAction("Department", "/CourseOffering")" class="btn btn-primary btn-sm px-3">
                         Start Step 1
                     </a>
                 }
@@ -89,7 +89,7 @@
                     Review courses in the catalog, configure year batches and section room requirements, assign instructors, and click <strong>Submit</strong> to forward the offering for review.
                 </p>
                 <div class="guide-step-actions">
-                    <a href="@DemoAction("Department", "/CourseOffering")" class="btn btn-sm btn-dark">Open Course Offerings</a>
+                    <a href="@DemoAction("Department", "/CourseOffering")" class="btn btn-sm btn-primary">Open Course Offerings</a>
                     <a href="@DemoAction("Department", "/CourseCatalog")" class="btn btn-sm btn-link text-secondary text-decoration-none">View Course Catalog</a>
                 </div>
             </div>
@@ -115,7 +115,7 @@
                     Approve pending department submissions, run the CSP solver from the Schedule Workspace, and open any section grid to drag and drop sessions with live conflict checks.
                 </p>
                 <div class="guide-step-actions">
-                    <a href="@DemoAction("ProgramOfficer", "/Schedule")" class="btn btn-sm btn-dark">Open Schedule Workspace</a>
+                    <a href="@DemoAction("ProgramOfficer", "/Schedule")" class="btn btn-sm btn-primary">Open Schedule Workspace</a>
                     <a href="@DemoAction("ProgramOfficer", "/ProgramOfficer/Index1")" class="btn btn-sm btn-link text-secondary text-decoration-none">Review Offerings</a>
                 </div>
             </div>
@@ -141,7 +141,7 @@
                     Once draft tweaks look balanced, open the Schedule Workspace and click <strong>Submit</strong> under <em>Submit for Approval</em> to send it to Top Management.
                 </p>
                 <div class="guide-step-actions">
-                    <a href="@DemoAction("ProgramOfficer", "/Schedule")" class="btn btn-sm btn-dark">Submit Draft Schedule</a>
+                    <a href="@DemoAction("ProgramOfficer", "/Schedule")" class="btn btn-sm btn-primary">Submit Draft Schedule</a>
                 </div>
             </div>
         </section>
@@ -166,7 +166,7 @@
                     Review the submitted publication and click <strong>Approve</strong> to publish timetables to students and instructors, or reject with feedback for revision.
                 </p>
                 <div class="guide-step-actions">
-                    <a href="@DemoAction("TopManagement", "/ScheduleApproval")" class="btn btn-sm btn-dark">Open Schedule Approvals</a>
+                    <a href="@DemoAction("TopManagement", "/ScheduleApproval")" class="btn btn-sm btn-primary">Open Schedule Approvals</a>
                     <a href="@DemoAction("TopManagement", "/Schedule/Audit")" class="btn btn-sm btn-link text-secondary text-decoration-none">View Schedule Audit</a>
                 </div>
             </div>
@@ -192,7 +192,7 @@
                     Update preferred teaching hours, inspect assigned classes, and propose empty-slot moves or peer instructor swaps for Program Officer approval.
                 </p>
                 <div class="guide-step-actions">
-                    <a href="@DemoAction("Instructor", "/Instructor/MySchedule")" class="btn btn-sm btn-dark">Open My Schedule</a>
+                    <a href="@DemoAction("Instructor", "/Instructor/MySchedule")" class="btn btn-sm btn-primary">Open My Schedule</a>
                     <a href="@DemoAction("Instructor", "/SwapRequest")" class="btn btn-sm btn-outline-secondary">Request Swap</a>
                     <a href="@DemoAction("ProgramOfficer", "/SwapRequest")" class="btn btn-sm btn-link text-secondary text-decoration-none">Review Swaps (as PO)</a>
                 </div>
@@ -219,7 +219,7 @@
                     Filter published timetables by academic year, program, and section, export to PDF, or subscribe with an email address for automatic schedule change alerts.
                 </p>
                 <div class="guide-step-actions">
-                    <a href="@DemoAction("Student", "/Schedule/Public")" class="btn btn-sm btn-dark">Open Public Schedule</a>
+                    <a href="@DemoAction("Student", "/Schedule/Public")" class="btn btn-sm btn-primary">Open Public Schedule</a>
                     <a href="@DemoAction("Student", "/Analytics")" class="btn btn-sm btn-link text-secondary text-decoration-none">View Student Analytics</a>
                 </div>
             </div>
@@ -245,7 +245,7 @@
                     In live SaaS mode, users first enter their institution workspace (Stage 1) and then sign in or self-register as an instructor (Stage 2) for Program Officer approval.
                 </p>
                 <div class="guide-step-actions">
-                    <a href="@DemoAction("ProgramOfficer", "/ProgramOfficer/InstructorApprovals")" class="btn btn-sm btn-dark">Review Instructor Queue</a>
+                    <a href="@DemoAction("ProgramOfficer", "/ProgramOfficer/InstructorApprovals")" class="btn btn-sm btn-primary">Review Instructor Queue</a>
                     <a asp-controller="Institution" asp-action="Access" class="btn btn-sm btn-outline-secondary">Institution Portal</a>
                     <a asp-controller="Institution" asp-action="Register" class="btn btn-sm btn-link text-secondary text-decoration-none">Sign Up Institution</a>
                 </div>

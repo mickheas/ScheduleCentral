@@ -4,7 +4,7 @@
     left: 0;
     right: 0;
     height: 40px;
-    background: linear-gradient(90deg, #529eebff 0%, #9ec5feff 100%);
+    background: var(--sc-banner-gradient);
     color: #ffffff;
     z-index: 1060;
     display: flex;
@@ -12,7 +12,7 @@
     justify-content: space-between;
     padding: 0 1.25rem;
     font-size: 0.85rem;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 6px rgba(1, 142, 229, 0.16);
 }
 
 body {

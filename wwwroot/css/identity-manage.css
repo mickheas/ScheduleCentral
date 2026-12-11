@@ -1,34 +1,20 @@
-:root {
-    --claude-bg: #FAF9F5;
-    --claude-surface: #FFFFFF;
-    --claude-subtle: #F3F1E9;
-    --claude-hover: #F6F4EE;
-    --claude-border: #E5E2D8;
-    --claude-border-strong: #CFCAC0;
-    --claude-ink: #141413;
-    --claude-muted: #68665F;
-    --claude-accent: #C96442;
-    --claude-accent-hover: #B45332;
-    --claude-btn: #191918;
-    --claude-btn-hover: #2E2D2A;
-    --claude-danger: #B91C1C;
-    --claude-success: #15803D;
-    --claude-radius-card: 16px;
-    --claude-radius-input: 10px;
-}
-
 html, body.claude-page {
-    background-color: var(--claude-bg);
-    color: var(--claude-ink);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--sc-bg);
+    color: var(--sc-ink);
+    font-family: var(--bs-font-sans-serif);
     min-height: 100vh;
 }
 
 /* Shared Top Header Bar */
+.claude-topbar-wrap {
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--sc-border);
+    width: 100%;
+}
+
 .claude-topbar {
-    height: 64px;
+    height: 60px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -43,27 +29,28 @@ html, body.claude-page {
     align-items: center;
     gap: 10px;
     text-decoration: none;
-    color: var(--claude-ink);
-    font-weight: 600;
+    color: var(--sc-ink);
+    font-weight: 700;
     font-size: 0.95rem;
-    letter-spacing: -0.01em;
+    letter-spacing: 0.04em;
 }
 
 .claude-brand:hover {
-    color: var(--claude-ink);
+    color: var(--sc-primary);
 }
 
 .claude-brand-mark {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 8px;
-    background-color: var(--claude-accent);
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #529eeb 0%, #018ee5 100%);
+    color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 0.9rem;
     flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(1, 142, 229, 0.22);
 }
 
 .claude-topbar-links {
@@ -75,13 +62,13 @@ html, body.claude-page {
 .claude-nav-link {
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--claude-muted);
+    color: var(--sc-muted);
     text-decoration: none;
     transition: color 0.15s ease;
 }
 
 .claude-nav-link:hover {
-    color: var(--claude-ink);
+    color: var(--sc-primary);
 }
 
 /* Centered Auth Canvas */
@@ -91,47 +78,59 @@ html, body.claude-page {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 24px 16px 48px;
+    padding: 32px 16px 56px;
 }
 
 .claude-auth-container {
     width: 100%;
-    max-width: var(--auth-max-width, 430px);
+    max-width: var(--auth-max-width, 440px);
 }
 
 .claude-auth-heading {
     text-align: center;
-    margin-bottom: 24px;
+    margin-bottom: 22px;
 }
 
 .claude-display-title {
-    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
-    font-weight: 500;
-    font-size: 2rem;
-    line-height: 1.18;
+    font-family: var(--bs-font-sans-serif);
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1.22;
     letter-spacing: -0.025em;
-    color: var(--claude-ink);
-    margin: 0 0 8px;
+    color: var(--sc-ink);
+    margin: 0 0 6px;
 }
 
 .claude-subtitle {
     font-size: 0.9375rem;
-    color: var(--claude-muted);
+    color: var(--sc-muted);
     line-height: 1.5;
     margin: 0;
 }
 
 .claude-card {
-    background-color: var(--claude-surface);
-    border: 1px solid var(--claude-border);
-    border-radius: var(--claude-radius-card);
-    padding: 30px 28px;
-    box-shadow: 0 1px 3px rgba(20, 20, 19, 0.04), 0 12px 32px rgba(20, 20, 19, 0.03);
+    position: relative;
+    overflow: hidden;
+    background-color: var(--sc-surface);
+    border: 1px solid var(--sc-border);
+    border-radius: var(--sc-radius-card);
+    padding: 32px 28px 28px;
+    box-shadow: var(--sc-shadow-card);
+}
+
+.claude-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--sc-accent-gradient);
 }
 
 @media (max-width: 575.98px) {
     .claude-card {
-        padding: 24px 20px;
+        padding: 26px 20px 22px;
     }
 }
 
@@ -141,9 +140,9 @@ html, body.claude-page {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    background-color: var(--claude-subtle);
-    border: 1px solid var(--claude-border);
-    border-radius: var(--claude-radius-input);
+    background-color: var(--sc-surface-tint);
+    border: 1px solid var(--sc-border);
+    border-radius: var(--sc-radius-control);
     padding: 10px 14px;
     margin-bottom: 20px;
 }
@@ -156,23 +155,23 @@ html, body.claude-page {
 }
 
 .workspace-strip-icon {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: 8px;
-    background-color: var(--claude-surface);
-    border: 1px solid var(--claude-border);
-    color: var(--claude-ink);
+    background-color: var(--sc-surface);
+    border: 1px solid var(--sc-border);
+    color: var(--sc-primary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.875rem;
+    font-size: 0.9rem;
     flex-shrink: 0;
 }
 
 .workspace-strip-name {
     font-size: 0.85rem;
     font-weight: 600;
-    color: var(--claude-ink);
+    color: var(--sc-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -180,34 +179,37 @@ html, body.claude-page {
 
 .workspace-strip-code {
     font-size: 0.78rem;
-    color: var(--claude-muted);
+    color: var(--sc-muted);
 }
 
 .workspace-switch-btn {
-    background: transparent;
-    border: 1px solid var(--claude-border-strong);
-    color: var(--claude-ink);
+    background-color: var(--sc-surface);
+    border: 1px solid var(--sc-border-strong);
+    color: var(--sc-ink);
     border-radius: 7px;
     font-size: 0.78rem;
     font-weight: 500;
     padding: 4px 10px;
     cursor: pointer;
     flex-shrink: 0;
-    transition: background-color 0.15s ease;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .workspace-switch-btn:hover {
-    background-color: var(--claude-surface);
+    background-color: var(--sc-primary-soft);
+    border-color: var(--sc-primary);
+    color: var(--sc-primary);
 }
 
 /* Section Heading inside Wide Forms */
 .claude-form-section-title {
     font-size: 0.95rem;
     font-weight: 600;
-    color: var(--claude-ink);
+    color: var(--sc-ink);
     margin: 0 0 14px;
     padding-bottom: 8px;
-    border-bottom: 1px solid var(--claude-border);
+    border-bottom: 1px solid var(--sc-border);
 }
 
 /* Form Controls */
@@ -226,7 +228,7 @@ html, body.claude-page {
     display: block;
     font-size: 0.84rem;
     font-weight: 500;
-    color: var(--claude-ink);
+    color: var(--sc-ink);
     margin-bottom: 6px;
 }
 
@@ -238,10 +240,10 @@ html, body.claude-page {
 .settings-card .form-control,
 .claude-card .form-control {
     height: 44px;
-    border-radius: var(--claude-radius-input);
-    border: 1px solid var(--claude-border-strong);
-    background-color: var(--claude-surface);
-    color: var(--claude-ink);
+    border-radius: var(--sc-radius-control);
+    border: 1px solid var(--sc-border-strong);
+    background-color: var(--sc-surface);
+    color: var(--sc-ink);
     font-size: 0.9375rem;
     padding: 0 14px;
     box-shadow: none;
@@ -251,17 +253,17 @@ html, body.claude-page {
 .claude-input:focus,
 .settings-card .form-control:focus,
 .claude-card .form-control:focus {
-    border-color: var(--claude-accent);
-    box-shadow: 0 0 0 3px rgba(201, 100, 66, 0.14);
-    background-color: var(--claude-surface);
+    border-color: var(--sc-primary);
+    box-shadow: var(--sc-focus-ring);
+    background-color: var(--sc-surface);
 }
 
 .claude-input:disabled,
 .claude-input[readonly],
 .settings-card .form-control:disabled {
-    background-color: var(--claude-subtle);
-    color: var(--claude-muted);
-    border-color: var(--claude-border);
+    background-color: var(--sc-surface-tint);
+    color: var(--sc-muted);
+    border-color: var(--sc-border);
 }
 
 /* Password Visibility Toggle */
@@ -280,7 +282,7 @@ html, body.claude-page {
     transform: translateY(-50%);
     background: transparent;
     border: none;
-    color: var(--claude-muted);
+    color: var(--sc-muted);
     width: 32px;
     height: 32px;
     border-radius: 6px;
@@ -292,13 +294,13 @@ html, body.claude-page {
 }
 
 .password-toggle-btn:hover {
-    color: var(--claude-ink);
-    background-color: var(--claude-hover);
+    color: var(--sc-primary);
+    background-color: var(--sc-primary-soft);
 }
 
 .claude-hint {
-    font-size: 0.78rem;
-    color: var(--claude-muted);
+    font-size: 0.8rem;
+    color: var(--sc-muted);
     margin-top: 4px;
 }
 
@@ -307,35 +309,36 @@ html, body.claude-page {
 .settings-card .btn-primary,
 .claude-card .btn-gradient-primary {
     height: 44px;
-    border-radius: var(--claude-radius-input);
-    background-color: var(--claude-btn);
-    border: 1px solid var(--claude-btn);
-    color: #FFFFFF;
+    border-radius: var(--sc-radius-control);
+    background-color: var(--sc-primary);
+    border: 1px solid var(--sc-primary);
+    color: #ffffff;
     font-size: 0.9375rem;
-    font-weight: 500;
+    font-weight: 600;
     padding: 0 18px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    transition: background-color 0.15s ease, transform 0.1s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     text-decoration: none;
 }
 
 .btn-claude-primary:hover,
 .settings-card .btn-primary:hover,
 .claude-card .btn-gradient-primary:hover {
-    background-color: var(--claude-btn-hover);
-    border-color: var(--claude-btn-hover);
-    color: #FFFFFF;
+    background-color: var(--sc-primary-hover);
+    border-color: var(--sc-primary-hover);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(1, 142, 229, 0.2);
 }
 
 .btn-claude-secondary {
     height: 40px;
-    border-radius: var(--claude-radius-input);
-    background-color: var(--claude-surface);
-    border: 1px solid var(--claude-border-strong);
-    color: var(--claude-ink);
+    border-radius: var(--sc-radius-control);
+    background-color: var(--sc-surface);
+    border: 1px solid var(--sc-border-strong);
+    color: var(--sc-ink);
     font-size: 0.875rem;
     font-weight: 500;
     padding: 0 14px;
@@ -344,24 +347,24 @@ html, body.claude-page {
     justify-content: center;
     gap: 6px;
     text-decoration: none;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .btn-claude-secondary:hover {
-    background-color: var(--claude-hover);
-    border-color: var(--claude-ink);
-    color: var(--claude-ink);
+    background-color: var(--sc-surface-tint);
+    border-color: var(--sc-primary);
+    color: var(--sc-primary);
 }
 
 .claude-link {
-    color: var(--claude-accent);
+    color: var(--sc-primary);
     font-weight: 500;
     text-decoration: none;
     font-size: 0.875rem;
 }
 
 .claude-link:hover {
-    color: var(--claude-accent-hover);
+    color: var(--sc-primary-hover);
     text-decoration: underline;
 }
 
@@ -370,7 +373,7 @@ html, body.claude-page {
     align-items: center;
     gap: 12px;
     margin: 22px 0;
-    color: var(--claude-muted);
+    color: var(--sc-muted);
     font-size: 0.8rem;
 }
 
@@ -379,34 +382,34 @@ html, body.claude-page {
     content: "";
     flex: 1;
     height: 1px;
-    background-color: var(--claude-border);
+    background-color: var(--sc-border);
 }
 
 .claude-auth-footer {
     text-align: center;
     margin-top: 24px;
     font-size: 0.8125rem;
-    color: var(--claude-muted);
+    color: var(--sc-muted);
 }
 
 .claude-auth-footer a {
-    color: var(--claude-muted);
+    color: var(--sc-muted);
     text-decoration: underline;
     text-underline-offset: 3px;
 }
 
 .claude-auth-footer a:hover {
-    color: var(--claude-ink);
+    color: var(--sc-primary);
 }
 
 /* Alerts & Validation */
 .claude-alert {
-    border-radius: var(--claude-radius-input);
+    border-radius: var(--sc-radius-control);
     padding: 12px 14px;
     font-size: 0.875rem;
-    border: 1px solid var(--claude-border);
-    background-color: var(--claude-subtle);
-    color: var(--claude-ink);
+    border: 1px solid var(--sc-border);
+    background-color: var(--sc-surface-tint);
+    color: var(--sc-ink);
     margin-bottom: 18px;
 }
 
@@ -424,8 +427,8 @@ html, body.claude-page {
    Settings Shell (Profile, Email, Password, 2FA, Personal Data)
    ========================================================= */
 .settings-topbar {
-    border-bottom: 1px solid var(--claude-border);
-    background-color: rgba(250, 249, 245, 0.92);
+    border-bottom: 1px solid var(--sc-border);
+    background-color: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(8px);
     position: sticky;
     top: 0;
@@ -447,16 +450,16 @@ html, body.claude-page {
     align-items: center;
     gap: 10px;
     font-size: 0.85rem;
-    color: var(--claude-muted);
+    color: var(--sc-muted);
 }
 
 .settings-avatar-sm {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 9999px;
-    background-color: var(--claude-ink);
-    color: #FFFFFF;
-    font-size: 0.75rem;
+    background-color: var(--sc-primary);
+    color: #ffffff;
+    font-size: 0.78rem;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
@@ -470,35 +473,35 @@ html, body.claude-page {
 }
 
 .settings-page-head {
-    margin-bottom: 28px;
+    margin-bottom: 24px;
 }
 
 .settings-page-title {
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: 2rem;
-    font-weight: 500;
+    font-family: var(--bs-font-sans-serif);
+    font-size: 1.75rem;
+    font-weight: 700;
     letter-spacing: -0.025em;
-    color: var(--claude-ink);
+    color: var(--sc-ink);
     margin: 0 0 4px;
 }
 
 .settings-page-subtitle {
     font-size: 0.9375rem;
-    color: var(--claude-muted);
+    color: var(--sc-muted);
     margin: 0;
 }
 
 .settings-grid {
     display: grid;
     grid-template-columns: 220px 1fr;
-    gap: 32px;
+    gap: 28px;
     align-items: start;
 }
 
 @media (max-width: 767.98px) {
     .settings-grid {
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: 18px;
     }
 }
 
@@ -521,64 +524,79 @@ html, body.claude-page {
     align-items: center;
     gap: 10px;
     padding: 9px 12px;
-    border-radius: 8px;
+    border-radius: 9px;
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--claude-muted);
+    color: var(--sc-muted);
     text-decoration: none;
     background: transparent;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .settings-nav .nav-link:hover {
-    color: var(--claude-ink);
-    background-color: var(--claude-hover);
+    color: var(--sc-primary);
+    background-color: var(--sc-surface);
+    border-color: var(--sc-border);
 }
 
 .settings-nav .nav-link.active {
-    color: var(--claude-ink);
-    background-color: #EAE7DD;
+    color: var(--sc-primary);
+    background-color: var(--sc-primary-soft);
+    border-color: #c5e2fb;
     font-weight: 600;
 }
 
 .settings-card {
-    background-color: var(--claude-surface);
-    border: 1px solid var(--claude-border);
-    border-radius: var(--claude-radius-card);
+    position: relative;
+    overflow: hidden;
+    background-color: var(--sc-surface);
+    border: 1px solid var(--sc-border);
+    border-radius: var(--sc-radius-card);
     padding: 32px;
-    box-shadow: 0 1px 2px rgba(20, 20, 19, 0.03);
+    box-shadow: var(--sc-shadow-card);
+}
+
+.settings-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--sc-accent-gradient);
 }
 
 @media (max-width: 575.98px) {
     .settings-card {
-        padding: 22px 18px;
+        padding: 24px 18px;
     }
 }
 
 .settings-card h3 {
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: 1.45rem;
-    font-weight: 500;
-    color: var(--claude-ink);
-    margin: 0 0 6px;
+    font-family: var(--bs-font-sans-serif);
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--sc-ink);
+    margin: 0 0 4px;
 }
 
 .settings-card h4 {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 600;
-    color: var(--claude-ink);
-    margin: 22px 0 10px;
+    color: var(--sc-ink);
+    margin: 22px 0 8px;
 }
 
 .settings-section-sub {
     font-size: 0.875rem;
-    color: var(--claude-muted);
+    color: var(--sc-muted);
     margin: 0 0 24px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--claude-border);
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--sc-border);
 }
 
-/* Widen default Identity RCL .col-md-6 nicely inside the settings pane */
 .settings-card .row > .col-md-6 {
     width: 100%;
     max-width: 520px;
@@ -601,8 +619,8 @@ html, body.claude-page {
     align-items: center;
     gap: 16px;
     padding: 16px;
-    background-color: var(--claude-subtle);
-    border: 1px solid var(--claude-border);
+    background-color: var(--sc-surface-tint);
+    border: 1px solid var(--sc-border);
     border-radius: 12px;
     margin-bottom: 24px;
 }
@@ -611,11 +629,10 @@ html, body.claude-page {
     width: 52px;
     height: 52px;
     border-radius: 9999px;
-    background-color: var(--claude-accent);
-    color: #FFFFFF;
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: 1.35rem;
-    font-weight: 500;
+    background: linear-gradient(135deg, #529eeb 0%, #018ee5 100%);
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -626,7 +643,7 @@ html, body.claude-page {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 4px;
+    margin-top: 6px;
 }
 
 .profile-meta-chip {
@@ -634,9 +651,9 @@ html, body.claude-page {
     align-items: center;
     gap: 5px;
     font-size: 0.78rem;
-    color: var(--claude-muted);
-    background-color: var(--claude-surface);
-    border: 1px solid var(--claude-border);
+    color: var(--sc-ink);
+    background-color: var(--sc-surface);
+    border: 1px solid var(--sc-border);
     border-radius: 6px;
     padding: 2px 8px;
 }

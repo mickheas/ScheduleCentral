@@ -17,7 +17,7 @@
         Chart.defaults.plugins.tooltip.cornerRadius = 8;
         Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(15, 23, 42, 0.9)';
 
-        const defaultPalette = ['#6366f1', '#10b981', '#f59e0b', '#06b6d4', '#ec4899', '#8b5cf6', '#ef4444'];
+        const defaultPalette = ['#018ee5', '#10b981', '#f59e0b', '#0ea5e9', '#ec4899', '#529eeb', '#ef4444'];
 
         function getGradient(ctx, colorStart, colorEnd) {
             const gradient = ctx.createLinearGradient(0, 0, 0, 300);
@@ -81,7 +81,7 @@
                     datasets: [{
                         label: cfg.seriesLabel || 'Value',
                         data: cfg.data,
-                        backgroundColor: getGradient(ctx, cfg.colorStart || '#818cf8', cfg.colorEnd || '#4f46e5'),
+                        backgroundColor: getGradient(ctx, cfg.colorStart || '#9ec5fe', cfg.colorEnd || '#018ee5'),
                         borderRadius: 6,
                         barPercentage: 0.55
                     }]

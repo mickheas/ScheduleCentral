@@ -19,13 +19,13 @@
             Creation: '#94a3b8',
             Draft: '#9ca3af',
             Submitted: '#0ea5e9',
-            InReview: '#6366f1',
+            InReview: '#018ee5',
             Approved: '#22c55e',
             Rejected: '#ef4444',
             Returned: '#f97316'
         };
 
-        const fallbackColors = ['#4f46e5', '#0ea5e9', '#22c55e', '#f97316', '#ec4899', '#6366f1'];
+        const fallbackColors = ['#018ee5', '#0ea5e9', '#22c55e', '#f97316', '#ec4899', '#529eeb'];
 
         function hexToRgba(hex, alpha) {
             if (!hex) return 'rgba(0,0,0,0.5)';

@@ -24,7 +24,7 @@ namespace ScheduleCentral.Models.ViewModels
         public string Subtitle { get; set; } = "";
         public string Overview { get; set; } = "";
         public string Icon { get; set; } = "";
-        public string AccentGradient { get; set; } = "linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%)";
+        public string AccentGradient { get; set; } = "linear-gradient(180deg, #b1cae3 0%, #018ee5 100%)";
 
         public string? PrimaryCtaLabel { get; set; }
         public string? PrimaryCtaUrl { get; set; }

@@ -67,6 +67,9 @@ namespace ScheduleCentral.Middleware
                     new Claim(ClaimTypes.Name, userName),
                     new Claim(ClaimTypes.Email, userName),
                     new Claim(ClaimTypes.Role, demoRole),
+                    new Claim(HttpTenantContext.ClaimInstitutionId, "1"),
+                    new Claim(HttpTenantContext.ClaimInstitutionCode, "DEMO"),
+                    new Claim(HttpTenantContext.ClaimInstitutionName, "Demo University"),
                     new Claim("DemoMode", "true")
                 };
 

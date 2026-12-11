@@ -14,7 +14,10 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
+using ScheduleCentral.Data;
 using ScheduleCentral.Models;
+using ScheduleCentral.Services;
 
 namespace ScheduleCentral.Areas.Identity.Pages.Account
 {
@@ -22,12 +25,23 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account
     {
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly ILogger<LoginModel> _logger;
+        private readonly ITenantContext _tenantContext;
+        private readonly ApplicationDbContext _context;
 
-        public LoginModel(SignInManager<ApplicationUser> signInManager, ILogger<LoginModel> logger)
+        public LoginModel(
+            SignInManager<ApplicationUser> signInManager,
+            ILogger<LoginModel> logger,
+            ITenantContext tenantContext,
+            ApplicationDbContext context)
         {
             _signInManager = signInManager;
             _logger = logger;
+            _tenantContext = tenantContext;
+            _context = context;
         }
+
+        public string ActiveInstitutionCode { get; set; } = "";
+        public string ActiveInstitutionName { get; set; } = "";
 
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
@@ -85,8 +99,16 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account
             public bool RememberMe { get; set; }
         }
 
-        public async Task OnGetAsync(string returnUrl = null)
+        public async Task<IActionResult> OnGetAsync(string returnUrl = null)
         {
+            if (!_tenantContext.IsDemoMode && !_tenantContext.CurrentInstitutionId.HasValue)
+            {
+                return RedirectToAction("Access", "Institution", new { returnUrl });
+            }
+
+            ActiveInstitutionCode = _tenantContext.CurrentInstitutionCode ?? "";
+            ActiveInstitutionName = _tenantContext.CurrentInstitutionName ?? "";
+
             if (!string.IsNullOrEmpty(ErrorMessage))
             {
                 ModelState.AddModelError(string.Empty, ErrorMessage);
@@ -100,11 +122,20 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
             ReturnUrl = returnUrl;
+            return Page();
         }
 
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
             returnUrl ??= Url.Content("~/");
+
+            if (!_tenantContext.IsDemoMode && !_tenantContext.CurrentInstitutionId.HasValue)
+            {
+                return RedirectToAction("Access", "Institution", new { returnUrl });
+            }
+
+            ActiveInstitutionCode = _tenantContext.CurrentInstitutionCode ?? "";
+            ActiveInstitutionName = _tenantContext.CurrentInstitutionName ?? "";
 
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
@@ -112,7 +143,24 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account
             {
                 try
                 {
+                    var activeInstId = _tenantContext.CurrentInstitutionId!.Value;
+                    var instActive = await _context.Institutions
+                        .AsNoTracking()
+                        .AnyAsync(i => i.Id == activeInstId && i.IsActive);
+                    if (!instActive)
+                    {
+                        _tenantContext.ClearWorkspaceSession();
+                        ModelState.AddModelError(string.Empty, "The selected institution workspace is inactive.");
+                        return Page();
+                    }
+
                     var user = await _signInManager.UserManager.FindByEmailAsync(Input.Email);
+                    if (user != null && user.InstitutionId != activeInstId)
+                    {
+                        ModelState.AddModelError(string.Empty, "This account does not belong to the active institution workspace.");
+                        return Page();
+                    }
+
                     if (user != null && user.IsApproved == false)
                     {
                         ModelState.AddModelError(string.Empty, "Your account is pending approval. Please wait for an administrator to approve your account.");

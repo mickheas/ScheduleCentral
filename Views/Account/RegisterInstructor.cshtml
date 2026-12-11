@@ -6,7 +6,14 @@
 
 <div class="row justify-content-center">
     <div class="col-md-6 col-lg-5">
-        <h4 class="text-center fw-bold mb-4 text-secondary">Instructor Signup</h4>
+        <h4 class="text-center fw-bold mb-2 text-secondary">Instructor Signup</h4>
+@if (!string.IsNullOrWhiteSpace(ViewBag.InstitutionCode as string))
+{
+    <div class="text-center small text-muted mb-4">
+        Institution: <strong class="text-dark">@ViewBag.InstitutionName</strong>
+        <span class="badge bg-light text-secondary border ms-1">@ViewBag.InstitutionCode</span>
+    </div>
+}
 
         <form asp-controller="Account" asp-action="RegisterInstructor" method="post">
             @Html.AntiForgeryToken()
@@ -56,7 +63,14 @@
     ViewData["Title"] = "Instructor Signup";
 }
 
-<h4 class="text-center fw-bold mb-4 text-secondary">Instructor Signup</h4>
+<h4 class="text-center fw-bold mb-2 text-secondary">Instructor Signup</h4>
+@if (!string.IsNullOrWhiteSpace(ViewBag.InstitutionCode as string))
+{
+    <div class="text-center small text-muted mb-4">
+        Institution: <strong class="text-dark">@ViewBag.InstitutionName</strong>
+        <span class="badge bg-light text-secondary border ms-1">@ViewBag.InstitutionCode</span>
+    </div>
+}
 
 <form asp-controller="Account" asp-action="RegisterInstructor" method="post">
     @Html.AntiForgeryToken()

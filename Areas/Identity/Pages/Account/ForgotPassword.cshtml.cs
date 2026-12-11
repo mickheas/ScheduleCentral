@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using ScheduleCentral.Models;
+using ScheduleCentral.Services;
 
 namespace ScheduleCentral.Areas.Identity.Pages.Account
 {
@@ -21,11 +22,13 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IEmailSender _emailSender;
+        private readonly ITenantContext _tenantContext;
 
-        public ForgotPasswordModel(UserManager<ApplicationUser> userManager, IEmailSender emailSender)
+        public ForgotPasswordModel(UserManager<ApplicationUser> userManager, IEmailSender emailSender, ITenantContext tenantContext)
         {
             _userManager = userManager;
             _emailSender = emailSender;
+            _tenantContext = tenantContext;
         }
 
         /// <summary>
@@ -55,7 +58,8 @@ namespace ScheduleCentral.Areas.Identity.Pages.Account
             if (ModelState.IsValid)
             {
                 var user = await _userManager.FindByEmailAsync(Input.Email);
-                if (user == null || !(await _userManager.IsEmailConfirmedAsync(user)))
+                var activeInstId = _tenantContext.CurrentInstitutionId;
+                if (user == null || (activeInstId.HasValue && user.InstitutionId != activeInstId.Value) || !(await _userManager.IsEmailConfirmedAsync(user)))
                 {
                     // Don't reveal that the user does not exist or is not confirmed
                     return RedirectToPage("./ForgotPasswordConfirmation");

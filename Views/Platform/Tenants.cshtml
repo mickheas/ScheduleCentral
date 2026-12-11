@@ -1,0 +1,79 @@
+@model IEnumerable<ScheduleCentral.Models.ViewModels.PlatformTenantSummaryViewModel>
+@{
+    ViewData["Title"] = "Platform Tenants";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-tables.css" asp-append-version="true" />
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800 fw-bold">Platform Institutions</h1>
+        <p class="text-muted small mb-0">Monitor signed-up SaaS institutions and manage workspace activation.</p>
+    </div>
+    <a asp-controller="Institution" asp-action="Register" class="btn btn-emerald shadow-sm px-4">
+        <i class="bi bi-building-add me-1"></i> Register Institution
+    </a>
+</div>
+
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Code</th>
+                        <th>Institution</th>
+                        <th>Contact</th>
+                        <th>Users</th>
+                        <th>Depts / Courses</th>
+                        <th>Offerings</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4"><span class="badge badge-code rounded-pill">@item.Code</span></td>
+                            <td class="fw-bold text-dark">@item.Name</td>
+                            <td class="text-muted small">@item.ContactEmail</td>
+                            <td>@item.UserCount</td>
+                            <td class="small text-muted">@item.DepartmentCount depts · @item.CourseCount courses</td>
+                            <td>@item.OfferingCount</td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge-soft bg-success-subtle text-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-soft bg-danger-subtle text-danger">Inactive</span>
+                                }
+                            </td>
+                            <td class="text-end pe-4">
+                                @if (item.Id != 1)
+                                {
+                                    <form asp-action="ToggleActive" method="post" class="m-0 d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button type="submit" class="btn btn-sm @(item.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                            @(item.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-secondary border">Root Tenant</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -11,9 +11,10 @@ namespace ScheduleCentral.Models
         Archived = 4
     }
 
-    public class SchedulePublication
+    public class SchedulePublication : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         [Required]
         public string AcademicYear { get; set; } = "";

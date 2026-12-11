@@ -26,9 +26,10 @@ namespace ScheduleCentral.Models
         Disagreed = 2
     }
 
-    public class ScheduleSwapRequest
+    public class ScheduleSwapRequest : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         [Required]
         public int ScheduleMeetingId { get; set; }

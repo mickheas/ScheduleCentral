@@ -12,8 +12,11 @@
             <h1 class="display-4 fw-bold mb-3">Welcome to CSMS</h1>
             <p class="lead mb-4">The comprehensive platform for academic scheduling, resource management, and conflict resolution.</p>
             <div class="d-flex justify-content-center gap-3 align-items-center flex-wrap mb-4">
-                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-light btn-lg px-5 fw-bold text-primary shadow-sm">
-                    <i class="bi bi-box-arrow-in-right me-2"></i> Login to Portal
+                <a asp-controller="Institution" asp-action="Access" class="btn btn-light btn-lg px-4 fw-bold text-primary shadow-sm">
+                    <i class="bi bi-box-arrow-in-right me-2"></i> Institution Portal Sign-In
+                </a>
+                <a asp-controller="Institution" asp-action="Register" class="btn btn-outline-light btn-lg px-4 fw-bold shadow-sm">
+                    <i class="bi bi-building-add me-2"></i> Sign Up Institution
                 </a>
                 <div class="dropdown">
                     <button class="btn btn-outline-light btn-lg px-5 fw-bold dropdown-toggle shadow-sm" type="button" id="demoDropdown" data-bs-toggle="dropdown" aria-expanded="false">

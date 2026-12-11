@@ -2,9 +2,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ScheduleCentral.Models
 {
-    public class Course
+    public class Course : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         [Required]
         [Display(Name = "Course Code")]

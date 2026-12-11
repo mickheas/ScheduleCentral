@@ -9,11 +9,13 @@ namespace ScheduleCentral.Services
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ITenantContext _tenantContext;
 
-        public NotificationService(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public NotificationService(ApplicationDbContext context, UserManager<ApplicationUser> userManager, ITenantContext tenantContext)
         {
             _context = context;
             _userManager = userManager;
+            _tenantContext = tenantContext;
         }
 
         public async Task CreateAsync(string userId, string title, string? message = null, string? url = null, string? category = null)
@@ -61,16 +63,22 @@ namespace ScheduleCentral.Services
             await _context.SaveChangesAsync();
         }
 
-        public async Task CreateForRolesAsync(IEnumerable<string> roles, string title, string? message = null, string? url = null, string? category = null)
+        public async Task CreateForRolesAsync(IEnumerable<string> roles, string title, string? message = null, string? url = null, string? category = null, int? institutionId = null)
         {
             var roleList = roles?.Where(r => !string.IsNullOrWhiteSpace(r)).Select(r => r.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
                            ?? new List<string>();
             if (roleList.Count == 0) return;
 
+            var targetInstId = institutionId ?? _tenantContext.CurrentInstitutionId;
+
             var users = new List<ApplicationUser>();
             foreach (var role in roleList)
             {
                 var roleUsers = await _userManager.GetUsersInRoleAsync(role);
+                if (targetInstId.HasValue)
+                {
+                    roleUsers = roleUsers.Where(u => u.InstitutionId == targetInstId.Value).ToList();
+                }
                 users.AddRange(roleUsers);
             }
 
@@ -81,6 +89,7 @@ namespace ScheduleCentral.Services
             {
                 _context.UserNotifications.Add(new UserNotification
                 {
+                    InstitutionId = targetInstId ?? 0,
                     UserId = userId,
                     Title = title,
                     Message = message,

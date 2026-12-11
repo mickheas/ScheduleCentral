@@ -4,9 +4,10 @@ using System.Collections.Generic;
 
 namespace ScheduleCentral.Models
 {
-    public class CourseOfferingSection
+    public class CourseOfferingSection : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         public int? CourseOfferingId { get; set; }
         public CourseOffering? CourseOffering { get; set; }

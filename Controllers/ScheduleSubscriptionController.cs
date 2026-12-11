@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ScheduleCentral.Data;
 using ScheduleCentral.Models;
 using ScheduleCentral.Services;
 using System;
@@ -13,24 +15,44 @@ namespace ScheduleCentral.Controllers
     {
         private readonly ScheduleSubscriptionService _subs;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ApplicationDbContext _context;
+        private readonly ITenantContext _tenantContext;
         private readonly ILogger<ScheduleSubscriptionController> _logger;
 
         public ScheduleSubscriptionController(
             ScheduleSubscriptionService subs,
             UserManager<ApplicationUser> userManager,
+            ApplicationDbContext context,
+            ITenantContext tenantContext,
             ILogger<ScheduleSubscriptionController> logger)
         {
             _subs = subs;
             _userManager = userManager;
+            _context = context;
+            _tenantContext = tenantContext;
             _logger = logger;
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Subscribe(string email, int sectionId, string academicYear, string semester, string? returnUrl = null)
+        public async Task<IActionResult> Subscribe(string email, int sectionId, string academicYear, string semester, int? institutionId = null, string? returnUrl = null)
         {
             try
             {
+                var resolvedInstId = _tenantContext.CurrentInstitutionId;
+                if (!resolvedInstId.HasValue && institutionId.HasValue && institutionId.Value > 0)
+                {
+                    var sectionMatches = await _context.Sections
+                        .IgnoreQueryFilters()
+                        .AsNoTracking()
+                        .AnyAsync(s => s.Id == sectionId && s.InstitutionId == institutionId.Value);
+                    if (sectionMatches)
+                    {
+                        HttpContext.Items[HttpTenantContext.OverrideInstitutionIdItemKey] = institutionId.Value;
+                        resolvedInstId = institutionId.Value;
+                    }
+                }
+
                 var confirmUrlTemplate = Url.Action("Confirm", "ScheduleSubscription", new { token = "__TOKEN__", returnUrl }, Request.Scheme) ?? "";
                 var unsubscribeUrlTemplate = Url.Action("Unsubscribe", "ScheduleSubscription", new { token = "__TOKEN__", returnUrl }, Request.Scheme) ?? "";
 
@@ -46,13 +68,13 @@ namespace ScheduleCentral.Controllers
                 {
                     TempData["Success"] = "You are already subscribed for this section.";
 
-                    await EnsureStudentUserAsync(email);
+                    await EnsureStudentUserAsync(email, resolvedInstId);
                 }
                 else
                 {
                     TempData["Success"] = "Subscription created. Please check your email to confirm.";
 
-                    await EnsureStudentUserAsync(email);
+                    await EnsureStudentUserAsync(email, resolvedInstId);
                 }
             }
             catch (Exception ex)
@@ -64,10 +86,10 @@ namespace ScheduleCentral.Controllers
             if (!string.IsNullOrWhiteSpace(returnUrl))
                 return LocalRedirect(returnUrl);
 
-            return RedirectToAction("Public", "Schedule", new { academicYear, semester, sectionId });
+            return RedirectToAction("Public", "Schedule", new { institutionId, academicYear, semester, sectionId });
         }
 
-        private async Task EnsureStudentUserAsync(string email)
+        private async Task EnsureStudentUserAsync(string email, int? institutionId)
         {
             email = (email ?? "").Trim();
             if (string.IsNullOrWhiteSpace(email)) return;
@@ -84,6 +106,7 @@ namespace ScheduleCentral.Controllers
                         FirstName = email,
                         LastName = "",
                         IsApproved = true,
+                        InstitutionId = institutionId,
                         RegisteredAtUtc = DateTime.UtcNow,
                         IsSelfRegistered = true
                     };

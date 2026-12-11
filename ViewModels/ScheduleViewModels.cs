@@ -123,9 +123,22 @@ namespace ScheduleCentral.Models.ViewModels
         public string? ChangedBy { get; set; }
     }
 
+    public class PublicInstitutionOption
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public string Code { get; set; } = "";
+    }
+
     // Public-facing schedule view model (no editing, just filters + timetable + course list)
     public class PublicScheduleViewModel
     {
+        public int? InstitutionId { get; set; }
+        public string? InstitutionName { get; set; }
+        public string? InstitutionCode { get; set; }
+        public bool IsLockedToWorkspace { get; set; }
+        public List<PublicInstitutionOption> AvailableInstitutions { get; set; } = new();
+
         public string AcademicYear { get; set; } = "";
         public string Semester { get; set; } = "";
         public string Program { get; set; } = ""; // Department name

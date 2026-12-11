@@ -4,9 +4,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ScheduleCentral.Models
 {
-    public class Department
+    public class Department : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
         [Required]
         public string Name { get; set; } // e.g., "Architecture"
         public string Code { get; set; } // e.g., "ARCH"

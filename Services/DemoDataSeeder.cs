@@ -19,6 +19,33 @@ namespace ScheduleCentral.Services
         /// </summary>
         public static async Task SeedAsync(ApplicationDbContext context, IServiceProvider serviceProvider)
         {
+            // ===== 0. DEMO INSTITUTION =====
+            var instHasher = new PasswordHasher<Institution>();
+            var demoInst = await context.Institutions.FirstOrDefaultAsync(i => i.Id == 1);
+            if (demoInst == null)
+            {
+                demoInst = new Institution
+                {
+                    Id = 1,
+                    Name = "Demo University",
+                    Code = "DEMO",
+                    ContactEmail = "admin.demo@demo.edu",
+                    IsActive = true,
+                    CreatedAtUtc = DateTime.UtcNow
+                };
+                demoInst.WorkspacePasscodeHash = instHasher.HashPassword(demoInst, "Demo!123");
+                await context.Institutions.AddAsync(demoInst);
+                await context.SaveChangesAsync();
+            }
+            else
+            {
+                demoInst.Name = "Demo University";
+                demoInst.Code = "DEMO";
+                if (string.IsNullOrWhiteSpace(demoInst.WorkspacePasscodeHash))
+                    demoInst.WorkspacePasscodeHash = instHasher.HashPassword(demoInst, "Demo!123");
+                await context.SaveChangesAsync();
+            }
+
             // ===== 1. ROLES (already seeded by EnsureCreated / OnModelCreating) =====
             var adminRole = await context.Roles.FirstAsync(r => r.NormalizedName == "ADMIN");
             var poRole = await context.Roles.FirstAsync(r => r.NormalizedName == "PROGRAMOFFICER");
@@ -46,6 +73,7 @@ namespace ScheduleCentral.Services
             {
                 if (!await context.Users.AnyAsync(x => x.Id == user.Id))
                 {
+                    user.InstitutionId = 1;
                     user.PasswordHash = passwordHasher.HashPassword(user, "Demo!123");
                     await context.Users.AddAsync(user);
                     await context.UserRoles.AddAsync(new IdentityUserRole<string> { UserId = user.Id, RoleId = roleId });

@@ -11,14 +11,17 @@ namespace ScheduleCentral.Services
         private readonly ApplicationDbContext _context;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ITenantContext _tenantContext;
 
         public InstructorService(ApplicationDbContext context,
                                 RoleManager<IdentityRole> roleManager,
-                                UserManager<ApplicationUser> userManager)
+                                UserManager<ApplicationUser> userManager,
+                                ITenantContext tenantContext)
         {
             _context = context;
             _roleManager = roleManager;
             _userManager = userManager;
+            _tenantContext = tenantContext;
         }
 
         public async Task<List<InstructorLoadViewModel>> GetAvailableInstructorsAsync(string currentSemester, string? academicYear = null)
@@ -30,6 +33,8 @@ namespace ScheduleCentral.Services
             if (instructorRole == null)
                 return new List<InstructorLoadViewModel>();
 
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+
             var instructors = await _context.Users
                 .Include(u => u.AssignedSections)
                 .ThenInclude(s => s.CourseOffering)
@@ -37,7 +42,7 @@ namespace ScheduleCentral.Services
                 .ThenInclude(s => s.Course)
                 .Include(u => u.AssignedSections)
                 .ThenInclude(s => s.OfferingBatch)
-                .Where(u => _context.UserRoles
+                .Where(u => u.InstitutionId == instId && _context.UserRoles
                     .Any(ur => ur.UserId == u.Id && ur.RoleId == instructorRole.Id))
                 .ToListAsync();
 
@@ -69,6 +74,7 @@ namespace ScheduleCentral.Services
         
         public async Task<bool> CheckAvailability(string instructorId, int newHours, string semester, string? academicYear = null)
         {
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var instructor = await _context.Users
                 .Include(u => u.AssignedSections)
                 .ThenInclude(s => s.CourseOffering)
@@ -76,7 +82,7 @@ namespace ScheduleCentral.Services
                 .ThenInclude(s => s.Course)
                 .Include(u => u.AssignedSections)
                 .ThenInclude(s => s.OfferingBatch)
-                .FirstOrDefaultAsync(u => u.Id == instructorId);
+                .FirstOrDefaultAsync(u => u.Id == instructorId && u.InstitutionId == instId);
                 
             if (instructor == null) return false;
             

@@ -18,19 +18,22 @@ namespace ScheduleCentral.Controllers
         private readonly ILogger<ScheduleController> _logger;
         private readonly NotificationService _notifications;
         private readonly ScheduleSubscriptionService _subscriptions;
+        private readonly ITenantContext _tenantContext;
 
         public ScheduleController(
             ApplicationDbContext context,
             ScheduleSolverService solver,
             ILogger<ScheduleController> logger,
             NotificationService notifications,
-            ScheduleSubscriptionService subscriptions)
+            ScheduleSubscriptionService subscriptions,
+            ITenantContext tenantContext)
         {
             _context = context;
             _solver = solver;
             _logger = logger;
             _notifications = notifications;
             _subscriptions = subscriptions;
+            _tenantContext = tenantContext;
         }
 
         [Authorize(Roles = "ProgramOfficer,Admin")]
@@ -368,12 +371,13 @@ namespace ScheduleCentral.Controllers
                 .OrderBy(x => x)
                 .ToListAsync();
 
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var usersRaw = await _context.ScheduleChangeLogs
                 .AsNoTracking()
                 .Where(l => publications.Select(p => p.Id).Contains(l.PublicationId) && l.ChangedByUserId != null)
                 .Select(l => l.ChangedByUserId!)
                 .Distinct()
-                .Join(_context.Users.AsNoTracking(), id => id, u => u.Id, (id, u) => new { Id = u.Id, u.FirstName, u.LastName, u.Email })
+                .Join(_context.Users.AsNoTracking().Where(u => u.InstitutionId == instId), id => id, u => u.Id, (id, u) => new { Id = u.Id, u.FirstName, u.LastName, u.Email })
                 .ToListAsync();
 
             vm.Users = usersRaw
@@ -881,9 +885,47 @@ namespace ScheduleCentral.Controllers
         // Public, read-only schedule viewer (no login required)
         [AllowAnonymous]
         [HttpGet]
-        public async Task<IActionResult> Public(string? academicYear, string? semester, string? program, int? sectionId, string? programType)
+        public async Task<IActionResult> Public(int? institutionId = null, string? academicYear = null, string? semester = null, string? program = null, int? sectionId = null, string? programType = null)
         {
             var model = new PublicScheduleViewModel();
+            var activeInstId = _tenantContext.CurrentInstitutionId;
+
+            if (activeInstId.HasValue)
+            {
+                model.InstitutionId = activeInstId.Value;
+                model.InstitutionName = _tenantContext.CurrentInstitutionName;
+                model.InstitutionCode = _tenantContext.CurrentInstitutionCode;
+                model.IsLockedToWorkspace = true;
+            }
+            else
+            {
+                var activeInstitutions = await _context.Institutions
+                    .AsNoTracking()
+                    .Where(i => i.IsActive)
+                    .OrderBy(i => i.Name)
+                    .Select(i => new PublicInstitutionOption { Id = i.Id, Name = i.Name, Code = i.Code })
+                    .ToListAsync();
+
+                model.AvailableInstitutions = activeInstitutions;
+                model.IsLockedToWorkspace = false;
+
+                var chosen = institutionId.HasValue
+                    ? activeInstitutions.FirstOrDefault(i => i.Id == institutionId.Value)
+                    : (activeInstitutions.Count == 1 ? activeInstitutions[0] : null);
+
+                if (chosen == null)
+                {
+                    return View("Public", model);
+                }
+
+                model.InstitutionId = chosen.Id;
+                model.InstitutionName = chosen.Name;
+                model.InstitutionCode = chosen.Code;
+
+                HttpContext.Items[HttpTenantContext.OverrideInstitutionIdItemKey] = chosen.Id;
+                HttpContext.Items[HttpTenantContext.OverrideInstitutionCodeItemKey] = chosen.Code;
+                HttpContext.Items[HttpTenantContext.OverrideInstitutionNameItemKey] = chosen.Name;
+            }
 
             // Available academic years from approved publications
             model.AcademicYears = await _context.SchedulePublications

@@ -2,9 +2,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ScheduleCentral.Models
 {
-    public class YearBatch
+    public class YearBatch : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         [Required]
         public int YearLevelId { get; set; }

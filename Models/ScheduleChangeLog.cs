@@ -3,9 +3,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ScheduleCentral.Models
 {
-    public class ScheduleChangeLog
+    public class ScheduleChangeLog : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         [Required]
         public DateTime ChangedAtUtc { get; set; } = DateTime.UtcNow;

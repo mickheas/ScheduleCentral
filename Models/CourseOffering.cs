@@ -11,9 +11,10 @@ namespace ScheduleCentral.Models
         Rejected
     }
 
-    public class CourseOffering
+    public class CourseOffering : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         [Required]
         public string Department { get; set; } // The department making the offer

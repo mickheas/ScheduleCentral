@@ -3,9 +3,10 @@ using System.ComponentModel.DataAnnotations;
 namespace ScheduleCentral.Models
 {
     // Represents a semester (e.g., "2025/26 Semester I")
-    public class AcademicPeriod
+    public class AcademicPeriod : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
         
         [Required]
         [Display(Name = "Semester Name")]

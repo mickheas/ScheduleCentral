@@ -16,17 +16,20 @@ namespace ScheduleCentral.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ApplicationDbContext _context;
         private readonly NotificationService _notifications;
+        private readonly ITenantContext _tenantContext;
 
         public HomeController(
             ILogger<HomeController> logger,
             UserManager<ApplicationUser> userManager,
             ApplicationDbContext context,
-            NotificationService notifications)
+            NotificationService notifications,
+            ITenantContext tenantContext)
         {
             _logger = logger;
             _userManager = userManager;
             _context = context;
             _notifications = notifications;
+            _tenantContext = tenantContext;
         }
 
         public async Task<IActionResult> Index()
@@ -186,8 +189,10 @@ namespace ScheduleCentral.Controllers
                             .GroupBy(o => o.Status)
                             .ToDictionary(g => g.Key.ToString(), g => g.Count());
 
+                        var instId = _tenantContext.CurrentInstitutionId ?? -1;
                         var instructors = await _userManager.GetUsersInRoleAsync("Instructor");
                         model.DepartmentInstructorsCount = instructors.Count(i =>
+                            i.InstitutionId == instId &&
                             string.Equals(i.Department?.Trim(), deptName, StringComparison.OrdinalIgnoreCase));
 
                         model.DepartmentSectionsCount = await _context.Sections
@@ -218,8 +223,9 @@ namespace ScheduleCentral.Controllers
                     model.TotalScheduleGrids = await _context.ScheduleGrids.AsNoTracking().CountAsync();
                     model.TotalMeetings = await _context.ScheduleMeetings.AsNoTracking().CountAsync();
 
+                    var instId = _tenantContext.CurrentInstitutionId ?? -1;
                     var instructors = await _userManager.GetUsersInRoleAsync("Instructor");
-                    model.PendingInstructorApprovals = instructors.Count(u => !u.IsApproved);
+                    model.PendingInstructorApprovals = instructors.Count(u => u.InstitutionId == instId && !u.IsApproved);
 
                     var poSwapStatuses = new[]
                     {
@@ -265,12 +271,13 @@ namespace ScheduleCentral.Controllers
                 else
                 {
                     // Admin (and fallback)
-                    model.TotalUsers = await _userManager.Users.CountAsync();
+                    var instId = _tenantContext.CurrentInstitutionId ?? -1;
+                    model.TotalUsers = await _userManager.Users.CountAsync(u => u.InstitutionId == instId);
                     var instructors = await _userManager.GetUsersInRoleAsync("Instructor");
-                    model.TotalInstructors = instructors.Count;
+                    model.TotalInstructors = instructors.Count(u => u.InstitutionId == instId);
                     var students = await _userManager.GetUsersInRoleAsync("Student");
-                    model.TotalStudents = students.Count;
-                    model.PendingApprovals = await _userManager.Users.CountAsync(u => !u.IsApproved);
+                    model.TotalStudents = students.Count(u => u.InstitutionId == instId);
+                    model.PendingApprovals = await _userManager.Users.CountAsync(u => u.InstitutionId == instId && !u.IsApproved);
 
                     model.TotalDepartments = await _context.Departments.AsNoTracking().CountAsync();
                     model.TotalCourses = await _context.Courses.AsNoTracking().CountAsync();

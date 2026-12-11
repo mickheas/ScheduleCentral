@@ -1,4 +1,4 @@
-﻿// using Microsoft.AspNetCore.Authorization;
+// using Microsoft.AspNetCore.Authorization;
 // using Microsoft.AspNetCore.Identity;
 // using Microsoft.AspNetCore.Mvc;
 // using Microsoft.AspNetCore.Mvc.Rendering;
@@ -131,6 +131,7 @@ using Microsoft.EntityFrameworkCore;
 using ScheduleCentral.Data;
 using ScheduleCentral.Models;
 using ScheduleCentral.Models.ViewModels;
+using ScheduleCentral.Services;
 
 namespace ScheduleCentral.Controllers
 {
@@ -141,18 +142,21 @@ namespace ScheduleCentral.Controllers
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ApplicationDbContext _context;
         private readonly ILogger<AdminController> _logger;
+        private readonly ITenantContext _tenantContext;
 
-        public AdminController(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, ApplicationDbContext context, ILogger<AdminController> logger)
+        public AdminController(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, ApplicationDbContext context, ILogger<AdminController> logger, ITenantContext tenantContext)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _context = context;
             _logger = logger;
+            _tenantContext = tenantContext;
         }
         // GET: /Admin/ListUsers
         public async Task<IActionResult> ListUsers(string? searchQuery, string? roleFilter)
         {
-            var usersQuery = _userManager.Users.AsQueryable();
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var usersQuery = _userManager.Users.Where(u => u.InstitutionId == instId).AsQueryable();
 
             // 1. Apply Search Logic
             if (!string.IsNullOrEmpty(searchQuery))
@@ -288,12 +292,16 @@ namespace ScheduleCentral.Controllers
                     return PartialView("_CreateUserModal", model);
                 }
 
+                var instId = _tenantContext.CurrentInstitutionId;
+                if (!instId.HasValue) return Forbid();
+
                 var user = new ApplicationUser
                 {
                     UserName = model.Email,
                     Email = model.Email,
                     FirstName = model.FirstName,
                     LastName = model.LastName,
+                    InstitutionId = instId.Value,
                     IsApproved = true, // Admin-created users are approved by default
                     EmailConfirmed = true
                 };
@@ -351,8 +359,9 @@ namespace ScheduleCentral.Controllers
         [HttpGet]
         public async Task<IActionResult> GetManageUserPartial(string id)
         {
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var user = await _userManager.FindByIdAsync(id);
-            if (user == null) return NotFound();
+            if (user == null || user.InstitutionId != instId) return NotFound();
 
             var userRoles = await _userManager.GetRolesAsync(user);
             var isAdminUser = userRoles.Any(r => string.Equals(r, "Admin", StringComparison.OrdinalIgnoreCase));
@@ -392,8 +401,9 @@ namespace ScheduleCentral.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ManageUser(AdminManageUserViewModel model, string? command)
         {
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var user = await _userManager.FindByIdAsync(model.Id);
-            if (user == null)
+            if (user == null || user.InstitutionId != instId)
             {
                 // Nothing to manage; consider this a success so the UI can refresh
                 return Json(new { success = true });
@@ -647,7 +657,8 @@ namespace ScheduleCentral.Controllers
             }
 
             // Populate potential heads (Department role users only)
-            var deptHeads = await _userManager.GetUsersInRoleAsync("Department");
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var deptHeads = (await _userManager.GetUsersInRoleAsync("Department")).Where(u => u.InstitutionId == instId);
             var users = deptHeads.Select(u => new { u.Id, Name = u.FullName }).ToList();
             ViewBag.PotentialHeads = new SelectList(users, "Id", "Name");
 
@@ -697,12 +708,18 @@ namespace ScheduleCentral.Controllers
                 await _context.SaveChangesAsync();
 
                 // Assign 'Department' role to the head if they don't have it
+                var instId = _tenantContext.CurrentInstitutionId ?? -1;
                 if (!string.IsNullOrEmpty(department.HeadId))
                 {
                     var head = await _userManager.FindByIdAsync(department.HeadId);
-                    if (head != null && !await _userManager.IsInRoleAsync(head, "Department"))
+                    if (head != null && head.InstitutionId == instId && !await _userManager.IsInRoleAsync(head, "Department"))
                     {
                         await _userManager.AddToRoleAsync(head, "Department");
+                    }
+                    else if (head == null || head.InstitutionId != instId)
+                    {
+                        department.HeadId = null;
+                        await _context.SaveChangesAsync();
                     }
                 }
                 TempData["Success"] = "Department created successfully.";
@@ -721,7 +738,8 @@ namespace ScheduleCentral.Controllers
             if (dept == null) return NotFound();
 
             // Populate potential heads again
-            var deptHeads = await _userManager.GetUsersInRoleAsync("Department");
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var deptHeads = (await _userManager.GetUsersInRoleAsync("Department")).Where(u => u.InstitutionId == instId);
             var users = deptHeads.Select(u => new { u.Id, Name = u.FullName }).ToList();
             ViewBag.PotentialHeads = new SelectList(users, "Id", "Name", dept.HeadId);
 
@@ -743,6 +761,7 @@ namespace ScheduleCentral.Controllers
                 existing.Name = department.Name;
                 existing.Code = department.Code;
 
+                var instId = _tenantContext.CurrentInstitutionId ?? -1;
                 // If the department name changes, keep string-based references in sync.
                 if (!string.Equals(oldName, existing.Name, StringComparison.Ordinal))
                 {
@@ -758,7 +777,7 @@ namespace ScheduleCentral.Controllers
                         o.Department = existing.Name;
                     }
 
-                    var usersToUpdate = await _context.Users.Where(u => u.Department == oldName).ToListAsync();
+                    var usersToUpdate = await _context.Users.Where(u => u.InstitutionId == instId && u.Department == oldName).ToListAsync();
                     foreach (var u in usersToUpdate)
                     {
                         u.Department = existing.Name;
@@ -775,12 +794,19 @@ namespace ScheduleCentral.Controllers
                     if (!string.IsNullOrEmpty(department.HeadId))
                     {
                         var newHead = await _userManager.FindByIdAsync(department.HeadId);
-                        if (newHead != null && !await _userManager.IsInRoleAsync(newHead, "Department"))
+                        if (newHead != null && newHead.InstitutionId == instId)
                         {
-                            await _userManager.AddToRoleAsync(newHead, "Department");
+                            if (!await _userManager.IsInRoleAsync(newHead, "Department"))
+                            {
+                                await _userManager.AddToRoleAsync(newHead, "Department");
+                            }
+                            existing.HeadId = department.HeadId;
                         }
                     }
-                    existing.HeadId = department.HeadId;
+                    else
+                    {
+                        existing.HeadId = null;
+                    }
                 }
 
                 _context.Update(existing);
@@ -796,7 +822,8 @@ namespace ScheduleCentral.Controllers
             //return RedirectToAction(nameof(ManageDepartments));
 
             // If failure, reload dropdown and return partial
-            var deptHeads = await _userManager.GetUsersInRoleAsync("Department");
+            var instIdErr = _tenantContext.CurrentInstitutionId ?? -1;
+            var deptHeads = (await _userManager.GetUsersInRoleAsync("Department")).Where(u => u.InstitutionId == instIdErr);
             var users = deptHeads.Select(u => new { u.Id, Name = u.FullName }).ToList();
             ViewBag.PotentialHeads = new SelectList(users, "Id", "Name", department.HeadId);
             return PartialView("_EditDepartmentModal", department);

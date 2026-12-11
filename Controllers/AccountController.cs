@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
@@ -17,23 +17,34 @@ namespace ScheduleCentral.Controllers
         private readonly ILogger<AccountController> _logger;
         private readonly IEmailSender _emailSender;
         private readonly NotificationService _notifications;
+        private readonly ITenantContext _tenantContext;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
             ILogger<AccountController> logger,
             IEmailSender emailSender,
-            NotificationService notifications)
+            NotificationService notifications,
+            ITenantContext tenantContext)
         {
             _userManager = userManager;
             _logger = logger;
             _emailSender = emailSender;
             _notifications = notifications;
+            _tenantContext = tenantContext;
         }
 
         // GET: /Account/RegisterInstructor
         [HttpGet]
         public IActionResult RegisterInstructor()
         {
+            if (!_tenantContext.CurrentInstitutionId.HasValue)
+            {
+                TempData["Info"] = "First sign in to your institution workspace (Stage 1) to register as an instructor.";
+                return RedirectToAction("Access", "Institution", new { returnUrl = Url.Action(nameof(RegisterInstructor), "Account") });
+            }
+
+            ViewBag.InstitutionName = _tenantContext.CurrentInstitutionName;
+            ViewBag.InstitutionCode = _tenantContext.CurrentInstitutionCode;
             return View();
         }
 
@@ -42,6 +53,15 @@ namespace ScheduleCentral.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RegisterInstructor(InstructorRegisterViewModel model)
         {
+            var instId = _tenantContext.CurrentInstitutionId;
+            if (!instId.HasValue)
+            {
+                return RedirectToAction("Access", "Institution", new { returnUrl = Url.Action(nameof(RegisterInstructor), "Account") });
+            }
+
+            ViewBag.InstitutionName = _tenantContext.CurrentInstitutionName;
+            ViewBag.InstitutionCode = _tenantContext.CurrentInstitutionCode;
+
             if (ModelState.IsValid)
             {
                 model.Email = (model.Email ?? "").Trim();
@@ -60,6 +80,7 @@ namespace ScheduleCentral.Controllers
                     FirstName = model.FirstName,
                     LastName = model.LastName,
                     IsApproved = false, // <-- NEW INSTRUCTORS ARE NOT APPROVED
+                    InstitutionId = instId.Value,
                     RegisteredAtUtc = DateTime.UtcNow,
                     IsSelfRegistered = true
                 };

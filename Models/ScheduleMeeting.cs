@@ -3,9 +3,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ScheduleCentral.Models
 {
-    public class ScheduleMeeting
+    public class ScheduleMeeting : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         public int? SchedulePublicationId { get; set; }
         public SchedulePublication? SchedulePublication { get; set; }

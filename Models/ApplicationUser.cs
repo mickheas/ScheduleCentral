@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -23,6 +23,10 @@ namespace ScheduleCentral.Models
         public DateTime? RegisteredAtUtc { get; set; }
 
         public bool? IsSelfRegistered { get; set; }
+
+        public int? InstitutionId { get; set; }
+        public Institution? Institution { get; set; }
+        public bool IsPlatformSuperAdmin { get; set; }
 
         public string? Department { get; set; } // "Architecture", "Computer Science"
     

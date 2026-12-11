@@ -92,7 +92,9 @@ namespace ScheduleCentral.Services
             token = (token ?? "").Trim();
             if (string.IsNullOrWhiteSpace(token)) return false;
 
-            var sub = await _context.ScheduleEmailSubscriptions.FirstOrDefaultAsync(s => s.ConfirmToken == token);
+            var sub = await _context.ScheduleEmailSubscriptions
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(s => s.ConfirmToken == token);
             if (sub == null) return false;
 
             if (!sub.ConfirmedAtUtc.HasValue)
@@ -109,7 +111,9 @@ namespace ScheduleCentral.Services
             token = (token ?? "").Trim();
             if (string.IsNullOrWhiteSpace(token)) return false;
 
-            var sub = await _context.ScheduleEmailSubscriptions.FirstOrDefaultAsync(s => s.UnsubscribeToken == token);
+            var sub = await _context.ScheduleEmailSubscriptions
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(s => s.UnsubscribeToken == token);
             if (sub == null) return false;
 
             _context.ScheduleEmailSubscriptions.Remove(sub);

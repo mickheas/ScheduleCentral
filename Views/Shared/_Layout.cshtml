@@ -4,12 +4,16 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 @inject NotificationService NotificationService
+@inject ITenantContext TenantContext
 
 @{
     var hideNav = ViewData["HideNav"] as bool? ?? false;
     var isAuthenticated = User?.Identity?.IsAuthenticated ?? false;
     var user = isAuthenticated ? await UserManager.GetUserAsync(User!) : null;
     var userName = user?.FirstName ?? User?.Identity?.Name;
+    var activeInstCode = TenantContext.CurrentInstitutionCode;
+    var activeInstName = TenantContext.CurrentInstitutionName;
+    var isSuperAdmin = !TenantContext.IsDemoMode && (User?.HasClaim(HttpTenantContext.ClaimPlatformSuperAdmin, "true") ?? false);
     var currentUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
     var unreadNotifications = isAuthenticated && user != null ? await NotificationService.GetUnreadCountAsync(user.Id) : 0;
     var recentNotifications = isAuthenticated && user != null ? await NotificationService.GetRecentAsync(user.Id, 8) : new List<UserNotification>();
@@ -77,8 +81,14 @@
                     </button>
 
                     <!-- Brand -->
-                    <a class="navbar-brand fw-bold text-primary" asp-controller="Home" asp-action="Index">
+                    <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
                         <span style="letter-spacing:2px;">CSMS</span>
+                        @if (!string.IsNullOrWhiteSpace(activeInstCode))
+                        {
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-semibold" style="font-size: 0.7rem; letter-spacing: 0;" title="@activeInstName">
+                                @activeInstCode
+                            </span>
+                        }
                     </a>
 
 
@@ -155,6 +165,17 @@
                                                 <i class="bi bi-person-gear me-2 text-muted"></i> Profile Settings
                                             </a>
                                         </li>
+                                        @if (!TenantContext.IsDemoMode)
+                                        {
+                                            <li>
+                                                <form asp-controller="Institution" asp-action="ExitWorkspace" method="post" class="m-0">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="dropdown-item d-flex align-items-center py-2">
+                                                        <i class="bi bi-building-gear me-2 text-muted"></i> Switch Institution
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        }
                                         <li><hr class="dropdown-divider"></li>
                                         <li>
                                             <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
@@ -171,14 +192,28 @@
                         {
                             <ul class="navbar-nav">
                                 <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Institution" asp-action="Register">
+                                        <i class="bi bi-building-add me-1"></i> Sign Up Institution
+                                    </a>
+                                </li>
+                                <li class="nav-item">
                                     <a class="nav-link" href="/Account/RegisterInstructor">
                                         <i class="bi bi-person-plus me-1"></i> Register as Instructor
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">
-                                        <i class="bi bi-box-arrow-in-right me-1"></i> Login
-                                    </a>
+                                    @if (string.IsNullOrWhiteSpace(activeInstCode))
+                                    {
+                                        <a class="nav-link" asp-controller="Institution" asp-action="Access">
+                                            <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">
+                                            <i class="bi bi-box-arrow-in-right me-1"></i> Role Login (@activeInstCode)
+                                        </a>
+                                    }
                                 </li>
                             </ul>
                         }
@@ -340,6 +375,17 @@
                                 <a class="nav-link @(Active("Schedule", "Audit"))" asp-controller="Schedule" asp-action="Audit">
                                     <i class="bi bi-shield-check"></i>
                                     <span class="sidebar-text">Schedule Audit</span>
+                                </a>
+                            </li>
+                        }
+
+                        @if (isSuperAdmin)
+                        {
+                            <li class="sidebar-divider"></li> <li class="nav-item-header text-muted mt-2">Platform</li>
+                            <li class="nav-item">
+                                <a class="nav-link @(Active("Platform", "Tenants"))" asp-controller="Platform" asp-action="Tenants">
+                                    <i class="bi bi-buildings"></i>
+                                    <span class="sidebar-text">Institutions</span>
                                 </a>
                             </li>
                         }

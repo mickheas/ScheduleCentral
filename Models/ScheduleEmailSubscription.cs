@@ -3,9 +3,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ScheduleCentral.Models
 {
-    public class ScheduleEmailSubscription
+    public class ScheduleEmailSubscription : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         [Required]
         [MaxLength(320)]

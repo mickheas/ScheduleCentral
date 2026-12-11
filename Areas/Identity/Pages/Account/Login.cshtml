@@ -1,10 +1,22 @@
-﻿@page
+@page
 @model LoginModel
 
 @{
     ViewData["Title"] = "Welcome Back";
 }
 
+<div class="text-center mb-3">
+    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 small fw-semibold">
+        Stage 2 of 2 · Role Sign-In
+    </span>
+    @if (!string.IsNullOrWhiteSpace(Model.ActiveInstitutionCode))
+    {
+        <div class="small text-muted mt-1">
+            Workspace: <strong class="text-dark">@Model.ActiveInstitutionName</strong>
+            <span class="badge bg-light text-secondary border ms-1">@Model.ActiveInstitutionCode</span>
+        </div>
+    }
+</div>
 <h4 class="text-center fw-bold mb-4 text-secondary">Sign In</h4>
 
 <form id="account" method="post">
@@ -36,10 +48,17 @@
         <button id="login-submit" type="submit" class="btn btn-gradient-primary btn-lg fw-bold fs-6">Log In</button>
     </div>
 
-    <div class="text-center">
+    <div class="text-center d-flex flex-column gap-2">
         <a class="small text-decoration-none text-primary fw-bold" href="/Account/RegisterInstructor">Register as Instructor</a>
     </div>
 
+</form>
+
+<form asp-controller="Institution" asp-action="ExitWorkspace" method="post" class="text-center mt-3 pt-3 border-top">
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-link btn-sm text-secondary text-decoration-none p-0">
+        <i class="bi bi-arrow-left-circle me-1"></i> Switch or Exit Institution Workspace
+    </button>
 </form>
 
 @section Scripts {

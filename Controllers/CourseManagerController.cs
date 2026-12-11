@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using ScheduleCentral.Data;
 using ScheduleCentral.Models;
 using ScheduleCentral.Models.ViewModels;
+using ScheduleCentral.Services;
 
 namespace ScheduleCentral.Controllers
 {
@@ -12,10 +13,12 @@ namespace ScheduleCentral.Controllers
     public class CourseManagerController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly ITenantContext _tenantContext;
 
-        public CourseManagerController(ApplicationDbContext context)
+        public CourseManagerController(ApplicationDbContext context, ITenantContext tenantContext)
         {
             _context = context;
+            _tenantContext = tenantContext;
         }
 
         // 1. DASHBOARD: List Batches to Manage
@@ -46,8 +49,9 @@ namespace ScheduleCentral.Controllers
                 }).ToListAsync();
 
             // Get all instructors for dropdown
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var allInstructors = await _context.Users
-                .Where(u => u.Department != null) // Assuming instructors have a dept
+                .Where(u => u.InstitutionId == instId && u.Department != null) // Assuming instructors have a dept
                 .Select(u => new { u.Id, Name = $"{u.FirstName} {u.LastName} ({u.Department})" })
                 .ToListAsync();
 
@@ -220,7 +224,8 @@ namespace ScheduleCentral.Controllers
                 .FirstOrDefaultAsync(a => a.Id == assignmentId);
                 
             if (assignment == null) return NotFound();
-            var instructor = await _context.Users.FindAsync(instructorId);
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
+            var instructor = await _context.Users.FirstOrDefaultAsync(u => u.Id == instructorId && u.InstitutionId == instId);
 
             if (instructor == null)
             {

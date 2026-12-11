@@ -2,9 +2,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ScheduleCentral.Models
 {
-    public class Room
+    public class Room : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         [Required]
         //[Display(Name = "Room Number/Name")]

@@ -1,7 +1,9 @@
-using ScheduleCentral.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using ScheduleCentral.Data;
+using ScheduleCentral.Models;
 
 namespace ScheduleCentral.Services
 {
@@ -9,23 +11,50 @@ namespace ScheduleCentral.Services
     {
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ApplicationDbContext _context;
         private readonly IConfiguration _configuration;
         private readonly ILogger<DataSeeder> _logger;
 
         public DataSeeder(
             RoleManager<IdentityRole> roleManager,
             UserManager<ApplicationUser> userManager,
+            ApplicationDbContext context,
             IConfiguration configuration,
             ILogger<DataSeeder> logger)
         {
             _roleManager = roleManager;
             _userManager = userManager;
+            _context = context;
             _configuration = configuration;
             _logger = logger;
         }
 
         public async Task SeedDataAsync()
         {
+            // === 0. Ensure Default Institution Exists & Has Passcode Hash ===
+            var defaultPasscode = _configuration["DefaultInstitution:Passcode"] ?? "Portal!23";
+            var instHasher = new PasswordHasher<Institution>();
+            var defaultInst = await _context.Institutions.FirstOrDefaultAsync(i => i.Id == 1 || i.Code == "DEFAULT");
+            if (defaultInst == null)
+            {
+                defaultInst = new Institution
+                {
+                    Id = 1,
+                    Name = _configuration["DefaultInstitution:Name"] ?? "ScheduleCentral Default Institution",
+                    Code = "DEFAULT",
+                    ContactEmail = _configuration["DefaultAdmin:Email"] ?? "mikyasabebe76@gmail.com",
+                    IsActive = true,
+                    CreatedAtUtc = DateTime.UtcNow
+                };
+                defaultInst.WorkspacePasscodeHash = instHasher.HashPassword(defaultInst, defaultPasscode);
+                _context.Institutions.Add(defaultInst);
+                await _context.SaveChangesAsync();
+            }
+            else if (string.IsNullOrWhiteSpace(defaultInst.WorkspacePasscodeHash))
+            {
+                defaultInst.WorkspacePasscodeHash = instHasher.HashPassword(defaultInst, defaultPasscode);
+                await _context.SaveChangesAsync();
+            }
             // === 1. Ensure Roles Exist ===
             string[] roleNames = {
                 "Admin",
@@ -74,7 +103,9 @@ namespace ScheduleCentral.Services
                     FirstName = "Admin",
                     LastName = "User",
                     EmailConfirmed = true,
-                    IsApproved = true
+                    IsApproved = true,
+                    InstitutionId = defaultInst.Id,
+                    IsPlatformSuperAdmin = true
                 };
                 
                 var result = await _userManager.CreateAsync(newAdminUser, adminPassword);
@@ -118,6 +149,18 @@ namespace ScheduleCentral.Services
     {
         _logger.LogWarning("Admin user {AdminEmail} was deactivated! Force-activating...", adminEmail);
         adminUser.IsApproved = true;
+        requiresUpdate = true;
+    }
+
+    if (!adminUser.InstitutionId.HasValue)
+    {
+        adminUser.InstitutionId = defaultInst.Id;
+        requiresUpdate = true;
+    }
+
+    if (!adminUser.IsPlatformSuperAdmin)
+    {
+        adminUser.IsPlatformSuperAdmin = true;
         requiresUpdate = true;
     }
 

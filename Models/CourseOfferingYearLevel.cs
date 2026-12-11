@@ -1,10 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 namespace ScheduleCentral.Models
 {
 
-    public class CourseOfferingYearLevel
+    public class CourseOfferingYearLevel : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         public int CourseOfferingId { get; set; }
         public CourseOffering CourseOffering { get; set; }

@@ -7,6 +7,7 @@ using ScheduleCentral.Models;
 using ScheduleCentral.Models.ViewModels;
 using System.Security.Claims;
 using System.Text.Json;
+using ScheduleCentral.Services;
 
 namespace ScheduleCentral.Controllers
 {
@@ -15,11 +16,13 @@ namespace ScheduleCentral.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ITenantContext _tenantContext;
 
-        public AnalyticsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public AnalyticsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, ITenantContext tenantContext)
         {
             _context = context;
             _userManager = userManager;
+            _tenantContext = tenantContext;
         }
 
         [HttpGet]
@@ -286,8 +289,10 @@ namespace ScheduleCentral.Controllers
                         .AsNoTracking()
                         .CountAsync(c => c.Department == deptScope);
 
+                    var instId = _tenantContext.CurrentInstitutionId ?? -1;
                     var allInstructors = await _userManager.GetUsersInRoleAsync("Instructor");
                     vm.DepartmentTotalInstructors = allInstructors.Count(i =>
+                        i.InstitutionId == instId &&
                         string.Equals(i.Department?.Trim(), deptScope, StringComparison.OrdinalIgnoreCase));
 
                     if (meetings.Count > 0)
@@ -360,8 +365,9 @@ namespace ScheduleCentral.Controllers
 
                 if (isAdmin)
                 {
-                    vm.TotalUsers = await _userManager.Users.CountAsync();
-                    vm.PendingUserApprovals = await _userManager.Users.CountAsync(u => !u.IsApproved);
+                    var instId = _tenantContext.CurrentInstitutionId ?? -1;
+                    vm.TotalUsers = await _userManager.Users.CountAsync(u => u.InstitutionId == instId);
+                    vm.PendingUserApprovals = await _userManager.Users.CountAsync(u => u.InstitutionId == instId && !u.IsApproved);
 
                     var roleOrder = new[] { "Admin", "ProgramOfficer", "Department", "Instructor", "TopManagement", "Student" };
                     var roleLabels = new List<string>();
@@ -370,7 +376,7 @@ namespace ScheduleCentral.Controllers
                     {
                         var inRole = await _userManager.GetUsersInRoleAsync(rName);
                         roleLabels.Add(rName);
-                        roleCounts.Add(inRole.Count);
+                        roleCounts.Add(inRole.Count(u => u.InstitutionId == instId));
                     }
 
                     vm.UserRolesLabelsJson = JsonSerializer.Serialize(roleLabels);

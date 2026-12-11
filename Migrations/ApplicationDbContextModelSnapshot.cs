@@ -216,6 +216,9 @@ namespace ScheduleCentral.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -263,7 +266,13 @@ namespace ScheduleCentral.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<int?>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsApproved")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPlatformSuperAdmin")
                         .HasColumnType("boolean");
 
                     b.Property<bool?>("IsSelfRegistered")
@@ -311,6 +320,8 @@ namespace ScheduleCentral.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("InstitutionId");
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
@@ -326,16 +337,18 @@ namespace ScheduleCentral.Migrations
                             Id = "b1f8e5d0-8b1e-45a7-86f2-8c9a6d0c73e0",
                             AccessFailedCount = 0,
                             AvailableHours = 12,
-                            ConcurrencyStamp = "942d5100-1192-42b1-b6db-c792303455a0",
+                            ConcurrencyStamp = "bfc597ee-cc81-45f1-9a06-15550d71050f",
                             Email = "mikyasabebe76@gmail.com",
                             EmailConfirmed = true,
                             FirstName = "Mikyas",
+                            InstitutionId = 1,
                             IsApproved = true,
+                            IsPlatformSuperAdmin = true,
                             LastName = "Abebe",
                             LockoutEnabled = false,
                             NormalizedEmail = "MIKYASABEBE76@GMAIL.COM",
                             NormalizedUserName = "MIKYASABEBE76@GMAIL.COM",
-                            PasswordHash = "AQAAAAIAAYagAAAAENoqNe8h5eaezJCm5tDAND95W61inlq95SRS73TG58OUCf9LjKVClbezfdT+BlcDMg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJPsOhCmAJEhuQ469bFNhrH4Aap+OMaotRxXlrjV14L35gsw19L3BD1uqjrG6xo/bQ==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
                             TwoFactorEnabled = false,
@@ -352,6 +365,9 @@ namespace ScheduleCentral.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("DepartmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InstitutionId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Name")
@@ -387,6 +403,9 @@ namespace ScheduleCentral.Migrations
                     b.Property<int?>("DepartmentId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("LabHours")
                         .HasColumnType("integer");
 
@@ -399,10 +418,10 @@ namespace ScheduleCentral.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Code")
-                        .IsUnique();
-
                     b.HasIndex("DepartmentId");
+
+                    b.HasIndex("InstitutionId", "Code")
+                        .IsUnique();
 
                     b.ToTable("Courses");
                 });
@@ -422,6 +441,9 @@ namespace ScheduleCentral.Migrations
                     b.Property<string>("Department")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("RejectionReason")
                         .HasColumnType("text");
@@ -454,6 +476,9 @@ namespace ScheduleCentral.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int?>("CourseOfferingYearLevelId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InstitutionId")
                         .HasColumnType("integer");
 
                     b.Property<bool>("IsExtension")
@@ -497,6 +522,9 @@ namespace ScheduleCentral.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int?>("CourseOfferingId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InstitutionId")
                         .HasColumnType("integer");
 
                     b.Property<string>("InstructorId")
@@ -552,6 +580,9 @@ namespace ScheduleCentral.Migrations
                     b.Property<int>("CourseOfferingSectionId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("InstructorId")
                         .IsRequired()
                         .HasColumnType("text");
@@ -575,6 +606,9 @@ namespace ScheduleCentral.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("CourseOfferingId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InstitutionId")
                         .HasColumnType("integer");
 
                     b.Property<string>("ProgramType")
@@ -606,6 +640,9 @@ namespace ScheduleCentral.Migrations
                     b.Property<string>("HeadId")
                         .HasColumnType("text");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -617,6 +654,58 @@ namespace ScheduleCentral.Migrations
                     b.ToTable("Departments");
                 });
 
+            modelBuilder.Entity("ScheduleCentral.Models.Institution", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("WorkspacePasscodeHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Institutions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "DEFAULT",
+                            ContactEmail = "mikyasabebe76@gmail.com",
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "ScheduleCentral Default Institution",
+                            WorkspacePasscodeHash = ""
+                        });
+                });
+
             modelBuilder.Entity("ScheduleCentral.Models.InstructorCourse", b =>
                 {
                     b.Property<int>("Id")
@@ -626,6 +715,9 @@ namespace ScheduleCentral.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InstitutionId")
                         .HasColumnType("integer");
 
                     b.Property<string>("InstructorId")
@@ -656,6 +748,9 @@ namespace ScheduleCentral.Migrations
                     b.Property<int>("Capacity")
                         .HasColumnType("integer");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -681,6 +776,9 @@ namespace ScheduleCentral.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -694,30 +792,35 @@ namespace ScheduleCentral.Migrations
                         {
                             Id = 1,
                             Description = "Additional seating",
+                            InstitutionId = 1,
                             Name = "Lecture Hall"
                         },
                         new
                         {
                             Id = 2,
                             Description = "Workstations provided",
+                            InstitutionId = 1,
                             Name = "Computer Lab"
                         },
                         new
                         {
                             Id = 3,
                             Description = "Drafting tables and open space",
+                            InstitutionId = 1,
                             Name = "Design Studio"
                         },
                         new
                         {
                             Id = 4,
                             Description = "Standard tier seating",
+                            InstitutionId = 1,
                             Name = "Lecture Room"
                         },
                         new
                         {
                             Id = 5,
                             Description = "Standard tier seating room with projector",
+                            InstitutionId = 1,
                             Name = "Projector Room"
                         });
                 });
@@ -741,6 +844,9 @@ namespace ScheduleCentral.Migrations
                         .HasColumnType("text");
 
                     b.Property<int?>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InstitutionId")
                         .HasColumnType("integer");
 
                     b.Property<string>("InstructorId")
@@ -811,6 +917,9 @@ namespace ScheduleCentral.Migrations
                         .HasMaxLength(320)
                         .HasColumnType("character varying(320)");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("SectionId")
                         .HasColumnType("integer");
 
@@ -840,6 +949,9 @@ namespace ScheduleCentral.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("SectionId")
                         .HasColumnType("integer");
 
@@ -867,6 +979,9 @@ namespace ScheduleCentral.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("DayOfWeek")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InstitutionId")
                         .HasColumnType("integer");
 
                     b.Property<string>("InstructorId")
@@ -927,6 +1042,9 @@ namespace ScheduleCentral.Migrations
                     b.Property<string>("GeneratedByUserId")
                         .HasColumnType("text");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("ReviewedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -976,6 +1094,9 @@ namespace ScheduleCentral.Migrations
 
                     b.Property<string>("InitialReviewerUserId")
                         .HasColumnType("text");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Mode")
                         .HasColumnType("integer");
@@ -1041,6 +1162,9 @@ namespace ScheduleCentral.Migrations
                     b.Property<int>("BatchId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsExtension")
                         .HasColumnType("boolean");
 
@@ -1072,6 +1196,9 @@ namespace ScheduleCentral.Migrations
                     b.Property<int>("HoursPerWeek")
                         .HasColumnType("integer");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("RoomTypeId")
                         .HasColumnType("integer");
 
@@ -1097,6 +1224,9 @@ namespace ScheduleCentral.Migrations
                         .HasColumnType("text");
 
                     b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InstitutionId")
                         .HasColumnType("integer");
 
                     b.Property<string>("InstructorId")
@@ -1144,6 +1274,9 @@ namespace ScheduleCentral.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsRead")
                         .HasColumnType("boolean");
 
@@ -1189,6 +1322,9 @@ namespace ScheduleCentral.Migrations
                     b.Property<int?>("CourseOfferingId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1222,6 +1358,9 @@ namespace ScheduleCentral.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("DepartmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InstitutionId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Name")
@@ -1284,6 +1423,16 @@ namespace ScheduleCentral.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ScheduleCentral.Models.ApplicationUser", b =>
+                {
+                    b.HasOne("ScheduleCentral.Models.Institution", "Institution")
+                        .WithMany("Users")
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Institution");
                 });
 
             modelBuilder.Entity("ScheduleCentral.Models.Batch", b =>
@@ -1647,6 +1796,11 @@ namespace ScheduleCentral.Migrations
                     b.Navigation("Batches");
 
                     b.Navigation("Courses");
+                });
+
+            modelBuilder.Entity("ScheduleCentral.Models.Institution", b =>
+                {
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("ScheduleCentral.Models.SchedulePublication", b =>

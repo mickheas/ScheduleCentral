@@ -4,9 +4,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace ScheduleCentral.Models
 {
     // The actual record of a class happening this semester
-    public class SemesterCourseAssignment
+    public class SemesterCourseAssignment : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         // Context
         [Required]

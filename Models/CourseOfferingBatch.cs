@@ -1,10 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace ScheduleCentral.Models
 {
-    public class CourseOfferingBatch
+    public class CourseOfferingBatch : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         [Required]
         public int CourseOfferingId { get; set; }

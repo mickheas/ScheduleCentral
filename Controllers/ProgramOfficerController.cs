@@ -84,13 +84,15 @@ namespace ScheduleCentral.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ILogger<ProgramOfficerController> _logger;
         private readonly NotificationService _notifications;
+        private readonly ITenantContext _tenantContext;
 
-        public ProgramOfficerController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, ILogger<ProgramOfficerController> logger, NotificationService notifications)
+        public ProgramOfficerController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, ILogger<ProgramOfficerController> logger, NotificationService notifications, ITenantContext tenantContext)
         {
             _context = context;
             _userManager = userManager;
             _logger = logger;
             _notifications = notifications;
+            _tenantContext = tenantContext;
         }
 
         public IActionResult Index()
@@ -312,12 +314,13 @@ namespace ScheduleCentral.Controllers
         // === 3. INSTRUCTORS & QUALIFICATIONS ===
         public async Task<IActionResult> Instructors()
         {
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             // Get all instructors and their qualifications
             var instructorIds = await _userManager.GetUsersInRoleAsync("Instructor");
-            var ids = instructorIds.Select(u => u.Id).ToList();
+            var ids = instructorIds.Where(u => u.InstitutionId == instId).Select(u => u.Id).ToList();
 
             var instructors = await _context.Users
-                .Where(u => ids.Contains(u.Id))
+                .Where(u => u.InstitutionId == instId && ids.Contains(u.Id))
                 .Include(u => u.QualifiedCourses)
                 .ThenInclude(iq => iq.Course)
                 .ToListAsync();
@@ -338,12 +341,14 @@ namespace ScheduleCentral.Controllers
 
         public async Task<IActionResult> InstructorApprovals()
         {
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var instructorUsers = await _userManager.GetUsersInRoleAsync("Instructor");
-            var ids = instructorUsers.Select(u => u.Id).ToList();
+            var ids = instructorUsers.Where(u => u.InstitutionId == instId).Select(u => u.Id).ToList();
 
             var pending = await _context.Users
                 .AsNoTracking()
-                .Where(u => ids.Contains(u.Id)
+                .Where(u => u.InstitutionId == instId
+                            && ids.Contains(u.Id)
                             && u.IsApproved == false
                             && u.IsSelfRegistered == true)
                 .OrderByDescending(u => u.RegisteredAtUtc)
@@ -364,8 +369,9 @@ namespace ScheduleCentral.Controllers
                 return RedirectToAction(nameof(InstructorApprovals));
             }
 
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var user = await _userManager.FindByIdAsync(instructorId);
-            if (user == null)
+            if (user == null || user.InstitutionId != instId)
             {
                 TempData["Error"] = "Instructor not found.";
                 return RedirectToAction(nameof(InstructorApprovals));
@@ -421,8 +427,9 @@ namespace ScheduleCentral.Controllers
                 return RedirectToAction(nameof(InstructorApprovals));
             }
 
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var user = await _userManager.FindByIdAsync(instructorId);
-            if (user == null)
+            if (user == null || user.InstitutionId != instId)
             {
                 TempData["Error"] = "Instructor not found.";
                 return RedirectToAction(nameof(InstructorApprovals));
@@ -467,8 +474,9 @@ namespace ScheduleCentral.Controllers
                 return RedirectToAction(nameof(Instructors));
             }
 
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var user = await _userManager.FindByIdAsync(instructorId);
-            if (user == null)
+            if (user == null || user.InstitutionId != instId)
             {
                 TempData["Error"] = "Instructor not found.";
                 return RedirectToAction(nameof(Instructors));
@@ -510,8 +518,9 @@ namespace ScheduleCentral.Controllers
                 return RedirectToAction(nameof(Instructors));
             }
 
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var user = await _userManager.FindByIdAsync(instructorId);
-            if (user == null)
+            if (user == null || user.InstitutionId != instId)
             {
                 TempData["Error"] = "Instructor not found.";
                 return RedirectToAction(nameof(Instructors));
@@ -557,11 +566,15 @@ namespace ScheduleCentral.Controllers
                 return RedirectToAction(nameof(Instructors));
             }
 
+            var instId = _tenantContext.CurrentInstitutionId;
+            if (!instId.HasValue) return Forbid();
+
             var user = new ApplicationUser
             {
                 UserName = email, Email = email,
                 FirstName = firstName, LastName = lastName,
                 Department = department, AvailableHours = availableHours,
+                InstitutionId = instId.Value,
                 IsApproved = true, EmailConfirmed = true
             };
             var result = await _userManager.CreateAsync(user, "Instructor!23");
@@ -625,8 +638,9 @@ namespace ScheduleCentral.Controllers
                 return RedirectToAction(nameof(Instructors));
             }
 
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var user = await _userManager.FindByIdAsync(instructorId);
-            if (user == null) return NotFound();
+            if (user == null || user.InstitutionId != instId) return NotFound();
 
             selectedSlots ??= new List<string>();
             var normalized = NormalizeSlots(selectedSlots);
@@ -702,8 +716,9 @@ namespace ScheduleCentral.Controllers
             if (string.IsNullOrWhiteSpace(instructorId))
                 return RedirectToAction(nameof(Instructors));
 
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var user = await _userManager.FindByIdAsync(instructorId);
-            if (user == null) return NotFound();
+            if (user == null || user.InstitutionId != instId) return NotFound();
 
             if (string.IsNullOrWhiteSpace(email))
             {
@@ -758,8 +773,9 @@ namespace ScheduleCentral.Controllers
             if (string.IsNullOrWhiteSpace(instructorId))
                 return RedirectToAction(nameof(Instructors));
 
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var user = await _userManager.FindByIdAsync(instructorId);
-            if (user == null) return NotFound();
+            if (user == null || user.InstitutionId != instId) return NotFound();
 
             var hasAssignments = await _context.SemesterAssignments.AsNoTracking().AnyAsync(a => a.InstructorId == instructorId);
             var hasOfferings = await _context.CourseOfferingSections.AsNoTracking().AnyAsync(s => s.InstructorId == instructorId);
@@ -1261,9 +1277,11 @@ namespace ScheduleCentral.Controllers
 
                 await tx.CommitAsync();
 
+                var instId = _tenantContext.CurrentInstitutionId ?? -1;
                 var deptUsers = await _userManager.GetUsersInRoleAsync("Department");
                 var deptUserIds = deptUsers
-                    .Where(u => !string.IsNullOrWhiteSpace(u.Department)
+                    .Where(u => u.InstitutionId == instId
+                                && !string.IsNullOrWhiteSpace(u.Department)
                                 && !string.IsNullOrWhiteSpace(offering.Department)
                                 && string.Equals(u.Department.Trim(), offering.Department.Trim(), StringComparison.OrdinalIgnoreCase))
                     .Select(u => u.Id)
@@ -1816,9 +1834,11 @@ namespace ScheduleCentral.Controllers
             offering.RejectionReason = reason;
             await _context.SaveChangesAsync();
 
+            var instId = _tenantContext.CurrentInstitutionId ?? -1;
             var deptUsers = await _userManager.GetUsersInRoleAsync("Department");
             var deptUserIds = deptUsers
-                .Where(u => !string.IsNullOrWhiteSpace(u.Department)
+                .Where(u => u.InstitutionId == instId
+                            && !string.IsNullOrWhiteSpace(u.Department)
                             && !string.IsNullOrWhiteSpace(offering.Department)
                             && string.Equals(u.Department.Trim(), offering.Department.Trim(), StringComparison.OrdinalIgnoreCase))
                 .Select(u => u.Id)

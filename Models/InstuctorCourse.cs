@@ -3,9 +3,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace ScheduleCentral.Models
 {
     // Junction table: Defines which courses an instructor is qualified/assigned to teach pool
-    public class InstructorCourse
+    public class InstructorCourse : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         public string InstructorId { get; set; }
         [ForeignKey("InstructorId")]

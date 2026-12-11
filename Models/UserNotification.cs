@@ -4,9 +4,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ScheduleCentral.Models
 {
-    public class UserNotification
+    public class UserNotification : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         [Required]
         public string UserId { get; set; } = "";

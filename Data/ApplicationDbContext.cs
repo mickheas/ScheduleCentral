@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
 using ScheduleCentral.Models;
+using ScheduleCentral.Services;
 using System.Reflection.Emit;
 
 namespace ScheduleCentral.Data
@@ -10,13 +11,19 @@ namespace ScheduleCentral.Data
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         private readonly IHttpContextAccessor? _httpContextAccessor;
+        private readonly ITenantContext? _tenantContext;
+
+        private bool BypassTenantFilter => _tenantContext == null || _tenantContext.BypassTenantFilter;
+        private int CurrentInstitutionFilterId => _tenantContext?.CurrentInstitutionId ?? -1;
 
         public ApplicationDbContext(
             DbContextOptions<ApplicationDbContext> options,
-            IHttpContextAccessor? httpContextAccessor = null)
+            IHttpContextAccessor? httpContextAccessor = null,
+            ITenantContext? tenantContext = null)
             : base(options)
         {
             _httpContextAccessor = httpContextAccessor;
+            _tenantContext = tenantContext;
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -56,6 +63,22 @@ namespace ScheduleCentral.Data
             // --- CRITICAL: SEEDING ROLES AND ADMIN USER IN MIGRATION ---
             // -----------------------------------------------------------
 
+            // 0. Seed Default Tenant Institution
+            builder.Entity<Institution>().HasData(new Institution
+            {
+                Id = 1,
+                Name = "ScheduleCentral Default Institution",
+                Code = "DEFAULT",
+                ContactEmail = "mikyasabebe76@gmail.com",
+                WorkspacePasscodeHash = "",
+                IsActive = true,
+                CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+            });
+
+            builder.Entity<Institution>()
+                .HasIndex(i => i.Code)
+                .IsUnique();
+
             // 1. Seed Roles
             var roles = new List<IdentityRole>
             {
@@ -86,6 +109,8 @@ namespace ScheduleCentral.Data
                 LastName = "Abebe",
                 TwoFactorEnabled = false,
                 IsApproved = true,
+                InstitutionId = 1,
+                IsPlatformSuperAdmin = true,
                 SecurityStamp = "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
             };
 
@@ -114,7 +139,7 @@ namespace ScheduleCentral.Data
                 .IsUnique();
 
             builder.Entity<Course>()
-                .HasIndex(c => c.Code)
+                .HasIndex(c => new { c.InstitutionId, c.Code })
                 .IsUnique();
 
             builder.Entity<ScheduleGrid>()
@@ -129,11 +154,11 @@ namespace ScheduleCentral.Data
             
             // Seed Initial Room Types
             builder.Entity<RoomType>().HasData(
-                new RoomType { Id = 1, Name = "Lecture Hall", Description = "Additional seating" },
-                new RoomType { Id = 2, Name = "Computer Lab", Description = "Workstations provided" },
-                new RoomType { Id = 3, Name = "Design Studio", Description = "Drafting tables and open space" },
-                new RoomType { Id = 4, Name = "Lecture Room", Description = "Standard tier seating" },
-                new RoomType { Id = 5, Name = "Projector Room", Description = "Standard tier seating room with projector" }
+                new RoomType { Id = 1, InstitutionId = 1, Name = "Lecture Hall", Description = "Additional seating" },
+                new RoomType { Id = 2, InstitutionId = 1, Name = "Computer Lab", Description = "Workstations provided" },
+                new RoomType { Id = 3, InstitutionId = 1, Name = "Design Studio", Description = "Drafting tables and open space" },
+                new RoomType { Id = 4, InstitutionId = 1, Name = "Lecture Room", Description = "Standard tier seating" },
+                new RoomType { Id = 5, InstitutionId = 1, Name = "Projector Room", Description = "Standard tier seating room with projector" }
             );
 
             builder.Entity<CourseOfferingBatch>()
@@ -162,7 +187,71 @@ namespace ScheduleCentral.Data
                     .WithMany(s => s.SectionInstructors)
                     .HasForeignKey(x => x.CourseOfferingSectionId)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                builder.Entity<ApplicationUser>()
+                    .HasOne(u => u.Institution)
+                    .WithMany(i => i.Users)
+                    .HasForeignKey(u => u.InstitutionId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                ApplyTenantFilters(builder);
         }
+
+        private void ApplyTenantFilters(ModelBuilder builder)
+        {
+            builder.Entity<Department>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<Batch>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<Section>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<Course>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<Room>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<RoomType>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<AcademicPeriod>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<CourseOffering>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<CourseOfferingBatch>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<CourseOfferingSection>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<CourseOfferingSectionInstructor>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<CourseOfferingYearLevel>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<InstructorCourse>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<SemesterCourseAssignment>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<ScheduleGrid>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<SchedulePublication>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<ScheduleMeeting>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<ScheduleSwapRequest>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<ScheduleChangeLog>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<UserNotification>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<ScheduleEmailSubscription>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<SectionRoomRequirement>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<YearLevel>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+            builder.Entity<YearBatch>().HasQueryFilter(e => BypassTenantFilter || e.InstitutionId == CurrentInstitutionFilterId);
+        }
+
+        private void StampTenantOnAddedEntities()
+        {
+            var instId = _tenantContext?.CurrentInstitutionId;
+            if (!instId.HasValue || instId.Value <= 0) return;
+
+            foreach (var entry in ChangeTracker.Entries<ITenantScoped>())
+            {
+                if (entry.State == EntityState.Added && entry.Entity.InstitutionId == 0)
+                {
+                    entry.Entity.InstitutionId = instId.Value;
+                }
+            }
+        }
+
+        public override int SaveChanges()
+        {
+            StampTenantOnAddedEntities();
+            return base.SaveChanges();
+        }
+
+        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            StampTenantOnAddedEntities();
+            return base.SaveChangesAsync(cancellationToken);
+        }
+
+        public DbSet<Institution> Institutions { get; set; }
 
         // Add DbSet properties for your custom models here (e.g., Department, Course, etc.)
         // public DbSet<ScheduleCentral.Models.Department> Department { get; set; }

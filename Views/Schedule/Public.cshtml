@@ -31,6 +31,10 @@
             <h1 class="h4 mb-1 fw-bold" style="color: #2d3748;">Public Schedule Viewer</h1>
             <div class="text-muted small">
                 <i class="bi bi-info-circle me-1"></i> Browse the current timetable by academic year, program, and section.
+                @if (!string.IsNullOrWhiteSpace(Model.InstitutionName))
+                {
+                    <span class="badge bg-primary-subtle text-primary rounded-pill ms-2">@Model.InstitutionName (@Model.InstitutionCode)</span>
+                }
             </div>
         </div>
         <div class="no-print">
@@ -42,6 +46,24 @@
     <div class="card shadow-sm border-0 rounded-3 mb-4 no-print" style="background-color: white; border-top: 4px solid @clrEmerald !important;">
         <div class="card-body py-3">
             <form asp-controller="Schedule" asp-action="Public" method="get" class="row g-3 align-items-end filter-panel">
+                @if (!Model.IsLockedToWorkspace && Model.AvailableInstitutions.Any())
+                {
+                    <div class="col-md-12">
+                        <div class="filter-label text-uppercase">Institution</div>
+                        <select name="institutionId" class="form-select border-light bg-light" onchange="this.form.submit()">
+                            <option value="">-- Select Institution --</option>
+                            @foreach (var inst in Model.AvailableInstitutions)
+                            {
+                                <option value="@inst.Id" selected="@(Model.InstitutionId == inst.Id ? "selected" : null)">@inst.Name (@inst.Code)</option>
+                            }
+                        </select>
+                    </div>
+                }
+                else if (Model.InstitutionId.HasValue)
+                {
+                    <input type="hidden" name="institutionId" value="@Model.InstitutionId.Value" />
+                }
+
                 <div class="col-md-2">
                     <div class="filter-label text-uppercase">Academic Year</div>
                     <select name="academicYear" class="form-select border-light bg-light" onchange="this.form.submit()">
@@ -88,6 +110,13 @@
             </form>
         </div>
     </div>
+
+    @if (!Model.InstitutionId.HasValue)
+    {
+        <div class="alert alert-info border-0 shadow-sm mb-4 no-print">
+            <i class="bi bi-building me-2"></i> Select an institution above to browse its published schedules.
+        </div>
+    }
 
     <div class="row g-4">
         <div class="col-lg-8">
@@ -183,6 +212,10 @@
                                 <form asp-controller="ScheduleSubscription" asp-action="Subscribe" method="post" class="d-flex flex-column gap-2">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="sectionId" value="@Model.SectionId.Value" />
+                                    @if (Model.InstitutionId.HasValue)
+                                    {
+                                        <input type="hidden" name="institutionId" value="@Model.InstitutionId.Value" />
+                                    }
                                     <input type="hidden" name="academicYear" value="@Model.AcademicYear" />
                                     <input type="hidden" name="semester" value="@Model.Semester" />
                                     <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />

@@ -3,9 +3,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ScheduleCentral.Models
 {
-    public class YearLevel
+    public class YearLevel : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         [Required]
         public string Name { get; set; }             // "1st Year", "2nd Year"

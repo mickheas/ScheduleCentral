@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using ScheduleCentral.Models;
 using ScheduleCentral.Services;
 using Microsoft.AspNetCore.Identity.UI.Services;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,7 +27,29 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = 429;
-    options.GlobalLimiter = System.Threading.RateLimiting.PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+    options.AddPolicy("InstitutionSignUpLimit", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = 5,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(15)
+            }));
+
+    options.AddPolicy("InstitutionAccessLimit", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = 15,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(1)
+            }));
+
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
     {
         string? demoRole = null;
         try
@@ -39,9 +62,9 @@ builder.Services.AddRateLimiter(options =>
 
         if (!string.IsNullOrEmpty(demoRole))
         {
-            return System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+            return RateLimitPartition.GetFixedWindowLimiter(
                 partitionKey: httpContext.Session?.Id ?? "default",
-                factory: partition => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+                factory: partition => new FixedWindowRateLimiterOptions
                 {
                     AutoReplenishment = true,
                     PermitLimit = 30,
@@ -49,11 +72,13 @@ builder.Services.AddRateLimiter(options =>
                     Window = TimeSpan.FromMinutes(1)
                 });
         }
-        return System.Threading.RateLimiting.RateLimitPartition.GetNoLimiter("NoLimit");
+        return RateLimitPartition.GetNoLimiter("NoLimit");
     });
 });
 
-// Register the DataSeeder and other services
+// Register Tenant Context, DataSeeder and other services
+builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
+builder.Services.AddSingleton<IPasswordHasher<Institution>, PasswordHasher<Institution>>();
 builder.Services.AddScoped<DataSeeder>();
 builder.Services.AddScoped<InstructorService>();
 builder.Services.AddScoped<ScheduleSolverService>();
@@ -104,6 +129,7 @@ builder.Services.AddScoped<ApplicationDbContext>();
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
     .AddRoles<IdentityRole>() // Ensure Roles are enabled
     .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddClaimsPrincipalFactory<InstitutionClaimsPrincipalFactory>()
     .AddTokenProvider<EmailTokenProvider<ApplicationUser>>("Email")
     .AddDefaultTokenProviders();
 
@@ -132,6 +158,8 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     try
     {
+        var tenantContext = services.GetRequiredService<ITenantContext>();
+        tenantContext.BypassTenantFilter = true;
         var context = services.GetRequiredService<ApplicationDbContext>();
         // This creates the tables if they don't exist
         await context.Database.MigrateAsync();

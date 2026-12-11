@@ -2,9 +2,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ScheduleCentral.Models
 {
-    public class ScheduleGrid
+    public class ScheduleGrid : ITenantScoped
     {
         public int Id { get; set; }
+        public int InstitutionId { get; set; }
 
         [Required]
         public int SectionId { get; set; }

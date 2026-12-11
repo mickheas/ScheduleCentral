@@ -61,8 +61,10 @@
         var themeToggleBtn = document.getElementById('themeToggle');
         var themeIcon = document.getElementById('themeIcon');
 
+        var mql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
         var getStoredTheme = function () { return localStorage.getItem('theme'); };
         var setStoredTheme = function (theme) { localStorage.setItem('theme', theme); };
+        var getSystemTheme = function () { return mql && mql.matches ? 'dark' : 'light'; };
 
         var applyTheme = function (theme) {
             htmlElement.setAttribute('data-bs-theme', theme);
@@ -77,7 +79,20 @@
             }
         };
 
-        applyTheme(getStoredTheme() || 'light');
+        applyTheme(getStoredTheme() || getSystemTheme());
+
+        if (mql) {
+            var onSystemThemeChange = function () {
+                if (!getStoredTheme()) {
+                    applyTheme(getSystemTheme());
+                }
+            };
+            if (mql.addEventListener) {
+                mql.addEventListener('change', onSystemThemeChange);
+            } else if (mql.addListener) {
+                mql.addListener(onSystemThemeChange);
+            }
+        }
 
         if (themeToggleBtn) {
             themeToggleBtn.addEventListener('click', function () {

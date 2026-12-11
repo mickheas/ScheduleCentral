@@ -2,7 +2,22 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (function () {
+            var mql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+            var apply = function () {
+                var stored = localStorage.getItem('theme');
+                document.documentElement.setAttribute('data-bs-theme', stored || (mql && mql.matches ? 'dark' : 'light'));
+            };
+            apply();
+            if (mql) {
+                if (mql.addEventListener) mql.addEventListener('change', function () { if (!localStorage.getItem('theme')) apply(); });
+                else if (mql.addListener) mql.addListener(function () { if (!localStorage.getItem('theme')) apply(); });
+            }
+        })();
+    </script>
     <title>@ViewData["Title"] - ScheduleCentral</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -14,7 +14,15 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (function () {
+            var stored = localStorage.getItem('theme');
+            var osDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-bs-theme', stored || (osDark ? 'dark' : 'light'));
+        })();
+    </script>
     <title>@ViewData["Title"] - Settings - ScheduleCentral</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />

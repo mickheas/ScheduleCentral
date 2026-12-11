@@ -10,9 +10,63 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.5rem;
     padding: 0 1.25rem;
     font-size: 0.85rem;
     box-shadow: 0 2px 6px rgba(1, 142, 229, 0.16);
+}
+
+.demo-banner-label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.demo-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+.demo-banner-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    height: 26px;
+    padding: 0 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border-radius: 6px;
+}
+
+.demo-warning-banner .dropdown-menu {
+    z-index: 1080;
+}
+
+@media (max-width: 767.98px) {
+    .demo-warning-banner {
+        padding: 0 0.65rem;
+        font-size: 0.78rem;
+    }
+
+    .demo-banner-actions {
+        gap: 0.3rem;
+    }
+
+    .demo-banner-btn {
+        height: 26px;
+        padding: 0 0.45rem;
+        font-size: 0.72rem;
+    }
 }
 
 body {

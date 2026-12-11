@@ -111,8 +111,19 @@ body {
 #content {
   margin-left: 60px;
   transition: margin-left 0.3s;
-  width: 100%;
+  width: calc(100% - 60px);
+  min-width: 0;
   padding-bottom: 80px;
+}
+
+@media (max-width: 767.98px) {
+  body:not(.no-sidebar) #content.p-4 {
+    padding: 0.9rem 0.65rem 3.5rem !important;
+  }
+
+  footer.footer {
+    width: calc(100% - 60px);
+  }
 }
 
 #sidebar.expanded ~ #content {

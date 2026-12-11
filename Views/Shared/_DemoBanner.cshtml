@@ -15,19 +15,23 @@
     <link rel="stylesheet" href="~/css/demo-banner.css" asp-append-version="true" />
 
     <div class="demo-warning-banner">
-        <div class="d-flex align-items-center gap-2">
-               <strong>Demo Mode:</strong>
-            <span>You are previewing as <strong class="text-warning">@roleInfo.RoleName</strong>. Session data is fully isolated from production database.</span>
+        <div class="demo-banner-label">
+            <span class="badge bg-white bg-opacity-25 text-white fw-semibold px-2 py-1 d-none d-lg-inline" style="font-size: 0.7rem;">DEMO</span>
+            <span class="d-none d-lg-inline">You are previewing as <strong class="text-warning">@roleInfo.RoleName</strong>. Session data is isolated from production.</span>
+            <span class="d-lg-none small fw-semibold"><span class="opacity-75">Demo:</span> <strong class="text-warning">@activeRole</strong></span>
         </div>
-        <div class="d-flex gap-2 align-items-center">
-            <a href="/Demo/Guide" class="btn btn-xs btn-outline-light py-0.5 px-2 font-semibold text-decoration-none" style="font-size: 0.75rem;">
-                <i class="bi bi-compass me-1"></i> Demo Guide
+
+        <div class="demo-banner-actions">
+            <a href="/Demo/Guide" class="btn btn-outline-light demo-banner-btn text-decoration-none" title="Interactive Demo Guide">
+                <i class="bi bi-compass"></i>
+                <span class="d-none d-sm-inline">Demo </span><span>Guide</span>
             </a>
 
             <!-- Quick Role Switcher -->
-            <div class="dropdown me-2">
-                <button class="btn btn-xs btn-outline-light dropdown-toggle font-semibold py-0.5 px-2" type="button" id="demoRoleSwitcher" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 0.75rem;">
-                    Switch Role: @activeRole
+            <div class="dropdown">
+                <button class="btn btn-outline-light dropdown-toggle demo-banner-btn" type="button" id="demoRoleSwitcher" data-bs-toggle="dropdown" aria-expanded="false" title="Switch Demo Role">
+                    <i class="bi bi-person-badge d-sm-none"></i>
+                    <span class="d-none d-sm-inline">Role: @activeRole</span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-1" aria-labelledby="demoRoleSwitcher" style="min-width: 180px;">
                     <li><a class="dropdown-item py-1 px-2.5 rounded small" href="/Demo/SwitchRole?role=Admin">System Admin</a></li>
@@ -40,18 +44,20 @@
             </div>
 
             <!-- Reset database button -->
-            <form action="/Demo/Reset" method="post" class="m-0">
+            <form action="/Demo/Reset" method="post" class="m-0 d-inline-flex">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-xs btn-outline-light py-0.5 px-2 font-semibold" style="font-size:0.75rem;">
-                    <i class="bi bi-arrow-counterclockwise"></i> Reset State
+                <button type="submit" class="btn btn-outline-light demo-banner-btn" title="Reset Demo State">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    <span class="d-none d-md-inline">Reset</span>
                 </button>
             </form>
-            
+
             <!-- Exit button -->
-            <form action="/Demo/Exit" method="post" class="m-0">
+            <form action="/Demo/Exit" method="post" class="m-0 d-inline-flex">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-xs btn-light text-warning py-0.5 px-2 font-bold" style="font-size:0.75rem; background-color:#ffffff; color:#b45309;">
-                    <i class="bi bi-box-arrow-left"></i> Exit Demo
+                <button type="submit" class="btn btn-light demo-banner-btn" style="background-color:#ffffff; color:#b45309; border-color:#ffffff;" title="Exit Demo Mode">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span class="d-none d-sm-inline">Exit</span>
                 </button>
             </form>
         </div>

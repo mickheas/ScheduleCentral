@@ -115,15 +115,48 @@
         }
     });
 
+    function initAutoDismissAlerts() {
+        var alerts = document.querySelectorAll('.alert[data-auto-dismiss], .alert.alert-dismissible.alert-success, .alert.alert-dismissible.alert-danger, .alert.alert-dismissible.alert-warning, .alert.alert-dismissible.alert-info');
+        if (!alerts.length) return;
+
+        alerts.forEach(function (alertEl) {
+            if (alertEl.hasAttribute('data-persist-alert') || alertEl.dataset.autoDismissBound === 'true') {
+                return;
+            }
+            alertEl.dataset.autoDismissBound = 'true';
+
+            var delay = parseInt(alertEl.getAttribute('data-auto-dismiss') || '3000', 10);
+            if (isNaN(delay) || delay <= 0) delay = 3000;
+
+            window.setTimeout(function () {
+                if (!document.body.contains(alertEl)) return;
+
+                if (window.bootstrap && window.bootstrap.Alert) {
+                    try {
+                        window.bootstrap.Alert.getOrCreateInstance(alertEl).close();
+                        return;
+                    } catch (e) { }
+                }
+
+                alertEl.classList.remove('show');
+                window.setTimeout(function () {
+                    if (alertEl.parentNode) alertEl.parentNode.removeChild(alertEl);
+                }, 200);
+            }, delay);
+        });
+    }
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () {
             initScAccordions();
             checkMobileWarning();
             initThemeAndSidebar();
+            initAutoDismissAlerts();
         });
     } else {
         initScAccordions();
         checkMobileWarning();
         initThemeAndSidebar();
+        initAutoDismissAlerts();
     }
 })();
